@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google-site-verification" content="EX2RyhuQ0M_ldKtR56h3KzBSMmM_PUWpEbn2fUveZO0" />
+<title>Invisible Character & Broken Glyph Inspector (TXT / EPUB)</title>
+<meta name="description" content="Detect and remove hidden zero-width spaces (ZWSP), BOM, NBSP, control chars, and broken glyphs in TXT and EPUB files offline." />
+<link rel="icon" type="image/png" href="./assets/brand-icon.png" />
+<link rel="canonical" href="https://rokjin001.github.io/invisible-char-checker.html" />
+<meta property="og:title" content="Invisible Character & Broken Glyph Inspector (TXT / EPUB)" />
+<meta property="og:description" content="Detect and remove hidden zero-width spaces (ZWSP), BOM, NBSP, control chars, and broken glyphs in TXT and EPUB files offline." />
+<meta property="og:image" content="https://rokjin001.github.io/assets/hero-banner.webp" />
+<meta property="og:url" content="https://rokjin001.github.io/invisible-char-checker.html" />
+<meta property="og:type" content="website" />
+<style>
+:root {
+  --bg:#070b15; --bg2:#0c1324; --nav-bg:rgba(9,14,28,0.84);
+  --card:#11192e; --card2:#17223d; --input-bg:#0a1020;
+  --border:#223154; --text:#f1f5f9; --text-soft:#cbd5e1; --muted:#94a3b8;
+  --accent:#6366f1; --accent2:#818cf8; --green:#10b981; --cyan:#0ea5e9; --amber:#f59e0b; --red:#ef4444;
+  --shadow:0 12px 32px rgba(0,0,0,0.32); --radius:18px;
+}
+[data-theme="light"] {
+  --bg:#f6f8fc; --bg2:#eef2f9; --nav-bg:rgba(255,255,255,0.88);
+  --card:#ffffff; --card2:#f1f5f9; --input-bg:#f8fafc;
+  --border:#e2e8f0; --text:#0f172a; --text-soft:#334155; --muted:#64748b;
+  --accent:#4f46e5; --accent2:#6366f1; --green:#059669; --cyan:#0284c7; --amber:#d97706; --red:#dc2626;
+  --shadow:0 10px 28px rgba(15,23,42,0.06);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:'Pretendard','Inter','Segoe UI','Malgun Gothic','Hiragino Sans',sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6; transition:background .2s, color .2s;
+}
+nav {
+  background:var(--nav-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border); padding:11px 20px; position:sticky; top:0; z-index:70;
+}
+.nav-in { max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:16.5px; color:var(--text); text-decoration:none; letter-spacing:-0.4px; }
+.brand img { width:30px; height:30px; border-radius:8px; box-shadow:0 4px 12px rgba(99,102,241,0.35); }
+.nav-links { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+.nav-links a { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; transition:.15s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(99,102,241,0.14); color:var(--accent2); }
+[data-theme="light"] .nav-links a:hover, [data-theme="light"] .nav-links a.active { color:var(--accent); }
+.nav-controls { display:flex; gap:7px; align-items:center; }
+.ctrl-btn, .ctrl-sel {
+  background:var(--card2); color:var(--text); border:1px solid var(--border);
+  border-radius:9px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer;
+}
+.ctrl-btn:hover, .ctrl-sel:hover { border-color:var(--accent); }
+
+.wrap { max-width:1180px; margin:0 auto; padding:28px 20px 72px; }
+
+/* UtilPick-inspired Modern Hero */
+.hero {
+  display:grid; grid-template-columns:1.25fr 0.95fr; gap:28px; align-items:center;
+  background:linear-gradient(145deg, var(--card), var(--bg2));
+  border:1px solid var(--border); border-radius:24px; padding:34px 36px;
+  margin-bottom:26px; box-shadow:var(--shadow); overflow:hidden; position:relative;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+  background:rgba(16,185,129,0.14); color:var(--green); border:1px solid rgba(16,185,129,0.35);
+  font-size:12px; font-weight:700; margin-bottom:14px;
+}
+.hero h1 { margin:0 0 10px; font-size:34px; font-weight:900; letter-spacing:-0.9px; line-height:1.22; }
+.hero-sub { color:var(--muted); margin:0 0 20px; font-size:15px; line-height:1.6; }
+.hero-search {
+  display:flex; align-items:center; gap:10px; background:var(--input-bg);
+  border:1.5px solid var(--border); border-radius:14px; padding:6px 14px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.12);
+}
+.hero-search:focus-within { border-color:var(--accent); box-shadow:0 0 0 4px rgba(99,102,241,0.16); }
+.hero-search input {
+  flex:1; background:transparent; border:none; color:var(--text); font-size:15px; padding:8px 4px; outline:none;
+}
+.hero-art { width:100%; border-radius:16px; border:1px solid var(--border); box-shadow:0 16px 36px rgba(0,0,0,0.35); display:block; }
+
+/* Category Tabs & Pinned Toolbox */
+.cat-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+.cat-pill {
+  background:var(--card); color:var(--muted); border:1px solid var(--border);
+  border-radius:999px; padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; transition:.15s;
+}
+.cat-pill:hover { border-color:var(--accent); color:var(--text); }
+.cat-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 6px 18px rgba(99,102,241,0.35); }
+
+/* Visual 3-Col Tool Cards */
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(295px, 1fr)); gap:16px; margin-bottom:28px; }
+.tcard {
+  background:var(--card); border:1px solid var(--border); border-radius:18px; padding:20px;
+  display:flex; flex-direction:column; gap:12px; text-decoration:none; color:var(--text);
+  box-shadow:var(--shadow); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  position:relative;
+}
+.tcard:hover { transform:translateY(-4px); border-color:var(--accent); box-shadow:0 16px 34px rgba(99,102,241,0.16); }
+.tcard-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.ticon {
+  width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+.pin-btn {
+  background:var(--card2); border:1px solid var(--border); color:var(--muted);
+  border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;
+}
+.pin-btn.pinned { color:#fbbf24; border-color:rgba(251,191,36,0.5); background:rgba(251,191,36,0.12); }
+.tcard-title { font-weight:800; font-size:16px; letter-spacing:-0.3px; }
+.tcard-desc { font-size:13px; color:var(--muted); line-height:1.5; flex:1; }
+.tcard-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--accent2); padding-top:6px; border-top:1px solid var(--border); }
+
+.sec-head { display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; flex-wrap:wrap; gap:8px; }
+.sec-head h2 { margin:0; font-size:19px; font-weight:800; letter-spacing:-0.3px; }
+
+/* Standard subpage & widget elements */
+h1 { margin:0 0 10px; font-size:28px; font-weight:800; letter-spacing:-0.5px; }
+.sub { color:var(--muted); margin:0 0 22px; font-size:14.5px; }
+.back-link { display:inline-flex; align-items:center; gap:6px; color:var(--cyan); text-decoration:none; font-size:13px; font-weight:700; margin-bottom:14px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:22px; box-shadow:var(--shadow); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; }
+label { display:flex; flex-direction:column; gap:6px; font-size:12.5px; font-weight:600; color:var(--muted); }
+input, select, textarea { background:var(--input-bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13.5px; font-family:inherit; outline:none; }
+input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,0.15); }
+textarea { width:100%; min-height:200px; font-family:Consolas,monospace; }
+.btn { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none; }
+.btn-ghost { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+.btn-green { background:rgba(16,185,129,0.16); color:var(--green); border:1px solid rgba(16,185,129,0.4); }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:14px; }
+th, td { padding:11px 10px; border-bottom:1px solid var(--border); text-align:left; }
+th { color:var(--muted); font-size:12px; font-weight:700; }
+.pill { padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+.p-free { background:rgba(16,185,129,0.16); color:var(--green); }
+.p-paid { background:rgba(14,165,233,0.15); color:var(--cyan); }
+.kpi-val { font-size:25px; font-weight:800; color:var(--green); margin:4px 0; }
+.guide h2 { font-size:18px; margin-top:0; }
+.guide p, .guide li { color:var(--text-soft); font-size:14px; }
+footer { border-top:1px solid var(--border); padding:28px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:600; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns:1fr; padding:24px 20px; }
+  .hero h1 { font-size:26px; }
+}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2258730597118874" crossorigin="anonymous"></script>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="./index.html"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">AI Cost Radar</span></a>
+    <div class="nav-links"><a href="./index.html" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
+    <div class="nav-controls">
+      <select id="siteLang" class="ctrl-sel" aria-label="Language">
+        <option value="en">🌐 EN</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="es">🇪🇸 ES</option>
+      </select>
+      <button id="themeToggle" class="ctrl-btn" type="button">☀️ Light</button>
+    </div>
+  </div>
+</nav>
+<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
+<h1 id="ivH1">👁️ Invisible Character &amp; Broken Glyph Inspector (TXT / EPUB)</h1>
+<p class="sub" id="ivSub">Detect and clean hidden zero-width spaces (ZWSP), BOM, NBSP, soft hyphens, control characters, and broken glyphs inside TXT or EPUB files — 100% locally.</p>
+
+<section class="card">
+  <div class="grid" style="margin-bottom:14px">
+    <label><span id="ivLFile">Upload TXT or EPUB File (Optional)</span><input id="ivFile" type="file" accept=".txt,.epub,.md,.csv,.html" /></label>
+    <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+      <button class="btn" type="button" id="btnIvSample">🧪 Load Sample with Hidden Chars</button>
+      <button class="btn btn-green" type="button" id="btnIvClean">✨ Remove All Hidden &amp; Download</button>
+    </div>
+  </div>
+  <textarea id="ivIn" style="min-height:150px" placeholder="Paste text or upload TXT / EPUB above..."></textarea>
+  <div class="grid" style="margin-top:14px">
+    <div class="card" style="margin:0"><div class="sub" style="margin:0">Total Hidden / Suspicious</div><div class="kpi-val" id="ivCount" style="color:var(--red)">0</div></div>
+    <div class="card" style="margin:0"><div class="sub" style="margin:0">Total Characters</div><div class="kpi-val" id="ivTotal" style="color:var(--cyan)">0</div></div>
+  </div>
+  <h3 id="ivVisTitle" style="margin-top:18px;font-size:15px">Highlighted Hidden Characters</h3>
+  <div id="ivVis" class="card" style="background:var(--input-bg);white-space:pre-wrap;font-family:Consolas,monospace;font-size:13.5px;max-height:260px;overflow:auto"></div>
+  <div style="overflow-x:auto;margin-top:14px">
+    <table><thead><tr><th>Code Point</th><th>Name</th><th>Count</th></tr></thead><tbody id="ivTbody"></tbody></table>
+  </div>
+</section>
+
+<section class="card guide">
+  <h2 id="ivGH2">Why Hidden Characters Break E-Books, Code &amp; SEO</h2>
+  <p id="ivGP">Copy-pasting manuscripts or AI outputs frequently injects invisible Unicode characters like Zero-Width Space (U+200B), Byte Order Mark (U+FEFF), or Non-Breaking Space (U+00A0). These cause strange line breaks in EPUB readers, broken JSON/SQL parsers, and duplicate word issues.</p>
+</section>
+
+<script>
+(function(){
+  const I18N = {
+    en: { h1:'👁️ Invisible Character & Broken Glyph Inspector (TXT / EPUB)', sub:'Detect and clean hidden zero-width spaces (ZWSP), BOM, NBSP, soft hyphens, control chars & broken glyphs in TXT/EPUB locally.', lf:'Upload TXT or EPUB File', sm:'🧪 Load Sample', cl:'✨ Clean Hidden & Download', vt:'Highlighted Hidden Characters', gh2:'Why Hidden Characters Break E-Books & Code', gp:'Hidden Unicode like ZWSP (U+200B), BOM (U+FEFF), and NBSP (U+00A0) break EPUB layouts and parsers. Inspect and strip them in 1 click.' },
+    ko: { h1:'👁️ TXT · EPUB 안 보이는 문자(숨은 문자 · 깨진 글자) 검사기', sub:'TXT나 EPUB 전자책 안에 숨어 있는 폭 없는 공백(ZWSP), BOM, NBSP, 제어 문자, 깨진 글자()를 색상 태그로 찾아내고 원클릭으로 깨끗하게 정리합니다.', lf:'TXT 또는 EPUB 파일 업로드', sm:'🧪 숨은 문자 샘플 넣기', cl:'✨ 숨은 문자 일괄 제거 & 저장', vt:'발견된 안 보이는 문자 시각화', gh2:'전자책·원고에서 숨은 문자를 정리해야 하는 이유', gp:'웹소설 원고나 AI 텍스트를 복사할 때 눈에 보이지 않는 U+200B(폭 없는 공백), U+FEFF(BOM), U+00A0(NBSP) 등이 섞여 들어가면 이펍 뷰어 줄바꿈 오류나 글자 깨짐의 원인이 됩니다.' },
+    ja: { h1:'👁️ TXT・EPUB 不可視文字（ゼロ幅スペース・文字化け）チェッカー', sub:'TXTやEPUB内に潜むZWSP・BOM・NBSP・制御文字・文字化けを可視化しワンクリックで除去します。', lf:'TXT / EPUBファイルを選択', sm:'🧪 サンプル読込', cl:'✨ 一括除去して保存', vt:'不可視文字のハイライト表示', gh2:'不可視文字を除去する理由', gp:'電子書籍やコードに混入したゼロ幅スペース等はレイアウト崩れやエラーの原因になります。' },
+    es: { h1:'👁️ Inspector de Caracteres Invisibles (TXT / EPUB)', sub:'Detecta y limpia espacios de ancho cero (ZWSP), BOM, NBSP y caracteres rotos en TXT o EPUB localmente.', lf:'Subir archivo TXT o EPUB', sm:'🧪 Cargar Ejemplo', cl:'✨ Limpiar y Descargar', vt:'Caracteres Invisibles Resaltados', gh2:'Por Qué Limpiar Caracteres Invisibles', gp:'Caracteres ocultos como U+200B o U+FEFF rompen lectores EPUB y código fuente.' }
+  };
+  let curL = localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko')?'ko':(navigator.language.startsWith('ja')?'ja':(navigator.language.startsWith('es')?'es':'en')));
+  function applyL() {
+    const d = I18N[curL] || I18N.en;
+    document.getElementById('ivH1').textContent = d.h1; document.getElementById('ivSub').textContent = d.sub;
+    document.getElementById('ivLFile').textContent = d.lf; document.getElementById('btnIvSample').textContent = d.sm;
+    document.getElementById('btnIvClean').textContent = d.cl; document.getElementById('ivVisTitle').textContent = d.vt;
+    document.getElementById('ivGH2').textContent = d.gh2; document.getElementById('ivGP').textContent = d.gp;
+  }
+  document.addEventListener('acr-lang-change', e => { curL = e.detail.lang; applyL(); });
+  applyL();
+
+  const SPECIAL = {
+    0x200B: ['ZWSP', 'Zero-Width Space'],
+    0x200C: ['ZWNJ', 'Zero-Width Non-Joiner'],
+    0x200D: ['ZWJ', 'Zero-Width Joiner'],
+    0xFEFF: ['BOM', 'Byte Order Mark / ZWNBSP'],
+    0x00A0: ['NBSP', 'Non-Breaking Space'],
+    0x00AD: ['SHY', 'Soft Hyphen'],
+    0x2028: ['LSEP', 'Line Separator'],
+    0x2029: ['PSEP', 'Paragraph Separator'],
+    0xFFFD: ['REPLACE', 'Broken / Replacement Glyph ()'],
+  };
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let lastFileName = 'cleaned_text.txt';
+
+  function inspect() {
+    const txt = document.getElementById('ivIn').value || '';
+    const counts = {};
+    let totalBad = 0, html = '';
+    for (let i = 0; i < txt.length; i++) {
+      const code = txt.charCodeAt(i);
+      const isCtrl = (code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127;
+      if (SPECIAL[code] || isCtrl) {
+        const tag = SPECIAL[code] ? SPECIAL[code][0] : ('CTRL_' + code.toString(16).toUpperCase());
+        const name = SPECIAL[code] ? SPECIAL[code][1] : 'Control Character';
+        const hex = 'U+' + code.toString(16).toUpperCase().padStart(4, '0');
+        counts[hex] = counts[hex] || { name, count: 0 };
+        counts[hex].count++;
+        totalBad++;
+        html += `<mark style="background:#ef4444;color:#fff;padding:1px 4px;border-radius:4px;font-size:11px">[${tag}]</mark>`;
+      } else {
+        html += esc(txt[i]);
+      }
+    }
+    document.getElementById('ivCount').textContent = totalBad.toLocaleString();
+    document.getElementById('ivTotal').textContent = txt.length.toLocaleString();
+    document.getElementById('ivVis').innerHTML = html || '<span style="color:var(--muted)">No text entered yet.</span>';
+    const entries = Object.entries(counts).sort((a,b) => b[1].count - a[1].count);
+    document.getElementById('ivTbody').innerHTML = entries.map(([hex, v]) => `<tr><td><code>${hex}</code></td><td>${v.name}</td><td><strong style="color:var(--red)">${v.count}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--green)">✅ No hidden or broken characters found!</td></tr>';
+  }
+
+  document.getElementById('ivIn').addEventListener('input', inspect);
+  document.getElementById('btnIvSample').onclick = () => {
+    document.getElementById('ivIn').value = '\uFEFF안녕하세요\u200B! 이 문장에는\u00A0눈에 안 보이는\u200B 숨은 문자와 깨진 글자(\uFFFD)가\u00AD 들어있습니다.';
+    inspect();
+  };
+  document.getElementById('ivFile').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    lastFileName = f.name.replace(/\.(txt|epub)$/i, '') + '_cleaned.txt';
+    if (f.name.toLowerCase().endsWith('.epub')) {
+      const zip = await JSZip.loadAsync(await f.arrayBuffer());
+      const htmls = Object.keys(zip.files).filter(k => /\.(xhtml|html|htm)$/i.test(k) && !zip.files[k].dir).sort();
+      const parser = new DOMParser(); const chunks = [];
+      for (const n of htmls) { const doc = parser.parseFromString(await zip.files[n].async('string'), 'text/html'); chunks.push(doc.body ? doc.body.innerText : ''); }
+      document.getElementById('ivIn').value = chunks.join('\n\n');
+    } else {
+      const buf = await f.arrayBuffer();
+      let txt = new TextDecoder('utf-8').decode(buf);
+      if (txt.includes('\uFFFD')) { try { txt = new TextDecoder('euc-kr').decode(buf); } catch(_){} }
+      document.getElementById('ivIn').value = txt;
+    }
+    inspect();
+  };
+  document.getElementById('btnIvClean').onclick = () => {
+    const txt = document.getElementById('ivIn').value || '';
+    const cleaned = txt.replace(/[\u200B-\u200D\uFEFF\u00AD\uFFFD\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').replace(/\u00A0/g, ' ');
+    document.getElementById('ivIn').value = cleaned;
+    inspect();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + cleaned], { type: 'text/plain;charset=utf-8' })); a.download = lastFileName; a.click();
+  };
+  document.getElementById('btnIvSample').click();
+})();
+</script>
+</main>
+<footer>
+  <div id="footerTagline">© 2026 AI Cost Radar — 100% Client-Side Free Utilities · Zero Server Upload</div>
+  <div style="margin-top:8px">
+    <a href="./index.html">Home</a>
+    <a href="./about.html">About</a>
+    <a href="./contact.html">Contact</a>
+    <a href="./privacy.html">Privacy Policy</a>
+    <a href="./terms.html">Terms</a>
+    <a href="./sitemap.xml">Sitemap</a>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const savedTheme = localStorage.getItem('acr_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  const btn = document.getElementById('themeToggle');
+  function syncThemeBtn(t) { if (btn) btn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark'; }
+  syncThemeBtn(savedTheme);
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('acr_theme', next);
+      syncThemeBtn(next);
+    });
+  }
+
+  const NAV_I18N = {
+    en: { brand:'AI Cost Radar', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
+    ko: { brand:'AI 코스트 레이더', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
+    ja: { brand:'AI コストレーダー', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
+    es: { brand:'AI Cost Radar', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
+  };
+  const PHRASE_I18N = {
+    ko: {
+      'Daily Requests / Agent Calls':'일일 API 호출 수', 'Avg Input Tokens / Call':'호출당 평균 입력 토큰', 'Avg Output Tokens / Call':'호출당 평균 출력 토큰', 'Filter':'필터', 'All Models':'전체 모델', 'Free Tier Available Only':'무료 티어 지원만', 'Provider':'공급자', 'Model':'모델', 'Input / 1M':'입력 / 100만', 'Output / 1M':'출력 / 100만', 'Tier':'구분', 'Est. Monthly Cost':'예상 월 비용', 'Best For':'추천 용도',
+      'Select Image (PNG / JPG / WebP)':'이미지 선택 (PNG / JPG / WebP)', 'Output Format':'출력 형식', 'Quality (10% - 100%)':'압축 품질 (10% - 100%)', 'Choose an image file to compress instantly.':'압축할 이미지 파일을 선택하면 즉시 변환됩니다.', '⬇ Download Compressed Image':'⬇ 압축된 이미지 다운로드',
+      'Beautify (2 spaces)':'보기 좋게 정렬 (2칸)', 'Minify':'한 줄 압축', 'Generate TypeScript':'TypeScript 타입 생성', 'Generate Python Dataclass':'Python 데이터클래스 생성',
+      'Target Annual Net Income ($)':'목표 연 순수입 ($)', 'Annual Business Expenses ($)':'연간 사업 경비 ($)', 'Effective Tax Rate (%)':'예상 실효 세율 (%)', 'Billable Hours / Week':'주당 청구 가능 시간', 'Working Weeks / Year':'연간 근무 주수', 'Required Gross Revenue':'필요 연 매출', 'Minimum Hourly Rate':'최소 시간당 단가', 'Day Rate (8h)':'일당 (8시간)', 'Monthly Revenue Target':'월 목표 매출',
+      'Estimated Tokens':'예상 토큰 수', 'Characters':'글자수', 'Words':'단어수', 'Sentences':'문장 수', 'Est. Reading Time':'예상 읽기 시간', 'Top Keywords & Density':'핵심 키워드 및 밀도', 'Length':'길이', 'Format':'형식', 'Generate New Secret':'새 키/비밀번호 생성', 'Copy to Clipboard':'클립보드 복사',
+      'Encode to Base64':'Base64 인코딩', 'Decode from Base64':'Base64 디코딩', 'Use Current Time':'현재 시각 입력', 'Generate UUIDs':'UUID 대량 생성', 'Copy All':'전체 복사',
+      'Gross Revenue':'총 매출액', 'Net Profit':'순이익', 'Fees + Shipping':'수수료 + 배송비', 'Est. VAT & ROAS':'예상 부가세 / ROAS', 'Currency':'통화', 'Tax / VAT':'세율 / 부가세',
+      'Practical Engineering Guide':'실전 개발·운영 가이드', 'How to Reduce Your AI API Bill by 60–90%':'AI API 비용을 60~90% 절감하는 핵심 전략'
+    },
+    ja: {
+      'Daily Requests / Agent Calls':'1日のAPI呼び出し回数', 'Provider':'プロバイダー', 'Model':'モデル', 'Est. Monthly Cost':'推定月額コスト', 'Best For':'最適な用途',
+      'Select Image (PNG / JPG / WebP)':'画像を選択', 'Output Format':'出力形式', 'Quality (10% - 100%)':'品質 (10% - 100%)', 'Estimated Tokens':'推定トークン数', 'Characters':'文字数', 'Words':'単語数', 'Practical Engineering Guide':'実践エンジニアリングガイド'
+    },
+    es: {
+      'Daily Requests / Agent Calls':'Llamadas diarias', 'Provider':'Proveedor', 'Model':'Modelo', 'Est. Monthly Cost':'Costo Mensual Est.', 'Best For':'Ideal Para',
+      'Select Image (PNG / JPG / WebP)':'Seleccionar Imagen', 'Output Format':'Formato', 'Quality (10% - 100%)':'Calidad', 'Estimated Tokens':'Tokens Estimados', 'Characters':'Caracteres', 'Words':'Palabras', 'Practical Engineering Guide':'Guía Práctica'
+    }
+  };
+  const PAGE_I18N = {
+    'token-counter.html': { ko: { h1:'🔢 LLM 토큰 카운터 & 프롬프트 비용 계산기', sub:'프롬프트나 코드를 붙여넣으면 예상 토큰 수와 14개 최신 AI 모델별 비용을 즉시 계산합니다.' }, ja: { h1:'🔢 LLMトークンカウンター', sub:'テキストを貼り付けてトークン数とAPI費用を即時計算。' }, es: { h1:'🔢 Contador de Tokens LLM', sub:'Calcula tokens estimados y costo en 14 modelos.' } },
+    'smartmargin.html': { ko: { h1:'📊 SmartMargin Pro — 멀티마켓 마진·부가세 분석기', sub:'스마트스토어·쿠팡·쇼피파이·아마존 CSV 정산을 100% 오프라인으로 1초 분석합니다.' }, ja: { h1:'📊 SmartMargin Pro — EC利益率分析', sub:'CSV決済データから純利益・手数料・赤字SKUを即時分析。' }, es: { h1:'📊 SmartMargin Pro — Margen Neto', sub:'Analiza CSV de Shopify, Amazon y Etsy sin conexión.' } },
+    'json-tools.html': { ko: { h1:'🧩 JSON 포매터 · 검증기 & 스키마 생성기', sub:'JSON 정렬·검증 및 TypeScript·Python 데이터클래스를 오프라인에서 즉시 생성합니다.' }, ja: { h1:'🧩 JSON整形＆スキーマ生成', sub:'JSONの整形・検証と型定義を自動生成。' }, es: { h1:'🧩 Formateador JSON y Esquemas', sub:'Formatea JSON y genera interfaces TS y Python.' } },
+    'regex-tester.html': { ko: { h1:'🔍 실시간 정규식(Regex) 테스터', sub:'정규표현식 매칭 하이라이트와 이메일·URL·휴대폰 프리셋을 즉시 테스트하세요.' }, ja: { h1:'🔍 正規表現テスター', sub:'リアルタイムで一致箇所をハイライト確認。' }, es: { h1:'🔍 Probador Regex en Vivo', sub:'Prueba patrones regex con resaltado en tiempo real.' } },
+    'word-counter.html': { ko: { h1:'📝 글자수 · 읽기 시간 & SEO 키워드 분석기', sub:'글자수, 단어수, 문장 수, 예상 읽기 시간과 상위 SEO 키워드 밀도를 분석합니다.' }, ja: { h1:'📝 文字数・SEO密度分析', sub:'記事の文字数・読了時間・キーワード密度を分析。' }, es: { h1:'📝 Contador de Palabras y SEO', sub:'Analiza longitud, tiempo de lectura y densidad SEO.' } },
+    'freelance-calc.html': { ko: { h1:'💼 프리랜서 시급 · 일당 · 세후 소득 계산기', sub:'세금·경비·비청구 시간을 반영해 목표 순수입 달성 단가를 산출합니다.' }, ja: { h1:'💼 フリーランス適正単価計算', sub:'税金・経費を考慮した適正時給・日当を算出。' }, es: { h1:'💼 Calculadora de Tarifa Freelance', sub:'Calcula tu tarifa mínima descontando impuestos.' } },
+    'image-compress.html': { ko: { h1:'🖼️ 100% 오프라인 이미지 압축 & WebP 변환기', sub:'서버 전송 없이 브라우저에서 PNG·JPG 용량을 최대 80% 줄여 WebP/JPEG로 변환합니다.' }, ja: { h1:'🖼️ オフライン画像圧縮＆WebP変換', sub:'ブラウザ内でPNG/JPGを高速圧縮変換。' }, es: { h1:'🖼️ Compresor de Imágenes Offline', sub:'Comprime PNG/JPG a WebP sin subir archivos.' } },
+    'password-gen.html': { ko: { h1:'🔐 암호학적 비밀번호 & API 키 생성기', sub:'Web Crypto API로 안전한 비밀번호, HEX 시크릿, URL 토큰을 로컬 생성합니다.' }, ja: { h1:'🔐 暗号キー・パスワード生成', sub:'Web Crypto APIで安全なパスワードやAPIキーを生成。' }, es: { h1:'🔐 Generador de Claves API', sub:'Genera contraseñas y claves seguras localmente.' } },
+    'base64-tool.html': { ko: { h1:'🧬 Base64 인코더 & 디코더 (UTF-8 한글 지원)', sub:'한글·유니코드 문자열을 오프라인에서 즉시 Base64로 인코딩/디코딩합니다.' }, ja: { h1:'🧬 Base64 UTF-8 変換ツール', sub:'UTF-8文字列を安全にBase64変換。' }, es: { h1:'🧬 Base64 UTF-8 Sin Conexión', sub:'Codifica y decodifica Base64 con soporte UTF-8.' } },
+    'timestamp-converter.html': { ko: { h1:'⏱️ Unix 타임스탬프 & ISO-8601 날짜 변환기', sub:'Unix Epoch 초/밀리초를 UTC·한국 시간·ISO 날짜로 즉시 변환합니다.' }, ja: { h1:'⏱️ Unixタイムスタンプ変換', sub:'エポック秒/ミリ秒をUTC・ローカル日時へ変換。' }, es: { h1:'⏱️ Conversor Timestamp Unix', sub:'Convierte Unix epoch a UTC e ISO-8601.' } },
+    'uuid-generator.html': { ko: { h1:'🆔 UUID v4 & 대량 GUID 생성기', sub:'Web Crypto 보안 난수로 충돌 없는 UUID v4를 최대 100개까지 한 번에 생성합니다.' }, ja: { h1:'🆔 UUID v4 一括生成ツール', sub:'安全なUUID v4を最大100個まとめて生成。' }, es: { h1:'🆔 Generador Masivo UUID v4', sub:'Genera hasta 100 UUID v4 seguros en 1 clic.' } },
+    'guide-ai-cost-optimization.html': { ko: { h1:'📚 2026 AI API 비용 80% 절감 실전 아키텍처 가이드', sub:'4단계 모델 라우팅, SQLite 응답 캐싱, 예산 서킷 브레이커 실전 설계.' }, ja: { h1:'📚 2026 AI APIコスト80%削減ガイド', sub:'モデルルーティングとキャッシュ戦略の実践解説。' }, es: { h1:'📚 Guía 2026: Reduce 80% tu Factura IA', sub:'Enrutamiento de modelos, caché SQLite y límites.' } }
+  };
+
+  const curSlug = (location.pathname.split('/').pop() || 'index.html');
+  const origH1 = document.querySelector('main h1') ? document.querySelector('main h1').textContent : '';
+  const origSub = document.querySelector('main .sub') ? document.querySelector('main .sub').textContent : '';
+  const origNodes = [];
+  document.querySelectorAll('main label, main button, main th, main h2, main h3, main .btn, main #imgInfo').forEach(el => {
+    el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) origNodes.push([n, n.textContent.trim()]); });
+  });
+
+  const sel = document.getElementById('siteLang');
+  function applySiteLang(l) {
+    const dict = NAV_I18N[l] || NAV_I18N.en;
+    const b = document.getElementById('brandText'); if (b) b.textContent = dict.brand;
+    document.querySelectorAll('.nav-links a[data-slug]').forEach(a => { const s = a.getAttribute('data-slug'); if (dict[s]) a.textContent = dict[s]; });
+    const bk = document.getElementById('backAllLink'); if (bk) bk.textContent = dict.back;
+    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 AI Cost Radar — ' + dict.foot;
+    if (curSlug !== 'index.html' && curSlug !== '') {
+      const h1 = document.querySelector('main h1'); const sub = document.querySelector('main .sub');
+      const pDict = PAGE_I18N[curSlug] && PAGE_I18N[curSlug][l];
+      if (h1) h1.textContent = pDict ? pDict.h1 : origH1;
+      if (sub) sub.textContent = pDict ? pDict.sub : origSub;
+    }
+    const pMap = PHRASE_I18N[l] || {};
+    origNodes.forEach(([node, origText]) => { node.textContent = pMap[origText] ? pMap[origText] : origText; });
+    document.dispatchEvent(new CustomEvent('acr-lang-change', { detail: { lang: l } }));
+  }
+  const savedLang = localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko') ? 'ko' : (navigator.language.startsWith('ja') ? 'ja' : (navigator.language.startsWith('es') ? 'es' : 'en')));
+  if (sel) {
+    sel.value = savedLang;
+    applySiteLang(savedLang);
+    sel.addEventListener('change', (e) => { localStorage.setItem('acr_lang', e.target.value); applySiteLang(e.target.value); });
+  }
+})();
+</script>
+
+</body>
+</html>
