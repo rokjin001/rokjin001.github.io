@@ -161,14 +161,27 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     </div>
   </div>
 </nav>
-<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1>About AI Cost Radar &amp; Utility Hub</h1>
-<section class="card guide">
+<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1 id="abH1">About AI Cost Radar &amp; Utility Hub</h1>
+<section class="card guide" id="abBody">
   <p><strong>AI Cost Radar</strong> is an independent, privacy-first suite of free online web utilities built for developers, AI engineers, freelancers, and e-commerce sellers.</p>
   <h2>Our Mission</h2>
   <p>Simple everyday tools—comparing LLM API pricing, counting tokens, formatting JSON, compressing images, or calculating e-commerce margins—should be instant, free, and private. Every tool on this site executes <strong>100% locally inside your web browser</strong> with zero file uploads to remote servers.</p>
   <h2>Editorial &amp; Pricing Methodology</h2>
   <p>LLM API rates are compiled from official public documentation (Google AI, OpenAI, Anthropic, DeepSeek) and updated regularly (last verified: 2026-11-29).</p>
-</section></main>
+</section>
+<script>
+(function(){
+  const D = {
+    en: ['About AI Cost Radar & Utility Hub', `<p><strong>AI Cost Radar</strong> is an independent, privacy-first suite of free online web utilities built for developers, AI engineers, freelancers, and e-commerce sellers.</p><h2>Our Mission</h2><p>Simple everyday tools should be instant, free, and private. Every tool executes <strong>100% locally inside your web browser</strong> with zero file uploads to remote servers.</p><h2>Editorial &amp; Pricing Methodology</h2><p>LLM API rates are compiled from official public documentation (Google AI, OpenAI, Anthropic, DeepSeek) and updated regularly (last verified: 2026-11-29).</p>`],
+    ko: ['AI 코스트 레이더 & 무료 도구함 소개', `<p><strong>AI 코스트 레이더(AI Cost Radar)</strong>는 개발자, AI 엔지니어, 프리랜서, 이커머스 셀러를 위한 100% 무료·프라이버시 중심 온라인 유틸리티 허브입니다.</p><h2>운영 목적</h2><p>AI API 비용 비교, 토큰 계산, JSON 포매팅, 이미지 압축, 마진 계산 같은 실무 도구는 설치·로그인 없이 1초 만에 안전하게 쓸 수 있어야 합니다. 모든 도구는 <strong>외부 서버 전송 없이 브라우저 로컬에서 100% 실행</strong>됩니다.</p><h2>가격 데이터 검증 기준</h2><p>주요 AI API 가격표는 Google AI, OpenAI, Anthropic, DeepSeek 공식 문서를 기준으로 정기 검증·업데이트합니다. (최근 확인일: 2026-11-29)</p>`],
+    ja: ['AI コストレーダーについて', `<p><strong>AI Cost Radar</strong>は、開発者・AIエンジニア・フリーランス向けの100%無料・プライバシー重視オンラインツール集です。</p><h2>ミッション</h2><p>すべてのツールは<strong>サーバー送信なしでブラウザ内で完結</strong>し、ログイン不要で瞬時に利用できます。</p><h2>料金データ基準</h2><p>主要AI API料金は公式ドキュメントに基づき定期的に更新しています（最終確認日：2026-11-29）。</p>`],
+    es: ['Acerca de AI Cost Radar', `<p><strong>AI Cost Radar</strong> es una suite independiente de utilidades web gratuitas y privadas para desarrolladores, freelancers y vendedores online.</p><h2>Nuestra Misión</h2><p>Cada herramienta funciona <strong>100% localmente en tu navegador</strong> sin subir archivos a servidores externos.</p><h2>Metodología de Precios</h2><p>Las tarifas de APIs de IA se recopilan de documentación oficial y se actualizan periódicamente (verificado: 2026-11-29).</p>`]
+  };
+  function apply(l){ const p = D[l]||D.en; document.getElementById('abH1').textContent = p[0]; document.getElementById('abBody').innerHTML = p[1]; }
+  document.addEventListener('acr-lang-change', e => apply(e.detail.lang));
+  apply(localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko')?'ko':(navigator.language.startsWith('ja')?'ja':(navigator.language.startsWith('es')?'es':'en'))));
+})();
+</script></main>
 <footer>
   <div id="footerTagline">© 2026 AI Cost Radar — 100% Client-Side Free Utilities · Zero Server Upload</div>
   <div style="margin-top:8px">

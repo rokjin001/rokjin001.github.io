@@ -161,30 +161,48 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     </div>
   </div>
 </nav>
-<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1>Contact Us — Feedback, Bug Reports &amp; Tool Requests</h1>
-<p class="sub">Have a question, found a bug, or want to request a new free offline web utility? Reach out using the channels below.</p>
+<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1 id="ctH1">Contact Us — Feedback, Bug Reports &amp; Tool Requests</h1>
+<p class="sub" id="ctSub">Have a question, found a bug, or want to request a new free offline web utility? Reach out using the channels below.</p>
 <section class="card guide">
-  <h2>Official Support &amp; Inquiries</h2>
-  <ul>
+  <h2 id="ctH2A">Official Support &amp; Inquiries</h2>
+  <ul id="ctList">
     <li><strong>Bug Reports &amp; Feature Requests (Fastest):</strong> Open an issue at <a href="https://github.com/rokjin001/rokjin001.github.io/issues" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub Issues (rokjin001/rokjin001.github.io)</a></li>
-    <li><strong>Response Time:</strong> We typically review and respond to inquiries within 2–3 business days.</li>
-    <li><strong>Privacy &amp; Compliance:</strong> For DMCA, privacy, or advertising compliance questions, please label your GitHub issue with <code>[Compliance]</code>.</li>
+    <li><strong>Response Time:</strong> We typically review and respond within 2–3 business days.</li>
+    <li><strong>Privacy &amp; Compliance:</strong> For privacy or advertising compliance inquiries, label your issue with <code>[Compliance]</code>.</li>
   </ul>
-  <h2>Quick Feedback Form (Opens GitHub Issue Draft)</h2>
+  <h2 id="ctH2B">Quick Feedback Form (Opens GitHub Issue Draft)</h2>
   <form id="contactForm" class="grid" style="margin-top:12px">
-    <label>Topic<select id="cTopic"><option value="Tool Request">New Tool Request</option><option value="Bug Report">Bug Report</option><option value="Pricing Update">AI Pricing Correction</option><option value="General">General Inquiry</option></select></label>
-    <label>Subject<input id="cSubj" required placeholder="Short summary..." /></label>
-    <label style="grid-column:1/-1">Message<textarea id="cMsg" required style="min-height:120px" placeholder="Describe your request or issue..."></textarea></label>
-    <div><button class="btn" type="submit">Submit Feedback →</button></div>
+    <label><span id="ctLblT">Topic</span><select id="cTopic"><option value="Tool Request">New Tool Request</option><option value="Bug Report">Bug Report</option><option value="Pricing Update">AI Pricing Correction</option><option value="General">General Inquiry</option></select></label>
+    <label><span id="ctLblS">Subject</span><input id="cSubj" required placeholder="Short summary..." /></label>
+    <label style="grid-column:1/-1"><span id="ctLblM">Message</span><textarea id="cMsg" required style="min-height:120px" placeholder="Describe your request or issue..."></textarea></label>
+    <div><button class="btn" type="submit" id="ctBtn">Submit Feedback →</button></div>
   </form>
 </section>
 <script>
-document.getElementById('contactForm').onsubmit = function(e) {
-  e.preventDefault();
-  const title = encodeURIComponent('[' + document.getElementById('cTopic').value + '] ' + document.getElementById('cSubj').value.trim());
-  const body = encodeURIComponent(document.getElementById('cMsg').value.trim());
-  window.open('https://github.com/rokjin001/rokjin001.github.io/issues/new?title=' + title + '&body=' + body, '_blank');
-};
+(function(){
+  const D = {
+    en: { h1:'Contact Us — Feedback, Bug Reports & Tool Requests', sub:'Have a question, found a bug, or want to request a new free offline web utility? Reach out below.', h2a:'Official Support & Inquiries', list:'<li><strong>Bug Reports &amp; Feature Requests:</strong> <a href="https://github.com/rokjin001/rokjin001.github.io/issues" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub Issues (rokjin001/rokjin001.github.io)</a></li><li><strong>Response Time:</strong> Typically within 2–3 business days.</li><li><strong>Privacy &amp; Compliance:</strong> Label your issue with <code>[Compliance]</code>.</li>', h2b:'Quick Feedback Form', lt:'Topic', ls:'Subject', lm:'Message', btn:'Submit Feedback →' },
+    ko: { h1:'문의하기 — 피드백 · 버그 제보 · 신규 도구 요청', sub:'사용 중 궁금한 점, 오류 제보, AI 가격 수정 요청 또는 새로 원하는 무료 웹 도구가 있다면 아래로 연락해 주세요.', h2a:'공식 문의 및 지원 채널', list:'<li><strong>버그 제보 및 기능 요청 (가장 빠름):</strong> <a href="https://github.com/rokjin001/rokjin001.github.io/issues" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub Issues (rokjin001/rokjin001.github.io)</a></li><li><strong>평균 응답 시간:</strong> 영업일 기준 2~3일 이내 검토 및 답변드립니다.</li><li><strong>개인정보 및 광고 정책 문의:</strong> 제목에 <code>[Compliance]</code>를 붙여 등록해 주세요.</li>', h2b:'빠른 피드백 작성 (GitHub 이슈 자동 생성)', lt:'문의 유형', ls:'제목', lm:'내용', btn:'피드백 제출하기 →' },
+    ja: { h1:'お問い合わせ — 不具合報告・新ツール要望', sub:'ご質問・バグ報告・新しい無料ツールのリクエストは下記よりご連絡ください。', h2a:'公式サポート窓口', list:'<li><strong>バグ報告・機能要望:</strong> <a href="https://github.com/rokjin001/rokjin001.github.io/issues" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub Issues</a></li><li><strong>返信目安:</strong> 通常2〜3営業日以内に確認・返信いたします。</li>', h2b:'クイックフィードバック', lt:'種別', ls:'件名', lm:'メッセージ', btn:'送信する →' },
+    es: { h1:'Contacto — Soporte, Errores y Nuevas Herramientas', sub:'¿Tienes preguntas, encontraste un error o quieres solicitar una nueva herramienta gratuita? Contáctanos abajo.', h2a:'Canales Oficiales de Soporte', list:'<li><strong>Errores y Sugerencias:</strong> <a href="https://github.com/rokjin001/rokjin001.github.io/issues" target="_blank" rel="noopener" style="color:var(--cyan)">GitHub Issues</a></li><li><strong>Tiempo de Respuesta:</strong> 2–3 días hábiles.</li>', h2b:'Formulario Rápido', lt:'Tema', ls:'Asunto', lm:'Mensaje', btn:'Enviar Comentario →' }
+  };
+  function apply(l){
+    const d = D[l]||D.en;
+    document.getElementById('ctH1').textContent=d.h1; document.getElementById('ctSub').textContent=d.sub;
+    document.getElementById('ctH2A').textContent=d.h2a; document.getElementById('ctList').innerHTML=d.list;
+    document.getElementById('ctH2B').textContent=d.h2b; document.getElementById('ctLblT').textContent=d.lt;
+    document.getElementById('ctLblS').textContent=d.ls; document.getElementById('ctLblM').textContent=d.lm;
+    document.getElementById('ctBtn').textContent=d.btn;
+  }
+  document.addEventListener('acr-lang-change', e => apply(e.detail.lang));
+  apply(localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko')?'ko':(navigator.language.startsWith('ja')?'ja':(navigator.language.startsWith('es')?'es':'en'))));
+  document.getElementById('contactForm').onsubmit = function(e) {
+    e.preventDefault();
+    const title = encodeURIComponent('[' + document.getElementById('cTopic').value + '] ' + document.getElementById('cSubj').value.trim());
+    const body = encodeURIComponent(document.getElementById('cMsg').value.trim());
+    window.open('https://github.com/rokjin001/rokjin001.github.io/issues/new?title=' + title + '&body=' + body, '_blank');
+  };
+})();
 </script></main>
 <footer>
   <div id="footerTagline">© 2026 AI Cost Radar — 100% Client-Side Free Utilities · Zero Server Upload</div>
