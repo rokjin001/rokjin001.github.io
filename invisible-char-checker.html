@@ -209,27 +209,32 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
       <div class="tcard-title">👁️ Invisible Char Inspector</div>
       <div class="tcard-desc">TXT·EPUB 속 안 보이는 문자(ZWSP·BOM·깨진 글자) 검사 및 제거</div>
     </a>
+    <a class="tcard" href="./invisible-text-generator.html" style="padding:16px">
+      <div class="tcard-title">👻 Invisible Text &amp; Watermark Gen</div>
+      <div class="tcard-desc">공백·보이지 않는 문자 복사 및 텍스트 숨은 워터마크 삽입/추출</div>
+    </a>
   </div>
 </section>
 
 <script>
 (function(){
   const I18N = {
-    en: { h1:'👁️ Invisible Character & Broken Glyph Inspector (TXT / EPUB)', sub:'Detect and clean hidden zero-width spaces (ZWSP), BOM, NBSP, soft hyphens, control chars & broken glyphs in TXT/EPUB locally.', lf:'Upload TXT or EPUB File', sm:'🧪 Load Sample', cl:'✨ Clean Hidden & Download', vt:'Highlighted Hidden Characters', gh2:'Why Hidden Characters Break E-Books & Code', gp:'Hidden Unicode like ZWSP (U+200B), BOM (U+FEFF), and NBSP (U+00A0) break EPUB layouts and parsers. Inspect and strip them in 1 click.' },
-    ko: { h1:'👁️ TXT · EPUB 안 보이는 문자(숨은 문자 · 깨진 글자) 검사기', sub:'TXT나 EPUB 전자책 안에 숨어 있는 폭 없는 공백(ZWSP), BOM, NBSP, 제어 문자, 깨진 글자()를 색상 태그로 찾아내고 원클릭으로 깨끗하게 정리합니다.', lf:'TXT 또는 EPUB 파일 업로드', sm:'🧪 숨은 문자 샘플 넣기', cl:'✨ 숨은 문자 일괄 제거 & 저장', vt:'발견된 안 보이는 문자 시각화', gh2:'전자책·원고에서 숨은 문자를 정리해야 하는 이유', gp:'웹소설 원고나 AI 텍스트를 복사할 때 눈에 보이지 않는 U+200B(폭 없는 공백), U+FEFF(BOM), U+00A0(NBSP) 등이 섞여 들어가면 이펍 뷰어 줄바꿈 오류나 글자 깨짐의 원인이 됩니다.' },
-    ja: { h1:'👁️ TXT・EPUB 不可視文字（ゼロ幅スペース・文字化け）チェッカー', sub:'TXTやEPUB内に潜むZWSP・BOM・NBSP・制御文字・文字化けを可視化しワンクリックで除去します。', lf:'TXT / EPUBファイルを選択', sm:'🧪 サンプル読込', cl:'✨ 一括除去して保存', vt:'不可視文字のハイライト表示', gh2:'不可視文字を除去する理由', gp:'電子書籍やコードに混入したゼロ幅スペース等はレイアウト崩れやエラーの原因になります。' },
-    es: { h1:'👁️ Inspector de Caracteres Invisibles (TXT / EPUB)', sub:'Detecta y limpia espacios de ancho cero (ZWSP), BOM, NBSP y caracteres rotos en TXT o EPUB localmente.', lf:'Subir archivo TXT o EPUB', sm:'🧪 Cargar Ejemplo', cl:'✨ Limpiar y Descargar', vt:'Caracteres Invisibles Resaltados', gh2:'Por Qué Limpiar Caracteres Invisibles', gp:'Caracteres ocultos como U+200B o U+FEFF rompen lectores EPUB y código fuente.' }
+    en: { h1:'👁️ Invisible Character & Broken Glyph Inspector (TXT / EPUB)', sub:'Detect and clean hidden zero-width spaces (ZWSP), BOM, NBSP, soft hyphens, control chars & broken glyphs in TXT/EPUB locally.', lf:'Upload TXT or EPUB File', sm:'🧪 Load Sample', cl:'✨ Clean Hidden & Download', vt:'Highlighted Hidden Characters', gh2:'Why Hidden Characters Break E-Books & Code', gp:'Hidden Unicode like ZWSP (U+200B), BOM (U+FEFF), and NBSP (U+00A0) break EPUB layouts and parsers. Inspect and strip them in 1 click.', sample:'\uFEFFHello\u200B! This sentence contains\u00A0invisible zero-width\u200B characters, a soft hyphen\u00AD, and a broken glyph (\uFFFD).' },
+    ko: { h1:'👁️ TXT · EPUB 안 보이는 문자(숨은 문자 · 깨진 글자) 검사기', sub:'TXT나 EPUB 전자책 안에 숨어 있는 폭 없는 공백(ZWSP), BOM, NBSP, 제어 문자, 깨진 글자()를 색상 태그로 찾아내고 원클릭으로 깨끗하게 정리합니다.', lf:'TXT 또는 EPUB 파일 업로드', sm:'🧪 숨은 문자 샘플 넣기', cl:'✨ 숨은 문자 일괄 제거 & 저장', vt:'발견된 안 보이는 문자 시각화', gh2:'전자책·원고에서 숨은 문자를 정리해야 하는 이유', gp:'웹소설 원고나 AI 텍스트를 복사할 때 눈에 보이지 않는 U+200B(폭 없는 공백), U+FEFF(BOM), U+00A0(NBSP) 등이 섞여 들어가면 이펍 뷰어 줄바꿈 오류나 글자 깨짐의 원인이 됩니다.', sample:'\uFEFF안녕하세요\u200B! 이 문장에는\u00A0눈에 안 보이는\u200B 숨은 문자와 깨진 글자(\uFFFD)가\u00AD 들어있습니다.' },
+    ja: { h1:'👁️ TXT・EPUB 不可視文字（ゼロ幅スペース・文字化け）チェッカー', sub:'TXTやEPUB内に潜むZWSP・BOM・NBSP・制御文字・文字化けを可視化しワンクリックで除去します。', lf:'TXT / EPUBファイルを選択', sm:'🧪 サンプル読込', cl:'✨ 一括除去して保存', vt:'不可視文字のハイライト表示', gh2:'不可視文字を除去する理由', gp:'電子書籍やコードに混入したゼロ幅スペース等はレイアウト崩れやエラーの原因になります。', sample:'\uFEFFこんにちは\u200B！この文章には\u00A0不可視文字\u200Bと文字化け(\uFFFD)が\u00AD含まれています。' },
+    es: { h1:'👁️ Inspector de Caracteres Invisibles (TXT / EPUB)', sub:'Detecta y limpia espacios de ancho cero (ZWSP), BOM, NBSP y caracteres rotos en TXT o EPUB localmente.', lf:'Subir archivo TXT o EPUB', sm:'🧪 Cargar Ejemplo', cl:'✨ Limpiar y Descargar', vt:'Caracteres Invisibles Resaltados', gh2:'Por Qué Limpiar Caracteres Invisibles', gp:'Caracteres ocultos como U+200B o U+FEFF rompen lectores EPUB y código fuente.', sample:'\uFEFF¡Hola\u200B! Esta frase contiene\u00A0espacios invisibles\u200B, un guion suave\u00AD y un símbolo roto (\uFFFD).' }
   };
   let curL = localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko')?'ko':(navigator.language.startsWith('ja')?'ja':(navigator.language.startsWith('es')?'es':'en')));
+  let usingSample = true;
   function applyL() {
     const d = I18N[curL] || I18N.en;
     document.getElementById('ivH1').textContent = d.h1; document.getElementById('ivSub').textContent = d.sub;
     document.getElementById('ivLFile').textContent = d.lf; document.getElementById('btnIvSample').textContent = d.sm;
     document.getElementById('btnIvClean').textContent = d.cl; document.getElementById('ivVisTitle').textContent = d.vt;
     document.getElementById('ivGH2').textContent = d.gh2; document.getElementById('ivGP').textContent = d.gp;
+    if (usingSample) { document.getElementById('ivIn').value = d.sample; inspect(); }
   }
   document.addEventListener('acr-lang-change', e => { curL = e.detail.lang; applyL(); });
-  applyL();
 
   const SPECIAL = {
     0x200B: ['ZWSP', 'Zero-Width Space'],
@@ -271,13 +276,16 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     document.getElementById('ivTbody').innerHTML = entries.map(([hex, v]) => `<tr><td><code>${hex}</code></td><td>${v.name}</td><td><strong style="color:var(--red)">${v.count}</strong></td></tr>`).join('') || '<tr><td colspan="3" style="color:var(--green)">✅ No hidden or broken characters found!</td></tr>';
   }
 
-  document.getElementById('ivIn').addEventListener('input', inspect);
+  document.getElementById('ivIn').addEventListener('input', () => { usingSample = false; inspect(); });
   document.getElementById('btnIvSample').onclick = () => {
-    document.getElementById('ivIn').value = '\uFEFF안녕하세요\u200B! 이 문장에는\u00A0눈에 안 보이는\u200B 숨은 문자와 깨진 글자(\uFFFD)가\u00AD 들어있습니다.';
+    usingSample = true;
+    document.getElementById('ivIn').value = (I18N[curL] || I18N.en).sample;
     inspect();
   };
+  applyL();
   document.getElementById('ivFile').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
+    usingSample = false;
     lastFileName = f.name.replace(/\.(txt|epub)$/i, '') + '_cleaned.txt';
     if (f.name.toLowerCase().endsWith('.epub')) {
       const zip = await JSZip.loadAsync(await f.arrayBuffer());
@@ -300,7 +308,6 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     inspect();
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + cleaned], { type: 'text/plain;charset=utf-8' })); a.download = lastFileName; a.click();
   };
-  document.getElementById('btnIvSample').click();
 })();
 </script>
 </main>
