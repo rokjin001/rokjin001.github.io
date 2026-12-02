@@ -200,6 +200,18 @@ document.getElementById('imgFile').onchange = (e) => { lastFile = e.target.files
 document.getElementById('imgFmt').onchange = compress;
 document.getElementById('imgQual').oninput = compress;
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>Browser-Side Image Compression: Fast, Lossless-Looking &amp; Private</h2>
+  <p>Large uncompressed PNG and JPEG files are the single biggest cause of slow mobile websites and poor Google Core Web Vitals (LCP) scores. UtilBox uses your browser's native HTML5 <code>&lt;canvas&gt;</code> encoder to re-compress images directly in local RAM—shrinking file sizes by 60%–85% without ever uploading your personal photos, receipts, or unreleased designs to a third-party server.</p>
+  <h3>Recommended Settings by Use Case</h3>
+  <ul>
+    <li><strong>Blog &amp; Website Publishing:</strong> Convert to <strong>WebP at 78%–85% quality</strong> for the best balance of visual sharpness and tiny file size (with full transparency support).</li>
+    <li><strong>EPUB E-Book Covers &amp; Email:</strong> Use <strong>JPEG at 80%–85% quality</strong> so older e-ink readers and email clients display artwork reliably under 300 KB.</li>
+    <li><strong>Automatic EXIF Stripping:</strong> Re-encoding via Canvas automatically strips embedded camera serial numbers and GPS coordinates, protecting your privacy before sharing images online.</li>
+  </ul>
+  <p>Want to master responsive image sizing and Core Web Vitals? Read our <a href="./guide-web-image-optimization.html" style="color:var(--cyan)">Web Image Compression &amp; LCP Guide</a>.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

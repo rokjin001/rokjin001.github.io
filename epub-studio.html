@@ -357,6 +357,17 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
   };
 })();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>How Offline TXT ↔ EPUB Conversion &amp; Cover Replacement Work</h2>
+  <p>An EPUB e-book is a structured ZIP container holding XHTML chapters, XML metadata (<code>content.opf</code>), navigation files, and cover artwork. UtilBox uses client-side JSZip directly in your browser to assemble valid EPUB 3.0 packages from plain TXT files, extract clean UTF-8 text from existing EPUB books, or swap cover images without re-formatting the book text.</p>
+  <h3>Best Practices for Clean E-Book Output</h3>
+  <ul>
+    <li><strong>Encoding Safety:</strong> If your Korean TXT file was saved in legacy EUC-KR/CP949, UtilBox automatically detects replacement glyphs and falls back cleanly so Hangul never turns into garbled symbols.</li>
+    <li><strong>Lightweight Cover Art:</strong> Keep replacement cover images under 300 KB (around <code>1000 × 1600 px</code> JPEG/WebP) so e-ink devices load thumbnails swiftly.</li>
+    <li><strong>Need Automatic Chapter Splitting?</strong> Pair this tool with our <a href="./epub-toc-generator.html" style="color:var(--cyan)">EPUB TOC Generator</a> and read the <a href="./guide-epub-ebook-formatting.html" style="color:var(--cyan)">Complete EPUB Formatting Guide</a>.</li>
+  </ul>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

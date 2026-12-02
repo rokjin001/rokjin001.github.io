@@ -453,6 +453,14 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
   applyL();
 })();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>How Zero-Width Text Watermarking &amp; Blank Unicode Characters Work</h2>
+  <p>Blank Unicode characters such as <strong>Hangul Filler (U+3164)</strong> and <strong>Braille Pattern Blank (U+2800)</strong> are treated as non-whitespace glyphs by many social networks and chat apps, making them useful for intentional spacing, clean bio formatting, and UI testing.</p>
+  <h3>Zero-Width Steganography Explained</h3>
+  <p>The watermark embedder converts your secret note or author ID into UTF-8 binary bits, mapping <code>0 → U+200B</code> (Zero-Width Space) and <code>1 → U+200C</code> (Zero-Width Non-Joiner), wrapped inside <code>U+FEFF</code> boundary markers. Inserted into the middle of a paragraph, the text looks 100% unchanged to human readers yet can be extracted later if an unpublished chapter or internal document is copied without permission.</p>
+  <p>Curious what raw hidden codes look like inside watermarked text? Paste the output into our <a href="./invisible-char-checker.html" style="color:var(--cyan)">Invisible Character Inspector</a> or read our <a href="./guide-unicode-invisible-characters.html" style="color:var(--cyan)">Invisible Unicode Characters Guide</a>.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

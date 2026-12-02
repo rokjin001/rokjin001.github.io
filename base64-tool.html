@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google-site-verification" content="EX2RyhuQ0M_ldKtR56h3KzBSMmM_PUWpEbn2fUveZO0" />
-<title>Base64 Encoder & Decoder (UTF-8, Offline Safe)</title>
-<meta name="description" content="Encode and decode Base64 strings with full UTF-8/Korean/Japanese support 100% locally in your browser." />
+<title>Base64 UTF-8 Encoder & Decoder (Offline) | UtilBox</title>
+<meta name="description" content="Free offline Base64 encoder and decoder with full UTF-8, Korean, Japanese, and emoji support." />
 <link rel="icon" type="image/png" href="./assets/brand-icon.png" />
 <link rel="canonical" href="https://rokjin001.github.io/base64-tool.html" />
-<meta property="og:title" content="Base64 Encoder & Decoder (UTF-8, Offline Safe)" />
-<meta property="og:description" content="Encode and decode Base64 strings with full UTF-8/Korean/Japanese support 100% locally in your browser." />
+<meta property="og:title" content="Base64 UTF-8 Encoder & Decoder (Offline) | UtilBox" />
+<meta property="og:description" content="Free offline Base64 encoder and decoder with full UTF-8, Korean, Japanese, and emoji support." />
 <meta property="og:image" content="https://rokjin001.github.io/assets/hero-banner.webp" />
 <meta property="og:url" content="https://rokjin001.github.io/base64-tool.html" />
 <meta property="og:type" content="website" />
@@ -148,8 +148,8 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
 <body>
 <nav>
   <div class="nav-in">
-    <a class="brand" href="./index.html"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">AI Cost Radar</span></a>
-    <div class="nav-links"><a href="./index.html" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
+    <a class="brand" href="./"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">UtilBox</span></a>
+    <div class="nav-links"><a href="./" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
     <div class="nav-controls">
       <select id="siteLang" class="ctrl-sel" aria-label="Language">
         <option value="en">🌐 EN</option>
@@ -161,31 +161,54 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     </div>
   </div>
 </nav>
-<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1>🛠️ Base64 Encoder & Decoder (UTF-8, Offline Safe)</h1>
-<p class="sub">Encode and decode Base64 strings with full UTF-8/Korean/Japanese support 100% locally in your browser.</p>
-
+<main class="wrap"><a id="backAllLink" class="back-link" href="./">← Back to All Tools</a>
+<h1>🧬 Base64 UTF-8 Encoder &amp; Decoder</h1>
+<p class="sub">Encode and decode Base64 strings with full Korean, Japanese, Emoji &amp; UTF-8 support — 100% locally in your browser.</p>
 <section class="card">
-  <textarea id="bIn" placeholder="Enter text or Base64 string...">Hello Autonomous AI Economy! 안녕하세요!</textarea>
+  <label>Input Text or Base64 String<textarea id="b64In" style="min-height:140px">Hello UtilBox! 한글·日本語·🚀 UTF-8 Base64 Test</textarea></label>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-    <button class="btn" onclick="bEnc()">Encode to Base64</button>
-    <button class="btn btn-green" onclick="bDec()">Decode from Base64</button>
+    <button class="btn" onclick="b64Enc()">Encode to Base64 →</button>
+    <button class="btn btn-green" onclick="b64Dec()">← Decode from Base64</button>
+    <button class="btn btn-ghost" onclick="navigator.clipboard.writeText(document.getElementById('b64Out').value)">Copy Result</button>
   </div>
-  <div id="bErr" style="color:var(--red);font-size:13px;margin-bottom:8px"></div>
-  <textarea id="bOut" readonly placeholder="Result appears here..."></textarea>
+  <label>Output<textarea id="b64Out" readonly style="min-height:140px"></textarea></label>
+  <div id="b64Err" style="color:var(--red);margin-top:8px;font-weight:700"></div>
 </section>
 <script>
-function bEnc(){document.getElementById('bErr').textContent='';try{const b=new TextEncoder().encode(document.getElementById('bIn').value);let s='';b.forEach(x=>s+=String.fromCharCode(x));document.getElementById('bOut').value=btoa(s);}catch(e){document.getElementById('bErr').textContent=e.message;}}
-function bDec(){document.getElementById('bErr').textContent='';try{const bin=atob(document.getElementById('bIn').value.trim());const arr=Uint8Array.from(bin,c=>c.charCodeAt(0));document.getElementById('bOut').value=new TextDecoder().decode(arr);}catch(e){document.getElementById('bErr').textContent='Invalid Base64: '+e.message;}}
-bEnc();
+function b64Enc(){
+  document.getElementById('b64Err').textContent='';
+  try{
+    const bytes=new TextEncoder().encode(document.getElementById('b64In').value);
+    let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
+    document.getElementById('b64Out').value=btoa(bin);
+  }catch(e){ document.getElementById('b64Err').textContent='Error: '+e.message; }
+}
+function b64Dec(){
+  document.getElementById('b64Err').textContent='';
+  try{
+    const bin=atob(document.getElementById('b64In').value.trim());
+    const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+    document.getElementById('b64Out').value=new TextDecoder().decode(bytes);
+  }catch(e){ document.getElementById('b64Err').textContent='Invalid Base64: '+e.message; }
+}
+b64Enc();
 </script>
-<section class="card guide"><h2>Practical Engineering Guide</h2><p>Base64 encoding is essential for transmitting binary data across text-based protocols. When implementing Basic Authentication in API headers, encode the "username:password" string using <code>btoa()</code> or Node.js</section>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>Understanding UTF-8 Safe Base64 Encoding &amp; Decoding</h2>
+  <p><strong>Base64</strong> represents arbitrary binary or text data using 64 printable ASCII characters (<code>A–Z</code>, <code>a–z</code>, <code>0–9</code>, <code>+</code>, <code>/</code>, and <code>=</code> padding). Developers rely on Base64 daily for HTTP Basic Auth headers, JWT payloads, Data URIs, email MIME attachments, and Kubernetes Secrets.</p>
+  <h3>Why Standard JavaScript <code>btoa()</code> Fails on Korean, Japanese &amp; Emoji</h3>
+  <p>Native browser <code>btoa()</code> only accepts single-byte Latin-1 characters and throws a <code>DOMException</code> on multi-byte Unicode text like Korean Hangul, Japanese Kanji, or emoji. UtilBox converts strings through <code>TextEncoder</code> / <code>TextDecoder</code> UTF-8 byte arrays first, guaranteeing lossless Base64 encoding and decoding for every language on earth—100% offline in your browser.</p>
+</section>
 </main>
 <footer>
-  <div id="footerTagline">© 2026 AI Cost Radar — 100% Client-Side Free Utilities · Zero Server Upload</div>
+  <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>
   <div style="margin-top:8px">
-    <a href="./index.html">Home</a>
+    <a href="./">Home</a>
     <a href="./about.html">About</a>
+    <a href="./contact.html">Contact</a>
     <a href="./privacy.html">Privacy Policy</a>
+    <a href="./terms.html">Terms</a>
     <a href="./sitemap.xml">Sitemap</a>
   </div>
 </footer>
@@ -207,10 +230,10 @@ bEnc();
   }
 
   const NAV_I18N = {
-    en: { brand:'AI Cost Radar', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
-    ko: { brand:'AI 코스트 레이더', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
-    ja: { brand:'AI コストレーダー', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
-    es: { brand:'AI Cost Radar', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
+    en: { brand:'UtilBox', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
+    ko: { brand:'UtilBox', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
+    ja: { brand:'UtilBox', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
+    es: { brand:'UtilBox', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
   };
   const PHRASE_I18N = {
     ko: {
@@ -261,7 +284,7 @@ bEnc();
     const b = document.getElementById('brandText'); if (b) b.textContent = dict.brand;
     document.querySelectorAll('.nav-links a[data-slug]').forEach(a => { const s = a.getAttribute('data-slug'); if (dict[s]) a.textContent = dict[s]; });
     const bk = document.getElementById('backAllLink'); if (bk) bk.textContent = dict.back;
-    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 AI Cost Radar — ' + dict.foot;
+    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 UtilBox — ' + dict.foot;
     if (curSlug !== 'index.html' && curSlug !== '') {
       const h1 = document.querySelector('main h1'); const sub = document.querySelector('main .sub');
       const pDict = PAGE_I18N[curSlug] && PAGE_I18N[curSlug][l];

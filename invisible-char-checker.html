@@ -310,6 +310,17 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
   };
 })();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>Why Hidden Unicode Characters Break Manuscripts, Code &amp; E-Books</h2>
+  <p>Text copied from PDFs, web pages, chat apps, or AI assistants frequently carries invisible formatting characters—such as <strong>Zero-Width Space (U+200B)</strong>, <strong>Byte Order Mark (U+FEFF)</strong>, <strong>Non-Breaking Space (U+00A0)</strong>, and <strong>Soft Hyphen (U+00AD)</strong>—along with broken encoding replacement characters (<code>U+FFFD</code>). While invisible to the naked eye, these characters break JSON parsers, corrupt e-book word wrapping, and prevent exact keyword search.</p>
+  <h3>How This Inspector Helps</h3>
+  <ul>
+    <li><strong>Visual Code Badges:</strong> Highlights every hidden code point inline so you can inspect exactly where it sits inside a TXT or EPUB file.</li>
+    <li><strong>One-Click Safe Cleaning:</strong> Removes zero-width control clutter and normalizes NBSP to standard ASCII spaces while preserving normal line breaks and multilingual text.</li>
+    <li><strong>Need the Opposite Tool?</strong> To copy clean blank characters or embed hidden copyright watermarks, open our <a href="./invisible-text-generator.html" style="color:var(--cyan)">Invisible Text &amp; Watermark Generator</a> or read our <a href="./guide-unicode-invisible-characters.html" style="color:var(--cyan)">Invisible Unicode Guide</a>.</li>
+  </ul>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

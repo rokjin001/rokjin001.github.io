@@ -243,6 +243,20 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
   render();
 })();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>5-Field Unix Cron Syntax Reference (Linux, macOS &amp; GitHub Actions)</h2>
+  <p>Cron expressions power automated backups, GitHub Actions CI workflows, Kubernetes CronJobs, and database maintenance scripts. Each standard 5-field expression specifies <code>minute hour day-of-month month day-of-week</code> from left to right.</p>
+  <h3>Common Cron Operators Explained</h3>
+  <ul>
+    <li><code>*</code> — Matches every possible value for that field (e.g., every minute or every day).</li>
+    <li><code>*/n</code> — Step interval (e.g., <code>*/15</code> in the minute field runs every 15 minutes; <code>*/2</code> in the day field runs every 2 days).</li>
+    <li><code>a-b</code> — Inclusive range (e.g., <code>1-5</code> in day-of-week runs Monday through Friday).</li>
+    <li><code>a,b,c</code> — Specific list of values (e.g., <code>0 9,18 * * *</code> runs twice daily at 09:00 and 18:00).</li>
+  </ul>
+  <h3>Timezone Tip for GitHub Actions &amp; Cloud Servers</h3>
+  <p>GitHub Actions and most Linux cloud VMs evaluate cron schedules in <strong>UTC</strong>, not your local timezone. For example, to run a job at 10:00 AM KST (UTC+9), schedule it for <code>0 1 * * *</code> UTC. Check exact timestamps anytime with our <a href="./timestamp-converter.html" style="color:var(--cyan)">Unix Timestamp Converter</a>.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

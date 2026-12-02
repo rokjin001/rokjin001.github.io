@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google-site-verification" content="EX2RyhuQ0M_ldKtR56h3KzBSMmM_PUWpEbn2fUveZO0" />
-<title>UUID v4 & Bulk GUID Generator (Web Crypto)</title>
-<meta name="description" content="Generate cryptographically secure UUID v4 identifiers in bulk locally in your browser with 1-click copy." />
+<title>Bulk UUID v4 Generator (Offline Web Crypto) | UtilBox</title>
+<meta name="description" content="Generate up to 100 cryptographically secure UUID v4 identifiers instantly in your browser." />
 <link rel="icon" type="image/png" href="./assets/brand-icon.png" />
 <link rel="canonical" href="https://rokjin001.github.io/uuid-generator.html" />
-<meta property="og:title" content="UUID v4 & Bulk GUID Generator (Web Crypto)" />
-<meta property="og:description" content="Generate cryptographically secure UUID v4 identifiers in bulk locally in your browser with 1-click copy." />
+<meta property="og:title" content="Bulk UUID v4 Generator (Offline Web Crypto) | UtilBox" />
+<meta property="og:description" content="Generate up to 100 cryptographically secure UUID v4 identifiers instantly in your browser." />
 <meta property="og:image" content="https://rokjin001.github.io/assets/hero-banner.webp" />
 <meta property="og:url" content="https://rokjin001.github.io/uuid-generator.html" />
 <meta property="og:type" content="website" />
@@ -148,8 +148,8 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
 <body>
 <nav>
   <div class="nav-in">
-    <a class="brand" href="./index.html"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">AI Cost Radar</span></a>
-    <div class="nav-links"><a href="./index.html" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
+    <a class="brand" href="./"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">UtilBox</span></a>
+    <div class="nav-links"><a href="./" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
     <div class="nav-controls">
       <select id="siteLang" class="ctrl-sel" aria-label="Language">
         <option value="en">🌐 EN</option>
@@ -161,39 +161,56 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     </div>
   </div>
 </nav>
-<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1>🛠️ UUID v4 & Bulk GUID Generator (Web Crypto)</h1>
-<p class="sub">Generate cryptographically secure UUID v4 identifiers in bulk locally in your browser with 1-click copy.</p>
-
+<main class="wrap"><a id="backAllLink" class="back-link" href="./">← Back to All Tools</a>
+<h1>🆔 Bulk Cryptographic UUID v4 Generator</h1>
+<p class="sub">Generate up to 100 RFC 4122 compliant random UUID v4 identifiers in one click using Web Crypto — 100% offline.</p>
 <section class="card">
   <div class="grid">
-    <label>Count (1 - 100)<input id="uCnt" type="number" value="10" min="1" max="100" /></label>
-    <label>Case<select id="uCase"><option value="lower">lowercase</option><option value="upper">UPPERCASE</option></select></label>
+    <label>Quantity (1 – 100)<input id="uuCnt" type="number" min="1" max="100" value="10" /></label>
+    <label>Format<select id="uuFmt"><option value="lower">Standard Lowercase</option><option value="upper">UPPERCASE</option><option value="nohyphen">Compact (No Hyphens)</option></select></label>
   </div>
-  <div style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn" onclick="genU()">Generate UUIDs</button>
-    <button class="btn btn-green" onclick="navigator.clipboard.writeText(document.getElementById('uOut').value)">Copy All</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="btn" onclick="genUUIDs()">Generate UUIDs</button>
+    <button class="btn btn-green" onclick="navigator.clipboard.writeText(document.getElementById('uuOut').value)">Copy All</button>
   </div>
-  <textarea id="uOut" readonly></textarea>
+  <textarea id="uuOut" readonly style="min-height:220px"></textarea>
 </section>
 <script>
-function genU(){const n=Math.max(1,Math.min(100,Number(document.getElementById('uCnt').value||10)));const up=document.getElementById('uCase').value==='upper';const out=[];for(let i=0;i<n;i++){let id=crypto.randomUUID();out.push(up?id.toUpperCase():id);}document.getElementById('uOut').value=out.join('\n');}
-genU();
+function genUUIDs(){
+  const n=Math.max(1,Math.min(100,parseInt(document.getElementById('uuCnt').value,10)||10));
+  const f=document.getElementById('uuFmt').value;
+  const out=[];
+  for(let i=0;i<n;i++){
+    let id=crypto.randomUUID();
+    if(f==='upper') id=id.toUpperCase();
+    else if(f==='nohyphen') id=id.replace(/-/g,'');
+    out.push(id);
+  }
+  document.getElementById('uuOut').value=out.join('\n');
+}
+genUUIDs();
 </script>
-<section class="card guide"><h2>Practical Engineering Guide</h2><p>UUID v4 provides 122 bits of entropy, making the probability of a collision statistically negligible for most applications. While excellent for uniqueness, using raw UUID v4 as a database primary key can lead to B-tree fragmentation and performance bottlenecks due to its non-sequential nature. For optimal indexing, solo builders should consider UUID v7 or ULIDs, which introduce time-ordering to improve write throughput while maintaining the benefits of a 128-bit identifier.</p>
 
-<p>When implementing idempotency keys, UUIDs ensure that retried API requests do not trigger duplicate side effects. To maintain a robust system, follow these best practices:</p>
-<ul>
-  <li>Store idempotency keys in a high-speed cache like Redis with a defined TTL.</li>
-  <li>Scope keys to specific users or sessions to mitigate the risk of accidental reuse.</li>
-  <li>Return the original cached response for duplicate keys to ensure client-side consistency.</li>
-</ul></section>
+<section class="card guide" style="margin-top:22px">
+  <h2>What Is UUID v4 and Why Is Collision Practically Impossible?</h2>
+  <p>A <strong>Universally Unique Identifier (UUID v4)</strong> is a 128-bit identifier formatted as 32 hexadecimal characters separated by hyphens (<code>8-4-4-4-12</code>). Out of those 128 bits, 6 bits encode the version (<code>4</code>) and RFC 4122 variant, leaving <strong>122 bits of pure cryptographic randomness</strong>—more than <code>5.3 × 10³⁶</code> possible values.</p>
+  <h3>Common Engineering Uses for Bulk UUID v4</h3>
+  <ul>
+    <li><strong>Distributed Database Primary Keys:</strong> Generate conflict-free IDs across microservices and offline clients without a central auto-increment bottleneck.</li>
+    <li><strong>Idempotency &amp; Request Tracing:</strong> Attach a unique <code>X-Request-Id</code> or Stripe idempotency key to prevent duplicate payments during retries.</li>
+    <li><strong>Secure File &amp; Session Naming:</strong> Avoid predictable sequential IDs (<code>/invoice/1001</code>) that leak business metrics or invite enumeration attacks.</li>
+  </ul>
+  <p>All UUIDs on UtilBox are generated locally via <code>crypto.randomUUID()</code> with zero server logging.</p>
+</section>
 </main>
 <footer>
-  <div id="footerTagline">© 2026 AI Cost Radar — 100% Client-Side Free Utilities · Zero Server Upload</div>
+  <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>
   <div style="margin-top:8px">
-    <a href="./index.html">Home</a>
+    <a href="./">Home</a>
     <a href="./about.html">About</a>
+    <a href="./contact.html">Contact</a>
     <a href="./privacy.html">Privacy Policy</a>
+    <a href="./terms.html">Terms</a>
     <a href="./sitemap.xml">Sitemap</a>
   </div>
 </footer>
@@ -215,10 +232,10 @@ genU();
   }
 
   const NAV_I18N = {
-    en: { brand:'AI Cost Radar', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
-    ko: { brand:'AI 코스트 레이더', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
-    ja: { brand:'AI コストレーダー', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
-    es: { brand:'AI Cost Radar', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
+    en: { brand:'UtilBox', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
+    ko: { brand:'UtilBox', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
+    ja: { brand:'UtilBox', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
+    es: { brand:'UtilBox', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
   };
   const PHRASE_I18N = {
     ko: {
@@ -269,7 +286,7 @@ genU();
     const b = document.getElementById('brandText'); if (b) b.textContent = dict.brand;
     document.querySelectorAll('.nav-links a[data-slug]').forEach(a => { const s = a.getAttribute('data-slug'); if (dict[s]) a.textContent = dict[s]; });
     const bk = document.getElementById('backAllLink'); if (bk) bk.textContent = dict.back;
-    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 AI Cost Radar — ' + dict.foot;
+    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 UtilBox — ' + dict.foot;
     if (curSlug !== 'index.html' && curSlug !== '') {
       const h1 = document.querySelector('main h1'); const sub = document.querySelector('main .sub');
       const pDict = PAGE_I18N[curSlug] && PAGE_I18N[curSlug][l];

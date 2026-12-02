@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google-site-verification" content="EX2RyhuQ0M_ldKtR56h3KzBSMmM_PUWpEbn2fUveZO0" />
-<title>Unix Timestamp & ISO-8601 Date Converter (UTC / Local)</title>
-<meta name="description" content="Convert Unix epoch timestamps (seconds or milliseconds) to human-readable UTC and local dates instantly." />
+<title>Unix Timestamp & Epoch Date Converter (UTC / Local / ISO) | UtilBox</title>
+<meta name="description" content="Convert Unix epoch seconds and milliseconds to human-readable UTC, local time, and ISO-8601 dates offline." />
 <link rel="icon" type="image/png" href="./assets/brand-icon.png" />
 <link rel="canonical" href="https://rokjin001.github.io/timestamp-converter.html" />
-<meta property="og:title" content="Unix Timestamp & ISO-8601 Date Converter (UTC / Local)" />
-<meta property="og:description" content="Convert Unix epoch timestamps (seconds or milliseconds) to human-readable UTC and local dates instantly." />
+<meta property="og:title" content="Unix Timestamp & Epoch Date Converter (UTC / Local / ISO) | UtilBox" />
+<meta property="og:description" content="Convert Unix epoch seconds and milliseconds to human-readable UTC, local time, and ISO-8601 dates offline." />
 <meta property="og:image" content="https://rokjin001.github.io/assets/hero-banner.webp" />
 <meta property="og:url" content="https://rokjin001.github.io/timestamp-converter.html" />
 <meta property="og:type" content="website" />
@@ -148,8 +148,8 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
 <body>
 <nav>
   <div class="nav-in">
-    <a class="brand" href="./index.html"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">AI Cost Radar</span></a>
-    <div class="nav-links"><a href="./index.html" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
+    <a class="brand" href="./"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">UtilBox</span></a>
+    <div class="nav-links"><a href="./" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="">Guide</a></div>
     <div class="nav-controls">
       <select id="siteLang" class="ctrl-sel" aria-label="Language">
         <option value="en">🌐 EN</option>
@@ -161,42 +161,70 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
     </div>
   </div>
 </nav>
-<main class="wrap"><a id="backAllLink" class="back-link" href="./index.html">← Back to All Tools</a><h1>🛠️ Unix Timestamp & ISO-8601 Date Converter (UTC / Local)</h1>
-<p class="sub">Convert Unix epoch timestamps (seconds or milliseconds) to human-readable UTC and local dates instantly.</p>
-
+<main class="wrap"><a id="backAllLink" class="back-link" href="./">← Back to All Tools</a>
+<h1>⏱️ Unix Epoch Timestamp Converter</h1>
+<p class="sub">Convert Unix timestamps (seconds or milliseconds) to UTC, local time, and ISO-8601 — or turn any date back into Epoch time offline.</p>
 <section class="card">
   <div class="grid">
-    <label>Unix Timestamp (seconds)<input id="tsIn" type="number" /></label>
-    <label>ISO-8601 / Date String<input id="isoIn" type="text" /></label>
+    <label>Unix Timestamp (sec or ms)<input id="tsIn" type="text" /></label>
+    <label>ISO-8601 / Date String<input id="tsIso" type="text" placeholder="2026-12-02T00:00:00Z" /></label>
   </div>
-  <div style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn" onclick="nowTs()">Use Current Time</button>
-    <button class="btn btn-green" onclick="fromTs()">Timestamp → Date</button>
-    <button class="btn btn-ghost" onclick="fromIso()">Date → Timestamp</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button class="btn" onclick="tsFromEpoch()">Convert Timestamp → Date</button>
+    <button class="btn btn-green" onclick="tsFromDate()">Convert Date → Timestamp</button>
+    <button class="btn btn-ghost" onclick="tsNow()">Use Current Time</button>
   </div>
-  <div id="tsOut" class="card" style="margin:0;background:var(--input-bg);font-family:Consolas,monospace"></div>
+  <div class="stats" id="tsOut" style="margin-top:12px"></div>
 </section>
 <script>
-function show(d){document.getElementById('tsOut').innerHTML='UTC: '+d.toUTCString()+'<br>ISO: '+d.toISOString()+'<br>Local: '+d.toLocaleString()+'<br>Epoch(s): '+Math.floor(d.getTime()/1000)+' | Epoch(ms): '+d.getTime();}
-function nowTs(){const d=new Date();document.getElementById('tsIn').value=Math.floor(d.getTime()/1000);document.getElementById('isoIn').value=d.toISOString();show(d);}
-function fromTs(){let v=Number(document.getElementById('tsIn').value||0);if(v>1e12)v=Math.floor(v/1000);const d=new Date(v*1000);document.getElementById('isoIn').value=d.toISOString();show(d);}
-function fromIso(){const d=new Date(document.getElementById('isoIn').value);if(!isNaN(d)){document.getElementById('tsIn').value=Math.floor(d.getTime()/1000);show(d);}}
-nowTs();
+function showTs(ms){
+  const d=new Date(ms);
+  if(isNaN(d.getTime())){ document.getElementById('tsOut').innerHTML='<div class="stat"><div class="v" style="color:var(--red)">Invalid Date</div></div>'; return; }
+  const sec=Math.floor(ms/1000);
+  document.getElementById('tsOut').innerHTML=`
+    <div class="stat"><div class="k">Epoch (Seconds)</div><div class="v">${sec}</div></div>
+    <div class="stat"><div class="k">Epoch (Milliseconds)</div><div class="v">${ms}</div></div>
+    <div class="stat"><div class="k">UTC / ISO-8601</div><div class="v" style="font-size:14px">${d.toISOString()}</div></div>
+    <div class="stat"><div class="k">Local Browser Time</div><div class="v" style="font-size:14px">${d.toLocaleString()}</div></div>`;
+}
+function tsFromEpoch(){
+  const raw=document.getElementById('tsIn').value.trim();
+  const n=Number(raw);
+  if(!raw||isNaN(n)) return;
+  showTs(Math.abs(n)<1e11 ? n*1000 : n);
+}
+function tsFromDate(){
+  const d=new Date(document.getElementById('tsIso').value.trim());
+  if(!isNaN(d.getTime())){ document.getElementById('tsIn').value=Math.floor(d.getTime()/1000); showTs(d.getTime()); }
+}
+function tsNow(){
+  const now=Date.now();
+  document.getElementById('tsIn').value=Math.floor(now/1000);
+  document.getElementById('tsIso').value=new Date(now).toISOString();
+  showTs(now);
+}
+tsNow();
 </script>
-<section class="card guide"><h2>Practical Engineering Guide</h2><p>For robust backend architecture, always store and process time in UTC. Unix epoch timestamps—the number of seconds since January 1, 1970—are ideal for database indexing and arithmetic because they are timezone-agnostic. Avoid using local offsets like KST (UTC+9) in your core logic; instead, treat KST as a presentation layer concern. Converting to local time should only happen at the UI edge, ensuring your system remains resilient against daylight saving shifts and regional discrepancies.</p>
-<p>When designing APIs, ISO-8601 is the industry standard for data exchange. This format provides human readability while maintaining strict machine-parsability. To ensure seamless integration for solo builders and external consumers:</p>
-<ul>
-  <li>Always include the "Z" suffix for UTC or explicit offsets to prevent ambiguity.</li>
-  <li>Prefer ISO strings over raw integers in JSON responses to simplify frontend debugging.</li>
-  <li>Maintain consistent precision, such as milliseconds, across all service endpoints.</li>
-</ul></section>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>Unix Epoch Timestamps: Seconds vs. Milliseconds &amp; Timezone Clarity</h2>
+  <p>A <strong>Unix timestamp (Epoch time)</strong> counts the number of seconds elapsed since <code>1970-01-01 00:00:00 UTC</code>. Because Unix time is strictly timezone-agnostic, databases, JWT <code>exp</code> claims, Stripe webhooks, and server logs store timestamps as integers to avoid daylight-saving-time bugs.</p>
+  <h3>10-Digit vs. 13-Digit Timestamps</h3>
+  <ul>
+    <li><strong>10 Digits (Seconds):</strong> Used by Linux, Python <code>time.time()</code>, PostgreSQL, and JWT tokens (e.g., <code>1796169600</code>).</li>
+    <li><strong>13 Digits (Milliseconds):</strong> Used by JavaScript <code>Date.now()</code>, Java, and Node.js APIs (e.g., <code>1796169600000</code>).</li>
+  </ul>
+  <p>UtilBox automatically detects whether your input is in seconds or milliseconds and renders UTC, your local browser timezone, and ISO-8601 format simultaneously. Scheduling recurring jobs? Check our <a href="./cron-builder.html" style="color:var(--cyan)">Cron Expression Builder</a>.</p>
+</section>
 </main>
 <footer>
-  <div id="footerTagline">© 2026 AI Cost Radar — 100% Client-Side Free Utilities · Zero Server Upload</div>
+  <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>
   <div style="margin-top:8px">
-    <a href="./index.html">Home</a>
+    <a href="./">Home</a>
     <a href="./about.html">About</a>
+    <a href="./contact.html">Contact</a>
     <a href="./privacy.html">Privacy Policy</a>
+    <a href="./terms.html">Terms</a>
     <a href="./sitemap.xml">Sitemap</a>
   </div>
 </footer>
@@ -218,10 +246,10 @@ nowTs();
   }
 
   const NAV_I18N = {
-    en: { brand:'AI Cost Radar', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
-    ko: { brand:'AI 코스트 레이더', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
-    ja: { brand:'AI コストレーダー', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
-    es: { brand:'AI Cost Radar', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
+    en: { brand:'UtilBox', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
+    ko: { brand:'UtilBox', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
+    ja: { brand:'UtilBox', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
+    es: { brand:'UtilBox', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
   };
   const PHRASE_I18N = {
     ko: {
@@ -272,7 +300,7 @@ nowTs();
     const b = document.getElementById('brandText'); if (b) b.textContent = dict.brand;
     document.querySelectorAll('.nav-links a[data-slug]').forEach(a => { const s = a.getAttribute('data-slug'); if (dict[s]) a.textContent = dict[s]; });
     const bk = document.getElementById('backAllLink'); if (bk) bk.textContent = dict.back;
-    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 AI Cost Radar — ' + dict.foot;
+    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 UtilBox — ' + dict.foot;
     if (curSlug !== 'index.html' && curSlug !== '') {
       const h1 = document.querySelector('main h1'); const sub = document.querySelector('main .sub');
       const pDict = PAGE_I18N[curSlug] && PAGE_I18N[curSlug][l];

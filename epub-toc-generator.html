@@ -378,6 +378,17 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
   };
 })();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>Designing Reliable Regex Patterns for EPUB Table of Contents</h2>
+  <p>A well-structured Table of Contents transforms a massive wall of text into a fast, enjoyable e-book. By matching chapter headers with either a regular expression or a simple keyword filter, UtilBox splits your manuscript into individual XHTML chapters and builds both <code>nav.xhtml</code> (EPUB 3) and <code>toc.ncx</code> (EPUB 2 legacy) navigation files automatically.</p>
+  <h3>Visible TOC Page vs. Sidebar Navigation Only</h3>
+  <ul>
+    <li><strong>Visible TOC Page:</strong> Adds an interactive clickable index right at the start of the book spine—great for textbooks, study notes, and anthologies.</li>
+    <li><strong>Navigation-Only TOC:</strong> Starts immediately on Chapter 1 while keeping the full chapter list inside the e-reader's side menu—preferred by most fiction and web-novel readers.</li>
+  </ul>
+  <p>Want to test custom chapter regexes before building your EPUB? Try our <a href="./regex-tester.html" style="color:var(--cyan)">Live Regex Tester</a> or read the <a href="./guide-epub-ebook-formatting.html" style="color:var(--cyan)">Complete EPUB &amp; TOC Guide</a>.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

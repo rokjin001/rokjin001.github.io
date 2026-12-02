@@ -188,6 +188,19 @@ function genTS() { const o = parseIn(); if (!o || typeof o !== 'object') return;
 function genPy() { const o = parseIn(); if (!o || typeof o !== 'object') return; const lines = ['from dataclasses import dataclass', 'from typing import Any', '', '@dataclass', 'class RootObject:']; Object.entries(o).forEach(([k, v]) => lines.push(`    ${k}: ${pyType(v)}`)); document.getElementById('jOut').value = lines.join('\n'); }
 fmtJson(2);
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>JSON Formatting, Validation &amp; Instant Type Generation</h2>
+  <p><strong>JavaScript Object Notation (JSON)</strong> is the universal data interchange format for REST APIs, webhooks, configuration files, and LLM structured outputs. A single trailing comma, unquoted property key, or stray invisible character copied from documentation can break an entire production pipeline.</p>
+  <h3>When to Beautify vs. Minify JSON</h3>
+  <ul>
+    <li><strong>Beautify (2-space indentation):</strong> Ideal during API debugging, code reviews, and inspecting deeply nested arrays or objects.</li>
+    <li><strong>Minify (single line):</strong> Removes all non-essential whitespace and newlines, reducing HTTP payload size and cutting LLM prompt token usage by up to 30%.</li>
+    <li><strong>TypeScript &amp; Python Dataclass Generation:</strong> Paste any real API response to automatically scaffold strongly typed <code>interface</code> definitions or Python <code>@dataclass</code> models, eliminating manual typing errors.</li>
+  </ul>
+  <h3>Troubleshooting Common JSON Parse Errors</h3>
+  <p>If valid-looking JSON still fails to parse, check for smart quotes (<code>“ ”</code>), trailing commas after the final array item, or hidden UTF-8 Byte Order Marks (<code>U+FEFF</code>). You can spot hidden characters instantly with our <a href="./invisible-char-checker.html" style="color:var(--cyan)">Invisible Character Inspector</a>.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

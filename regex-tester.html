@@ -217,6 +217,19 @@ document.getElementById('rPre').onchange = (e) => { if (e.target.value) { docume
 ['rPat','rFlg','rTxt'].forEach(id => document.getElementById(id).addEventListener('input', runRx));
 runRx();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>Practical Regular Expression (Regex) Cheat Sheet &amp; Testing Tips</h2>
+  <p>Regular expressions let developers, data analysts, and e-book editors search, validate, and extract structured patterns from raw text in milliseconds. Testing your pattern interactively against real sample data prevents catastrophic backtracking and edge-case bugs before deploying to production.</p>
+  <h3>Essential Regex Flags &amp; Tokens</h3>
+  <ul>
+    <li><strong>Flags:</strong> <code>g</code> (global — find all matches), <code>i</code> (case-insensitive), <code>m</code> (multiline — makes <code>^</code> and <code>$</code> match each line start/end).</li>
+    <li><strong>Character Classes:</strong> <code>\d</code> (digits 0–9), <code>\w</code> (word characters), <code>\s</code> (whitespace), <code>[가-힣]</code> (Korean Hangul syllables).</li>
+    <li><strong>Quantifiers:</strong> <code>+</code> (one or more), <code>*</code> (zero or more), <code>?</code> (optional / lazy modifier), <code>{2,5}</code> (between 2 and 5 repetitions).</li>
+  </ul>
+  <h3>Using Regex for EPUB Chapter Detection</h3>
+  <p>Writers frequently use multiline regex patterns like <code>^\s*(Chapter\s+\d+|제\s*\d+\s*화).*</code> to split long TXT novels into clean e-book chapters. Once your pattern highlights every chapter title cleanly here, paste it directly into the <a href="./epub-toc-generator.html" style="color:var(--cyan)">UtilBox EPUB TOC Generator</a>.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>

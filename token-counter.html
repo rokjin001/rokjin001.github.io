@@ -219,6 +219,19 @@ function countTokens() {
 document.getElementById('tIn').addEventListener('input', countTokens);
 countTokens();
 </script>
+
+<section class="card guide" style="margin-top:22px">
+  <h2>How LLM Tokenization Works Across English, Korean &amp; Code</h2>
+  <p>Large Language Models (LLMs) such as Gemini, GPT-4o, and Claude do not read raw characters or whole words; they split text into subword units called <strong>tokens</strong> using Byte-Pair Encoding (BPE) or SentencePiece vocabularies. Knowing your exact token count before sending an API request prevents unexpected context-window truncation and keeps monthly inference bills predictable.</p>
+  <h3>Rule-of-Thumb Token Ratios by Language</h3>
+  <ul>
+    <li><strong>English Prose:</strong> Roughly <code>1 token ≈ 4 characters</code> or <code>0.75 words</code>. A 1,000-word article consumes around 1,300 to 1,400 tokens.</li>
+    <li><strong>Korean &amp; Japanese (CJK):</strong> Because multi-byte UTF-8 characters often split into 1–2 tokens per syllable, a 1,000-character Korean prompt typically uses <strong>600 to 1,100 tokens</strong> depending on the tokenizer.</li>
+    <li><strong>JSON, HTML &amp; Source Code:</strong> Repeated punctuation, indentation whitespace, and camelCase identifiers increase token density. Minifying JSON before passing it to an LLM routinely saves 20%–35% of input tokens.</li>
+  </ul>
+  <h3>Frequently Asked Questions</h3>
+  <p><strong>Why do output tokens cost more than input tokens?</strong> Generating each output token requires a sequential autoregressive forward pass through the model's weights, whereas input tokens are processed in parallel during prefill. As a result, output tokens are typically priced 3x to 5x higher. Read our full <a href="./guide-ai-cost-optimization.html" style="color:var(--cyan)">AI API Cost Optimization Guide</a> to cut production bills by up to 80%.</p>
+</section>
 </main>
 <footer>
   <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>
