@@ -163,17 +163,17 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
 </nav>
 <main class="wrap"><a id="backAllLink" class="back-link" href="./">← Back to All Tools</a><h1 id="tmH1">Terms of Service</h1>
 <section class="card guide" id="tmBody">
-  <p>Last updated: 2026-12-02</p>
+  <p>Last updated: 2026-12-04</p>
   <h2>1. Free As-Is Utilities</h2><p>All calculators, converters, and guides on UtilBox are provided free of charge for informational and productivity purposes. Please verify final tax, billing, or financial figures with official providers.</p>
   <h2>2. Acceptable Use</h2><p>You agree not to abuse, scrape, or disrupt the availability of this website.</p>
 </section>
 <script>
 (function(){
   const D = {
-    en: ['Terms of Service', `<p>Last updated: 2026-12-02</p><h2>1. Free As-Is Utilities</h2><p>All calculators, converters, and guides on UtilBox are provided free of charge for informational and productivity purposes. Always verify final tax or billing figures with official providers.</p><h2>2. Acceptable Use</h2><p>You agree not to abuse, scrape, or disrupt the availability of this website.</p>`],
-    ko: ['이용약관 (Terms of Service)', `<p>최종 수정일: 2026-12-02</p><h2>1. 무료 도구 제공 및 면책 안내</h2><p>유틸박스(UtilBox)의 모든 계산기·변환기·가이드는 정보 제공 및 업무 편의를 위해 무료로 제공됩니다. 최종 세무·정산·API 청구 금액은 반드시 공식 기관 및 서비스 콘솔에서 확인하시기 바랍니다.</p><h2>2. 정상 이용 원칙</h2><p>사이트의 정상 운영을 방해하는 자동화 공격이나 무단 악용은 금지됩니다.</p>`],
-    ja: ['利用規約', `<p>最終更新日: 2026-12-02</p><h2>1. 無料ツールの提供</h2><p>UtilBoxの計算機・変換ツールは情報提供および業務効率化のため無料で提供されています。最終的な税務・請求金額は各公式サービスでご確認ください。</p><h2>2. 禁止事項</h2><p>サイトの運営を妨害する不正アクセスや悪用を禁止します。</p>`],
-    es: ['Términos de Servicio', `<p>Última actualización: 2026-12-02</p><h2>1. Utilidades Gratuitas</h2><p>Todas las calculadoras, convertidores y guías en UtilBox se ofrecen de forma gratuita con fines informativos. Verifica siempre cifras fiscales o de facturación con los proveedores oficiales.</p><h2>2. Uso Aceptable</h2><p>Aceptas no abusar ni interrumpir la disponibilidad de este sitio web.</p>`]
+    en: ['Terms of Service', `<p>Last updated: 2026-12-04</p><h2>1. Free As-Is Utilities</h2><p>All calculators, converters, and guides on UtilBox are provided free of charge for informational and productivity purposes. Always verify final tax or billing figures with official providers.</p><h2>2. Acceptable Use</h2><p>You agree not to abuse, scrape, or disrupt the availability of this website.</p>`],
+    ko: ['이용약관 (Terms of Service)', `<p>최종 수정일: 2026-12-04</p><h2>1. 무료 도구 제공 및 면책 안내</h2><p>유틸박스(UtilBox)의 모든 계산기·변환기·가이드는 정보 제공 및 업무 편의를 위해 무료로 제공됩니다. 최종 세무·정산·API 청구 금액은 반드시 공식 기관 및 서비스 콘솔에서 확인하시기 바랍니다.</p><h2>2. 정상 이용 원칙</h2><p>사이트의 정상 운영을 방해하는 자동화 공격이나 무단 악용은 금지됩니다.</p>`],
+    ja: ['利用規約', `<p>最終更新日: 2026-12-04</p><h2>1. 無料ツールの提供</h2><p>UtilBoxの計算機・変換ツールは情報提供および業務効率化のため無料で提供されています。最終的な税務・請求金額は各公式サービスでご確認ください。</p><h2>2. 禁止事項</h2><p>サイトの運営を妨害する不正アクセスや悪用を禁止します。</p>`],
+    es: ['Términos de Servicio', `<p>Última actualización: 2026-12-04</p><h2>1. Utilidades Gratuitas</h2><p>Todas las calculadoras, convertidores y guías en UtilBox se ofrecen de forma gratuita con fines informativos. Verifica siempre cifras fiscales o de facturación con los proveedores oficiales.</p><h2>2. Uso Aceptable</h2><p>Aceptas no abusar ni interrumpir la disponibilidad de este sitio web.</p>`]
   };
   function apply(l){ const p = D[l]||D.en; document.getElementById('tmH1').textContent = p[0]; document.getElementById('tmBody').innerHTML = p[1]; }
   document.addEventListener('acr-lang-change', e => apply(e.detail.lang));
