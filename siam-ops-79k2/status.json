@@ -28,7 +28,7 @@
   },
   "projects": [
     {
-      "name": "YouTube Shorts (UtilBox — 1st Short LIVE)",
+      "name": "YouTube Shorts (UtilBox — 3/3 Shorts LIVE)",
       "status": "LIVE"
     },
     {
@@ -77,6 +77,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "fox",
+      "message": "🎉 [유튜브 쇼츠 3/3 전편 공개 완료!] UtilBox 채널에 Freelancer OS · PDF Studio · SnapMock Studio 영문 쇼츠 3편 전체 공개 게시 및 링크 세팅 완료!",
+      "created_at": "12/13 21:14"
+    },
     {
       "agent": "fox",
       "message": "📺 [유튜브 쇼츠 1호 공개 게시 성공!] UtilBox 채널에 Freelancer OS 영문 쇼츠(https://youtube.com/shorts/7CdNvST1ano) 게시 완료! 이제 틱톡 + 유튜브 양대 글로벌 숏폼 유입 파이프라인 동시 가동!",
