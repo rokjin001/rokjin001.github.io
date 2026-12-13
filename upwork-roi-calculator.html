@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google-site-verification" content="EX2RyhuQ0M_ldKtR56h3KzBSMmM_PUWpEbn2fUveZO0" />
+<title>Upwork Fee, Connects & Tax Net ROI Calculator (2026) — Real Hourly Pay | UtilBox</title>
+<meta name="description" content="Calculate your real Upwork take-home pay in 30 seconds. Factor in Upwork's 0–15% service fee, $0.15 Connects cost per win, expenses, and US/UK tax reserves." />
+<link rel="icon" type="image/png" href="./assets/brand-icon.png" />
+<link rel="canonical" href="https://rokjin001.github.io/upwork-roi-calculator.html" />
+<meta property="og:title" content="Your Upwork Rate Isn't Your Real Pay — 2026 Upwork Fee, Connects & Tax Calculator" />
+<meta property="og:description" content="See what you actually keep after Upwork's variable 0–15% service fee, Connects acquisition cost, and US/UK taxes. Plus calculate your minimum profitable bid." />
+<meta property="og:image" content="https://rokjin001.github.io/assets/kofi-freelancer-os-cover.jpg" />
+<meta property="og:url" content="https://rokjin001.github.io/upwork-roi-calculator.html" />
+<meta property="og:type" content="website" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Upwork Fee, Connects & Tax Net ROI Calculator (2026)",
+  "url": "https://rokjin001.github.io/upwork-roi-calculator.html",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Free client-side calculator for US/UK/EU freelancers to compute real hourly take-home pay, Connects acquisition cost per client, and minimum profitable Upwork bid."
+}
+</script>
+<style>
+:root {
+  --bg:#070b15; --bg2:#0c1324; --nav-bg:rgba(9,14,28,0.88);
+  --card:#11192e; --card2:#17223d; --input-bg:#0a1020;
+  --border:#223154; --text:#f1f5f9; --text-soft:#cbd5e1; --muted:#94a3b8;
+  --accent:#6366f1; --accent2:#818cf8; --green:#10b981; --cyan:#0ea5e9; --amber:#f59e0b; --red:#ef4444;
+  --shadow:0 12px 32px rgba(0,0,0,0.34); --radius:18px;
+}
+[data-theme="light"] {
+  --bg:#f6f8fc; --bg2:#eef2f9; --nav-bg:rgba(255,255,255,0.92);
+  --card:#ffffff; --card2:#f1f5f9; --input-bg:#f8fafc;
+  --border:#e2e8f0; --text:#0f172a; --text-soft:#334155; --muted:#64748b;
+  --accent:#4f46e5; --accent2:#6366f1; --green:#059669; --cyan:#0284c7; --amber:#d97706; --red:#dc2626;
+  --shadow:0 10px 28px rgba(15,23,42,0.06);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6; transition:background .2s, color .2s;
+}
+nav {
+  background:var(--nav-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border); padding:11px 20px; position:sticky; top:0; z-index:70;
+}
+.nav-in { max-width:1140px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:16.5px; color:var(--text); text-decoration:none; letter-spacing:-0.4px; }
+.brand img { width:30px; height:30px; border-radius:8px; box-shadow:0 4px 12px rgba(99,102,241,0.35); }
+.nav-links { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.nav-links a { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; transition:.15s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(99,102,241,0.14); color:var(--accent2); }
+.ctrl-btn {
+  background:var(--card2); color:var(--text); border:1px solid var(--border);
+  border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer;
+}
+.ctrl-btn:hover { border-color:var(--accent); }
+
+.wrap { max-width:1140px; margin:0 auto; padding:28px 20px 72px; }
+.hero {
+  background:linear-gradient(145deg, var(--card), var(--bg2));
+  border:1px solid var(--border); border-radius:24px; padding:34px 36px;
+  margin-bottom:24px; box-shadow:var(--shadow);
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+  background:rgba(16,185,129,0.14); color:var(--green); border:1px solid rgba(16,185,129,0.35);
+  font-size:12px; font-weight:700; margin-bottom:14px;
+}
+.hero h1 { margin:0 0 10px; font-size:34px; font-weight:900; letter-spacing:-0.9px; line-height:1.18; max-width:780px; }
+.hero-sub { color:var(--text-soft); margin:0; font-size:15.5px; max-width:720px; }
+
+.preset-bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+.preset-btn {
+  background:var(--card2); color:var(--text-soft); border:1px solid var(--border);
+  border-radius:999px; padding:7px 14px; font-size:12.5px; font-weight:700; cursor:pointer; transition:.15s;
+}
+.preset-btn:hover, .preset-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+.grid { display:grid; grid-template-columns:1.05fr 0.95fr; gap:22px; align-items:start; }
+.panel {
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px; box-shadow:var(--shadow);
+}
+.panel h2 { margin:0 0 16px; font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px; }
+.sec-label {
+  font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px;
+  color:var(--accent2); margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--border);
+}
+.sec-label:first-of-type { margin-top:0; padding-top:0; border-top:none; }
+
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+.field { display:flex; flex-direction:column; gap:5px; }
+.field label { font-size:12.5px; font-weight:700; color:var(--text-soft); display:flex; justify-content:space-between; }
+.field label span { color:var(--muted); font-weight:600; font-size:11.5px; }
+.field input, .field select {
+  width:100%; background:var(--input-bg); color:var(--text); border:1.5px solid var(--border);
+  border-radius:11px; padding:10px 12px; font-size:14.5px; font-weight:700; outline:none; transition:.15s;
+}
+.field input:focus, .field select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,0.18); }
+
+.kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.kpi {
+  background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:16px;
+}
+.kpi.primary {
+  grid-column:1 / -1; background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(99,102,241,0.12));
+  border-color:rgba(16,185,129,0.45);
+}
+.kpi-title { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; }
+.kpi-val { font-size:32px; font-weight:900; letter-spacing:-0.8px; margin:4px 0 2px; line-height:1.1; }
+.kpi.primary .kpi-val { color:var(--green); font-size:38px; }
+.kpi-sub { font-size:12.5px; color:var(--text-soft); }
+
+.bar-wrap { margin:16px 0; }
+.bar-track { display:flex; height:14px; border-radius:999px; overflow:hidden; background:var(--input-bg); border:1px solid var(--border); }
+.seg-net { background:var(--green); }
+.seg-fee { background:var(--amber); }
+.seg-conn { background:var(--red); }
+.seg-tax { background:var(--accent); }
+.seg-exp { background:var(--cyan); }
+.legend { display:flex; flex-wrap:wrap; gap:10px 14px; margin-top:10px; font-size:12px; color:var(--text-soft); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+
+.breakdown { width:100%; border-collapse:collapse; margin-top:14px; font-size:13.5px; }
+.breakdown td { padding:8px 2px; border-bottom:1px solid var(--border); }
+.breakdown td:last-child { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.breakdown tr.total td { border-top:2px solid var(--border); border-bottom:none; font-weight:900; font-size:15px; padding-top:11px; color:var(--green); }
+.neg { color:var(--red); }
+
+/* Fox CSO High-Converting Bridge CTA Box */
+.cta-box {
+  margin-top:22px; background:linear-gradient(145deg, #121c38, #1b2850);
+  border:1.5px solid rgba(129,140,248,0.55); border-radius:20px; padding:22px;
+  display:grid; grid-template-columns:130px 1fr; gap:18px; align-items:center;
+  box-shadow:0 16px 36px rgba(79,70,229,0.22);
+}
+[data-theme="light"] .cta-box {
+  background:linear-gradient(145deg, #eef2ff, #f8fafc); border-color:rgba(79,70,229,0.4);
+}
+.cta-thumb { width:100%; border-radius:12px; border:1px solid var(--border); display:block; }
+.cta-box p { margin:0 0 12px; font-size:14.5px; color:var(--text); line-height:1.55; }
+.cta-btn {
+  display:inline-flex; align-items:center; gap:8px; background:var(--green); color:#052e16;
+  text-decoration:none; font-weight:900; font-size:14px; padding:11px 18px; border-radius:11px;
+  box-shadow:0 8px 20px rgba(16,185,129,0.32); transition:transform .15s, filter .15s;
+}
+.cta-btn:hover { transform:translateY(-1px); filter:brightness(1.06); }
+.cta-meta { display:block; margin-top:7px; font-size:12px; color:var(--muted); }
+
+.faq { margin-top:34px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.faq-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+.faq-card h3 { margin:0 0 8px; font-size:15px; font-weight:800; }
+.faq-card p { margin:0; font-size:13.5px; color:var(--muted); }
+
+footer {
+  margin-top:46px; padding-top:22px; border-top:1px solid var(--border);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  font-size:12.5px; color:var(--muted);
+}
+footer a { color:var(--accent2); text-decoration:none; font-weight:600; }
+
+@media (max-width:880px) {
+  .grid { grid-template-columns:1fr; }
+  .faq { grid-template-columns:1fr; }
+  .cta-box { grid-template-columns:1fr; }
+  .hero h1 { font-size:26px; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="./index.html">
+      <img src="./assets/brand-icon.png" alt="UtilBox" />
+      <span>UtilBox</span>
+    </a>
+    <div class="nav-links">
+      <a href="./index.html">Studio Home</a>
+      <a href="./upwork-roi-calculator.html" class="active">Upwork ROI Calc</a>
+      <a href="./pdf-studio.html">PDF Studio</a>
+      <a href="./mockup-studio.html">SnapMock</a>
+      <a href="https://ko-fi.com/c/3b863784c6" target="_blank" rel="noopener">Freelancer OS ($14)</a>
+    </div>
+    <button class="ctrl-btn" id="themeBtn" type="button">☀️ Light</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-badge">⚡ 2026 Upwork Variable Fee (0–15%) + $0.15 Connects Math • 100% Free & Local</div>
+    <h1>Your Upwork Rate Isn't Your Real Pay. Find Out What You Actually Keep.</h1>
+    <p class="hero-sub">Enter your rate and hours to see what's left after Upwork's service fee, Connects, and US or UK taxes, in under 30 seconds.</p>
+    <div class="preset-bar">
+      <button class="preset-btn active" type="button" data-preset="us">🇺🇸 US Freelancer (10% Fee, 25% Tax)</button>
+      <button class="preset-btn" type="button" data-preset="uk">🇬🇧 UK Sole Trader (10% Fee, 22% Tax)</button>
+      <button class="preset-btn" type="button" data-preset="high">🔥 High-Fee Contract (15% Fee, 28% Tax)</button>
+    </div>
+  </section>
+
+  <section class="grid">
+    <!-- Inputs -->
+    <div class="panel">
+      <h2>🧮 Contract & Bidding Inputs</h2>
+
+      <div class="sec-label">1. Contract & Service Fee</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="gross">Contract Value ($) <span>Fixed or total</span></label>
+          <input id="gross" type="number" min="0" step="50" value="1500" />
+        </div>
+        <div class="field">
+          <label for="hours">Total Hours Worked <span>Incl. comms/revisions</span></label>
+          <input id="hours" type="number" min="0.5" step="1" value="25" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="feePct">Upwork Service Fee (%) <span>0–15% variable</span></label>
+          <input id="feePct" type="number" min="0" max="20" step="0.5" value="10" />
+        </div>
+        <div class="field">
+          <label for="expenses">Direct Expenses ($) <span>Tools, stock, subs</span></label>
+          <input id="expenses" type="number" min="0" step="10" value="40" />
+        </div>
+      </div>
+
+      <div class="sec-label">2. Connects Acquisition Cost ($0.15 / Connect)</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="connPerProp">Connects / Proposal <span>Avg incl. boosts</span></label>
+          <input id="connPerProp" type="number" min="0" step="1" value="16" />
+        </div>
+        <div class="field">
+          <label for="propsSent">Proposals Sent <span>To win jobs</span></label>
+          <input id="propsSent" type="number" min="1" step="1" value="15" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="jobsWon">Jobs Won <span>From those proposals</span></label>
+          <input id="jobsWon" type="number" min="1" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="taxPct">Tax Reserve (%) <span>US/UK/EU est.</span></label>
+          <input id="taxPct" type="number" min="0" max="55" step="1" value="25" />
+        </div>
+      </div>
+
+      <div class="sec-label">3. Reverse Target (Minimum Profitable Bid)</div>
+      <div class="field-row">
+        <div class="field" style="grid-column:1 / -1;">
+          <label for="targetRate">Desired Real Take-Home Hourly Rate ($/hr) <span>After ALL deductions</span></label>
+          <input id="targetRate" type="number" min="1" step="5" value="55" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Outputs -->
+    <div class="panel">
+      <h2>📊 Your Real Take-Home Breakdown</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi primary">
+          <div class="kpi-title">Real Hourly Take-Home Pay (Estimated)</div>
+          <div class="kpi-val" id="outRealHourly">$36.78/hr</div>
+          <div class="kpi-sub" id="outHourlyDrop">Down from $60.00/hr nominal rate (-38.7% lost to fees, Connects & tax)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Cost to Win 1 Client</div>
+          <div class="kpi-val" id="outCac">$36.00</div>
+          <div class="kpi-sub" id="outCacSub">240 Connects @ $0.15 • 6.7% win rate</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Min. Profitable Bid</div>
+          <div class="kpi-val" id="outMinBid">$2,147</div>
+          <div class="kpi-sub" id="outMinBidSub">Needed to clear $55/hr real take-home</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-track">
+          <div class="seg-net" id="segNet" style="width:60%"></div>
+          <div class="seg-fee" id="segFee" style="width:10%"></div>
+          <div class="seg-conn" id="segConn" style="width:3%"></div>
+          <div class="seg-exp" id="segExp" style="width:3%"></div>
+          <div class="seg-tax" id="segTax" style="width:24%"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--green)"></i>Net Keep</span>
+          <span><i style="background:var(--amber)"></i>Upwork Fee</span>
+          <span><i style="background:var(--red)"></i>Connects CAC</span>
+          <span><i style="background:var(--cyan)"></i>Expenses</span>
+          <span><i style="background:var(--accent)"></i>Tax Reserve</span>
+        </div>
+      </div>
+
+      <table class="breakdown">
+        <tr><td>Gross Contract Value</td><td id="rowGross">$1,500.00</td></tr>
+        <tr><td>Upwork Service Fee (<span id="rowFeePct">10</span>%)</td><td class="neg" id="rowFee">-$150.00</td></tr>
+        <tr><td>Connects Acquisition Cost (<span id="rowConnCount">240</span> Connects)</td><td class="neg" id="rowConn">-$36.00</td></tr>
+        <tr><td>Direct Project Expenses</td><td class="neg" id="rowExp">-$40.00</td></tr>
+        <tr><td>Estimated Tax Reserve (<span id="rowTaxPct">25</span>% of pre-tax profit)</td><td class="neg" id="rowTax">-$318.50</td></tr>
+        <tr class="total"><td>Estimated Net Profit Kept</td><td id="rowNet">$955.50</td></tr>
+      </table>
+
+      <!-- Dynamic Fox CSO CTA Bridge -->
+      <div class="cta-box">
+        <img class="cta-thumb" src="./assets/kofi-freelancer-os-cover.jpg" alt="Freelancer Money & Upwork ROI OS 2026" />
+        <div>
+          <p id="ctaCopy">
+            <strong>That's your real number: $36.78/hr ($955.50 net).</strong> If you want to raise it, <em>Freelancer Money &amp; Upwork ROI OS 2026</em> gives you ready-made trackers for your proposal win rate, how much each Connect earns you, and how much to set aside for tax each month.
+          </p>
+          <a class="cta-btn" href="https://ko-fi.com/c/3b863784c6" target="_blank" rel="noopener">
+            Get the 2026 ROI OS on Ko-fi ($14) →
+          </a>
+          <span class="cta-meta">Instant ZIP download • 5-Sheet Excel Workbook (980 formulas) + Notion Import Pack • One-time $14</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="faq-card">
+      <h3>How does Upwork's 2026 service fee work?</h3>
+      <p>Upwork's Freelancer Service Fee varies between 0% and 15% depending on the contract type and market. Enter the exact percentage shown on your contract terms for the most accurate estimate.</p>
+    </div>
+    <div class="faq-card">
+      <h3>Why include Connects in my hourly rate?</h3>
+      <p>At $0.15 per Connect, bidding on 15–20 jobs with boosted proposals can quietly eat $35–$90 before you even start working. Treating Connects as Client Acquisition Cost (CAC) exposes unprofitable small gigs.</p>
+    </div>
+    <div class="faq-card">
+      <h3>Are these tax figures official advice?</h3>
+      <p>No — all numbers are planning estimates calculated locally in your browser (zero data leaves your device). US freelancers often reserve 25–30% for federal + self-employment tax; UK sole traders often reserve 20–28%.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 UtilBox Offline Creator &amp; Publishing Studio • All calculations run 100% locally in your browser.</span>
+    <span><a href="./index.html">All Free Studio Tools</a> · <a href="./privacy.html">Privacy</a> · <a href="https://ko-fi.com/c/3b863784c6" target="_blank" rel="noopener">Ko-fi Shop</a></span>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+const PRESETS = {
+  us:   { feePct: 10, taxPct: 25, connPerProp: 16, propsSent: 15, jobsWon: 1 },
+  uk:   { feePct: 10, taxPct: 22, connPerProp: 14, propsSent: 12, jobsWon: 1 },
+  high: { feePct: 15, taxPct: 28, connPerProp: 20, propsSent: 18, jobsWon: 1 }
+};
+
+function calc() {
+  const gross = Math.max(0, parseFloat($('gross').value) || 0);
+  const hours = Math.max(0.25, parseFloat($('hours').value) || 1);
+  const feePct = Math.min(50, Math.max(0, parseFloat($('feePct').value) || 0));
+  const expenses = Math.max(0, parseFloat($('expenses').value) || 0);
+  const connPerProp = Math.max(0, parseFloat($('connPerProp').value) || 0);
+  const propsSent = Math.max(1, parseFloat($('propsSent').value) || 1);
+  const jobsWon = Math.max(1, parseFloat($('jobsWon').value) || 1);
+  const taxPct = Math.min(70, Math.max(0, parseFloat($('taxPct').value) || 0));
+  const targetRate = Math.max(1, parseFloat($('targetRate').value) || 1);
+
+  const fee = gross * (feePct / 100);
+  const connPerWin = (connPerProp * propsSent) / jobsWon;
+  const cac = connPerWin * 0.15;
+  const preTax = gross - fee - cac - expenses;
+  const tax = preTax > 0 ? preTax * (taxPct / 100) : 0;
+  const net = preTax - tax;
+
+  const nominalHourly = gross / hours;
+  const realHourly = net / hours;
+  const dropPct = nominalHourly > 0 ? ((nominalHourly - realHourly) / nominalHourly) * 100 : 0;
+  const winRate = (jobsWon / propsSent) * 100;
+
+  // Minimum profitable bid to achieve targetRate net/hr:
+  // net = (B*(1 - f) - cac - exp) * (1 - t) >= targetRate * hours
+  const feeMult = Math.max(0.05, 1 - feePct / 100);
+  const taxMult = Math.max(0.05, 1 - taxPct / 100);
+  const neededPreTax = (targetRate * hours) / taxMult;
+  const minBid = (neededPreTax + cac + expenses) / feeMult;
+
+  $('outRealHourly').textContent = fmt(realHourly) + '/hr';
+  $('outRealHourly').style.color = realHourly < targetRate * 0.7 ? 'var(--amber)' : 'var(--green)';
+  $('outHourlyDrop').textContent = `Down from ${fmt(nominalHourly)}/hr nominal rate (-${Math.max(0, dropPct).toFixed(1)}% to fees, Connects & tax)`;
+
+  $('outCac').textContent = fmt(cac);
+  $('outCacSub').textContent = `${Math.round(connPerWin)} Connects @ $0.15 • ${winRate.toFixed(1)}% win rate`;
+
+  $('outMinBid').textContent = fmt0(minBid);
+  $('outMinBidSub').textContent = `Bid needed (${fmt(minBid / hours)}/hr) to keep ${fmt(targetRate)}/hr net`;
+
+  $('rowGross').textContent = fmt(gross);
+  $('rowFeePct').textContent = feePct;
+  $('rowFee').textContent = '-' + fmt(fee);
+  $('rowConnCount').textContent = Math.round(connPerWin);
+  $('rowConn').textContent = '-' + fmt(cac);
+  $('rowExp').textContent = '-' + fmt(expenses);
+  $('rowTaxPct').textContent = taxPct;
+  $('rowTax').textContent = '-' + fmt(tax);
+  $('rowNet').textContent = fmt(net);
+
+  // Stacked breakdown bar
+  const denom = Math.max(1, gross);
+  const pNet = Math.max(0, (net / denom) * 100);
+  const pFee = Math.max(0, (fee / denom) * 100);
+  const pConn = Math.max(0, (cac / denom) * 100);
+  const pExp = Math.max(0, (expenses / denom) * 100);
+  const pTax = Math.max(0, (tax / denom) * 100);
+  $('segNet').style.width = pNet + '%';
+  $('segFee').style.width = pFee + '%';
+  $('segConn').style.width = pConn + '%';
+  $('segExp').style.width = pExp + '%';
+  $('segTax').style.width = pTax + '%';
+
+  // Dynamic Fox CSO CTA copy
+  $('ctaCopy').innerHTML = `<strong>That's your real number: ${fmt(realHourly)}/hr (${fmt(net)} net).</strong> If you want to raise it, <em>Freelancer Money &amp; Upwork ROI OS 2026</em> gives you ready-made trackers for your proposal win rate, how much each Connect earns you, and how much to set aside for tax each month.`;
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = PRESETS[btn.dataset.preset];
+    if (p) {
+      $('feePct').value = p.feePct;
+      $('taxPct').value = p.taxPct;
+      $('connPerProp').value = p.connPerProp;
+      $('propsSent').value = p.propsSent;
+      $('jobsWon').value = p.jobsWon;
+      calc();
+    }
+  });
+});
+
+const themeBtn = $('themeBtn');
+themeBtn.addEventListener('click', () => {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+  themeBtn.textContent = isLight ? '☀️ Light' : '🌙 Dark';
+});
+
+calc();
+</script>
+</body>
+</html>
