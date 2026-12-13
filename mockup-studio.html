@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google-site-verification" content="EX2RyhuQ0M_ldKtR56h3KzBSMmM_PUWpEbn2fUveZO0" />
+<title>SnapMock Studio — Free Screenshot & Product Mockup Beautifier (Offline) | UtilBox</title>
+<meta name="description" content="Paste any screenshot (Ctrl+V) to add macOS/Glass frames, mesh gradients, shadows & privacy blur redaction. Export 2x PNG/WebP offline with zero watermarks." />
+<link rel="icon" type="image/png" href="./assets/brand-icon.png" />
+<link rel="canonical" href="https://rokjin001.github.io/mockup-studio.html" />
+<meta property="og:title" content="SnapMock Studio — Free Screenshot & Product Mockup Beautifier (Offline) | UtilBox" />
+<meta property="og:description" content="Paste any screenshot (Ctrl+V) to add macOS/Glass frames, mesh gradients, shadows & privacy blur redaction. Export 2x PNG/WebP offline with zero watermarks." />
+<meta property="og:image" content="https://rokjin001.github.io/assets/hero-banner.webp" />
+<meta property="og:url" content="https://rokjin001.github.io/mockup-studio.html" />
+<meta property="og:type" content="website" />
+<style>
+:root {
+  --bg:#070b15; --bg2:#0c1324; --nav-bg:rgba(9,14,28,0.84);
+  --card:#11192e; --card2:#17223d; --input-bg:#0a1020;
+  --border:#223154; --text:#f1f5f9; --text-soft:#cbd5e1; --muted:#94a3b8;
+  --accent:#6366f1; --accent2:#818cf8; --green:#10b981; --cyan:#0ea5e9; --amber:#f59e0b; --red:#ef4444;
+  --shadow:0 12px 32px rgba(0,0,0,0.32); --radius:18px;
+}
+[data-theme="light"] {
+  --bg:#f6f8fc; --bg2:#eef2f9; --nav-bg:rgba(255,255,255,0.88);
+  --card:#ffffff; --card2:#f1f5f9; --input-bg:#f8fafc;
+  --border:#e2e8f0; --text:#0f172a; --text-soft:#334155; --muted:#64748b;
+  --accent:#4f46e5; --accent2:#6366f1; --green:#059669; --cyan:#0284c7; --amber:#d97706; --red:#dc2626;
+  --shadow:0 10px 28px rgba(15,23,42,0.06);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:'Pretendard','Inter','Segoe UI','Malgun Gothic','Hiragino Sans',sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6; transition:background .2s, color .2s;
+}
+nav {
+  background:var(--nav-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border); padding:11px 20px; position:sticky; top:0; z-index:70;
+}
+.nav-in { max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:16.5px; color:var(--text); text-decoration:none; letter-spacing:-0.4px; }
+.brand img { width:30px; height:30px; border-radius:8px; box-shadow:0 4px 12px rgba(99,102,241,0.35); }
+.nav-links { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+.nav-links a { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; transition:.15s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(99,102,241,0.14); color:var(--accent2); }
+[data-theme="light"] .nav-links a:hover, [data-theme="light"] .nav-links a.active { color:var(--accent); }
+.nav-controls { display:flex; gap:7px; align-items:center; }
+.ctrl-btn, .ctrl-sel {
+  background:var(--card2); color:var(--text); border:1px solid var(--border);
+  border-radius:9px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer;
+}
+.ctrl-btn:hover, .ctrl-sel:hover { border-color:var(--accent); }
+
+.wrap { max-width:1180px; margin:0 auto; padding:28px 20px 72px; }
+
+/* UtilPick-inspired Modern Hero */
+.hero {
+  display:grid; grid-template-columns:1.25fr 0.95fr; gap:28px; align-items:center;
+  background:linear-gradient(145deg, var(--card), var(--bg2));
+  border:1px solid var(--border); border-radius:24px; padding:34px 36px;
+  margin-bottom:26px; box-shadow:var(--shadow); overflow:hidden; position:relative;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+  background:rgba(16,185,129,0.14); color:var(--green); border:1px solid rgba(16,185,129,0.35);
+  font-size:12px; font-weight:700; margin-bottom:14px;
+}
+.hero h1 { margin:0 0 10px; font-size:34px; font-weight:900; letter-spacing:-0.9px; line-height:1.22; }
+.hero-sub { color:var(--muted); margin:0 0 20px; font-size:15px; line-height:1.6; }
+.hero-search {
+  display:flex; align-items:center; gap:10px; background:var(--input-bg);
+  border:1.5px solid var(--border); border-radius:14px; padding:6px 14px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.12);
+}
+.hero-search:focus-within { border-color:var(--accent); box-shadow:0 0 0 4px rgba(99,102,241,0.16); }
+.hero-search input {
+  flex:1; background:transparent; border:none; color:var(--text); font-size:15px; padding:8px 4px; outline:none;
+}
+.hero-art { width:100%; border-radius:16px; border:1px solid var(--border); box-shadow:0 16px 36px rgba(0,0,0,0.35); display:block; }
+
+/* Category Tabs & Pinned Toolbox */
+.cat-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+.cat-pill {
+  background:var(--card); color:var(--muted); border:1px solid var(--border);
+  border-radius:999px; padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; transition:.15s;
+}
+.cat-pill:hover { border-color:var(--accent); color:var(--text); }
+.cat-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 6px 18px rgba(99,102,241,0.35); }
+
+/* Visual 3-Col Tool Cards */
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(295px, 1fr)); gap:16px; margin-bottom:28px; }
+.tcard {
+  background:var(--card); border:1px solid var(--border); border-radius:18px; padding:20px;
+  display:flex; flex-direction:column; gap:12px; text-decoration:none; color:var(--text);
+  box-shadow:var(--shadow); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  position:relative;
+}
+.tcard:hover { transform:translateY(-4px); border-color:var(--accent); box-shadow:0 16px 34px rgba(99,102,241,0.16); }
+.tcard-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.ticon {
+  width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+  font-size:22px; flex-shrink:0;
+}
+.pin-btn {
+  background:var(--card2); border:1px solid var(--border); color:var(--muted);
+  border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;
+}
+.pin-btn.pinned { color:#fbbf24; border-color:rgba(251,191,36,0.5); background:rgba(251,191,36,0.12); }
+.tcard-title { font-weight:800; font-size:16px; letter-spacing:-0.3px; }
+.tcard-desc { font-size:13px; color:var(--muted); line-height:1.5; flex:1; }
+.tcard-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--accent2); padding-top:6px; border-top:1px solid var(--border); }
+
+.sec-head { display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; flex-wrap:wrap; gap:8px; }
+.sec-head h2 { margin:0; font-size:19px; font-weight:800; letter-spacing:-0.3px; }
+
+/* Standard subpage & widget elements */
+h1 { margin:0 0 10px; font-size:28px; font-weight:800; letter-spacing:-0.5px; }
+.sub { color:var(--muted); margin:0 0 22px; font-size:14.5px; }
+.back-link { display:inline-flex; align-items:center; gap:6px; color:var(--cyan); text-decoration:none; font-size:13px; font-weight:700; margin-bottom:14px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:22px; box-shadow:var(--shadow); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; }
+label { display:flex; flex-direction:column; gap:6px; font-size:12.5px; font-weight:600; color:var(--muted); }
+input, select, textarea { background:var(--input-bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13.5px; font-family:inherit; outline:none; }
+input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(99,102,241,0.15); }
+textarea { width:100%; min-height:200px; font-family:Consolas,monospace; }
+.btn { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none; }
+.btn-ghost { background:var(--card2); color:var(--text); border:1px solid var(--border); }
+.btn-green { background:rgba(16,185,129,0.16); color:var(--green); border:1px solid rgba(16,185,129,0.4); }
+table { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:14px; }
+th, td { padding:11px 10px; border-bottom:1px solid var(--border); text-align:left; }
+th { color:var(--muted); font-size:12px; font-weight:700; }
+.pill { padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+.p-free { background:rgba(16,185,129,0.16); color:var(--green); }
+.p-paid { background:rgba(14,165,233,0.15); color:var(--cyan); }
+.kpi-val { font-size:25px; font-weight:800; color:var(--green); margin:4px 0; }
+.guide h2 { font-size:18px; margin-top:0; }
+.guide p, .guide li { color:var(--text-soft); font-size:14px; }
+footer { border-top:1px solid var(--border); padding:28px 20px; text-align:center; color:var(--muted); font-size:12.5px; }
+footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:600; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns:1fr; padding:24px 20px; }
+  .hero h1 { font-size:26px; }
+}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2258730597118874" crossorigin="anonymous"></script>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="./"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">UtilBox</span></a>
+    <div class="nav-links"><a href="./" data-slug="index.html" class="">All Tools</a><a href="./token-counter.html" data-slug="token-counter.html" class="">Token Calc</a><a href="./smartmargin.html" data-slug="smartmargin.html" class="">Margin Pro</a><a href="./json-tools.html" data-slug="json-tools.html" class="">JSON</a><a href="./image-compress.html" data-slug="image-compress.html" class="">Image</a><a href="./guide-ai-cost-optimization.html" data-slug="guide-ai-cost-optimization.html" class="active">Guide</a></div>
+    <div class="nav-controls">
+      <select id="siteLang" class="ctrl-sel" aria-label="Language">
+        <option value="en">🌐 EN</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="es">🇪🇸 ES</option>
+      </select>
+      <button id="themeToggle" class="ctrl-btn" type="button">☀️ Light</button>
+    </div>
+  </div>
+</nav>
+<main class="wrap"><a id="backAllLink" class="back-link" href="./">← Back to All Tools</a>
+<style>
+.sm-layout { display:grid; grid-template-columns:320px 1fr; gap:18px; align-items:start; }
+@media (max-width:900px){ .sm-layout { grid-template-columns:1fr; } }
+.sm-swatches { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px; }
+.sm-swatch { height:34px; border-radius:9px; border:2px solid transparent; cursor:pointer; transition:transform .12s, border-color .12s; }
+.sm-swatch:hover { transform:scale(1.06); }
+.sm-swatch.active { border-color:#fff; box-shadow:0 0 0 2px var(--accent); }
+.sm-canvas-wrap { background:repeating-conic-gradient(rgba(148,163,184,0.12) 0% 25%, transparent 0% 50%) 50%/20px 20px; border:1px solid var(--border); border-radius:16px; padding:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:460px; position:relative; }
+#smCanvas { max-width:100%; height:auto; border-radius:10px; box-shadow:0 12px 36px rgba(0,0,0,0.28); cursor:crosshair; }
+.sm-ctrl { margin-bottom:12px; }
+.sm-ctrl label { display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--text-soft); margin-bottom:4px; }
+.sm-ctrl input[type=range] { width:100%; accent-color:var(--accent); }
+.sm-drop { border:2px dashed var(--border); border-radius:12px; padding:12px; text-align:center; cursor:pointer; background:var(--input-bg); font-size:13px; margin-bottom:12px; }
+.sm-drop:hover { border-color:var(--accent); }
+</style>
+
+<h1 id="smH1">✨ SnapMock Studio — Instant Screenshot &amp; Product Mockup Beautifier</h1>
+<p class="sub" id="smSub">Paste any screenshot (Ctrl+V) or upload an image to wrap it in macOS/Glass frames, vibrant mesh gradients, shadows, and privacy blur redactions. Export 2x Retina PNG/WebP 100% offline with zero watermarks.</p>
+
+<div class="sm-layout">
+  <aside class="card" style="padding:18px">
+    <div class="sm-drop" id="smDrop" onclick="document.getElementById('smFile').click()">
+      <strong id="smDropT">📋 Paste (Ctrl+V) or Click / Drop Image</strong>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px" id="smDropS">PNG, JPG, WebP · 100% Local RAM</div>
+      <input id="smFile" type="file" accept="image/*" style="display:none" />
+    </div>
+
+    <div class="sm-ctrl">
+      <label><span id="smLBg">Background Gradient</span></label>
+      <div class="sm-swatches" id="smSwatches"></div>
+    </div>
+
+    <div class="sm-ctrl">
+      <label><span id="smLFrame">Window Frame</span></label>
+      <select id="smFrame">
+        <option value="mac-dark">macOS Dark Titlebar</option>
+        <option value="mac-light">macOS Light Titlebar</option>
+        <option value="glass">Glassmorphic Border</option>
+        <option value="none">Clean Frameless</option>
+      </select>
+    </div>
+
+    <div class="sm-ctrl">
+      <label><span id="smLRatio">Canvas Aspect Ratio</span></label>
+      <select id="smRatio">
+        <option value="auto">Auto Fit Image</option>
+        <option value="16:9">16:9 — YouTube / Blog / X</option>
+        <option value="4:3">4:3 — Kmong / Slide / Store</option>
+        <option value="1:1">1:1 — Instagram / Square</option>
+        <option value="9:16">9:16 — Shorts / Reels / Story</option>
+        <option value="og">1200×630 — OG Social Card</option>
+      </select>
+    </div>
+
+    <div class="sm-ctrl">
+      <label><span id="smLPad">Padding</span><span id="smVPad">64px</span></label>
+      <input id="smPad" type="range" min="16" max="140" value="64" />
+    </div>
+    <div class="sm-ctrl">
+      <label><span id="smLRad">Corner Radius</span><span id="smVRad">16px</span></label>
+      <input id="smRad" type="range" min="0" max="36" value="16" />
+    </div>
+    <div class="sm-ctrl">
+      <label><span id="smLShd">Shadow Depth</span><span id="smVShd">65%</span></label>
+      <input id="smShd" type="range" min="0" max="100" value="65" />
+    </div>
+    <div class="sm-ctrl">
+      <label><span id="smLTilt">Subtle Tilt</span><span id="smVTilt">0°</span></label>
+      <input id="smTilt" type="range" min="-8" max="8" value="0" />
+    </div>
+    <div class="sm-ctrl">
+      <label><span id="smLCap">Top Caption (Optional)</span></label>
+      <input id="smCap" type="text" placeholder="e.g. Launched v2.0 — 100% Offline" maxlength="70" />
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-ghost" type="button" id="btnSmUndoBlur" style="flex:1;font-size:12px">↩️ Undo Blur</button>
+      <button class="btn btn-ghost" type="button" id="btnSmDemo" style="flex:1;font-size:12px">🎨 Demo Shot</button>
+    </div>
+  </aside>
+
+  <section class="card" style="padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <div style="font-size:12.5px;color:var(--muted)" id="smHint">💡 Tip: Drag anywhere on the preview to draw a privacy blur box over sensitive text!</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost" type="button" id="btnSmCopy">📋 Copy PNG</button>
+        <button class="btn" type="button" id="btnSmPng">⬇ Download PNG</button>
+        <button class="btn btn-green" type="button" id="btnSmWebp">⬇ WebP</button>
+      </div>
+    </div>
+    <div class="sm-canvas-wrap">
+      <canvas id="smCanvas" width="1200" height="800"></canvas>
+      <div id="smStatus" style="margin-top:10px;font-size:12.5px;font-weight:700;color:var(--green)"></div>
+    </div>
+  </section>
+</div>
+
+<section class="card guide" style="margin-top:24px">
+  <h2>Why Use SnapMock Studio for Screenshots, Social Posts &amp; Product Pages?</h2>
+  <p>Raw, unpadded screenshots look flat and cluttered on Twitter/X, LinkedIn, technical blogs, and digital store listings. <strong>SnapMock Studio</strong> instantly transforms any raw screen capture into a studio-grade presentation mockup—complete with authentic macOS window chrome, balanced mesh gradients, soft ambient elevation shadows, and pixel-blur privacy redaction—without paying monthly SaaS subscriptions or uploading confidential screenshots to remote servers.</p>
+  <h3>Key Features Built for Creators, Developers &amp; Sellers</h3>
+  <ul>
+    <li><strong>Instant Clipboard Paste (Ctrl+V):</strong> Capture with Windows Snipping Tool (<code>Win+Shift+S</code>) or macOS Screenshot and press <code>Ctrl+V</code> directly on this page.</li>
+    <li><strong>Click-and-Drag Privacy Redaction:</strong> Drag directly on the canvas to cover email addresses, API keys, revenue numbers, or customer names with a clean mosaic blur before sharing publicly.</li>
+    <li><strong>Platform-Ready Aspect Ratios:</strong> Switch effortlessly between <code>16:9</code> (YouTube &amp; X), <code>4:3</code> (Store thumbnails &amp; pitch decks), <code>1:1</code> (Instagram), <code>9:16</code> (Shorts &amp; Reels), and <code>1200×630</code> (OpenGraph link cards).</li>
+    <li><strong>Zero Watermarks &amp; 100% Offline Privacy:</strong> Every pixel is composited on an HTML5 Canvas inside your browser RAM. Nothing is ever transmitted over the internet.</li>
+  </ul>
+</section>
+
+<script>
+(() => {
+  const GRADIENTS = [
+    ['Aurora Indigo', ['#4f46e5', '#0ea5e9', '#10b981']],
+    ['Sunset Coral', ['#f97316', '#ec4899', '#8b5cf6']],
+    ['Midnight Slate', ['#0f172a', '#1e293b', '#334155']],
+    ['Ocean Breeze', ['#0284c7', '#2dd4bf', '#34d399']],
+    ['Velvet Berry', ['#6d28d9', '#db2777', '#fb7185']],
+    ['Warm Peach', ['#fde68a', '#fca5a5', '#f472b6']],
+    ['Cyber Neon', ['#111827', '#4f46e5', '#06b6d4']],
+    ['Clean Studio', ['#f1f5f9', '#e2e8f0', '#cbd5e1']]
+  ];
+  let activeGrad = 0;
+  let img = null;
+  let blurs = []; // normalized rects {x,y,w,h} relative to source image
+  let dragging = false, dragStart = null, dragCurr = null;
+  let lastImgBox = { x:0, y:0, w:1, h:1 };
+
+  const canvas = document.getElementById('smCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Render gradient swatches
+  const swWrap = document.getElementById('smSwatches');
+  GRADIENTS.forEach((g, i) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'sm-swatch' + (i === 0 ? ' active' : '');
+    d.title = g[0];
+    d.style.background = `linear-gradient(135deg, ${g[1][0]}, ${g[1][1]}, ${g[1][2]})`;
+    d.onclick = () => {
+      activeGrad = i;
+      document.querySelectorAll('.sm-swatch').forEach((el, idx) => el.classList.toggle('active', idx === i));
+      render();
+    };
+    swWrap.appendChild(d);
+  });
+
+  function makeDemoImage() {
+    const c = document.createElement('canvas');
+    c.width = 960; c.height = 560;
+    const x = c.getContext('2d');
+    x.fillStyle = '#0f172a'; x.fillRect(0, 0, 960, 560);
+    x.fillStyle = '#1e293b'; x.fillRect(24, 24, 210, 512);
+    x.fillStyle = '#334155'; x.fillRect(44, 52, 120, 16);
+    for (let i = 0; i < 6; i++) {
+      x.fillStyle = i === 1 ? '#4f46e5' : '#273549';
+      x.fillRect(40, 96 + i * 44, 178, 30);
+    }
+    x.fillStyle = '#f8fafc'; x.font = 'bold 28px Segoe UI, sans-serif';
+    x.fillText('UtilBox Analytics — Live Overview', 268, 72);
+    const cards = [
+      ['Active Users', '14,820', '#10b981'],
+      ['Avg Latency', '4.2 ms', '#38bdf8'],
+      ['Conversion', '+34.8%', '#818cf8']
+    ];
+    cards.forEach((cd, i) => {
+      const cx = 268 + i * 224;
+      x.fillStyle = '#1e293b'; x.fillRect(cx, 102, 206, 106);
+      x.fillStyle = '#94a3b8'; x.font = '600 14px Segoe UI, sans-serif'; x.fillText(cd[0], cx + 18, 134);
+      x.fillStyle = cd[2]; x.font = 'bold 30px Segoe UI, sans-serif'; x.fillText(cd[1], cx + 18, 180);
+    });
+    x.fillStyle = '#1e293b'; x.fillRect(268, 232, 654, 304);
+    const bars = [90, 140, 120, 190, 165, 225, 210, 250, 230, 265];
+    bars.forEach((h, i) => {
+      const gr = x.createLinearGradient(0, 500 - h, 0, 500);
+      gr.addColorStop(0, '#38bdf8'); gr.addColorStop(1, '#4f46e5');
+      x.fillStyle = gr;
+      x.fillRect(306 + i * 58, 500 - h, 36, h);
+    });
+    const out = new Image();
+    out.onload = () => { img = out; blurs = []; render(); };
+    out.src = c.toDataURL('image/png');
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function render() {
+    if (!img) return;
+    const pad = Number(document.getElementById('smPad').value);
+    const rad = Number(document.getElementById('smRad').value);
+    const shd = Number(document.getElementById('smShd').value);
+    const tilt = Number(document.getElementById('smTilt').value);
+    const frame = document.getElementById('smFrame').value;
+    const ratio = document.getElementById('smRatio').value;
+    const cap = document.getElementById('smCap').value.trim();
+
+    document.getElementById('smVPad').textContent = pad + 'px';
+    document.getElementById('smVRad').textContent = rad + 'px';
+    document.getElementById('smVShd').textContent = shd + '%';
+    document.getElementById('smVTilt').textContent = tilt + '°';
+
+    const titleBarH = (frame === 'mac-dark' || frame === 'mac-light') ? 36 : 0;
+    const glassPad = frame === 'glass' ? 12 : 0;
+    const capH = cap ? 58 : 0;
+
+    let cw, ch;
+    const baseW = Math.min(1600, Math.max(800, img.width));
+    const scaleOrig = baseW / img.width;
+    const baseH = Math.round(img.height * scaleOrig);
+
+    if (ratio === 'auto') {
+      cw = baseW + pad * 2 + glassPad * 2;
+      ch = baseH + titleBarH + pad * 2 + glassPad * 2 + capH;
+    } else if (ratio === '16:9') { cw = 1600; ch = 900; }
+    else if (ratio === '4:3') { cw = 1304; ch = 976; }
+    else if (ratio === '1:1') { cw = 1200; ch = 1200; }
+    else if (ratio === '9:16') { cw = 1080; ch = 1920; }
+    else { cw = 1200; ch = 630; }
+
+    canvas.width = cw; canvas.height = ch;
+
+    // 1. Mesh-like multi-stop gradient background
+    const cols = GRADIENTS[activeGrad][1];
+    const g = ctx.createLinearGradient(0, 0, cw, ch);
+    g.addColorStop(0, cols[0]); g.addColorStop(0.5, cols[1]); g.addColorStop(1, cols[2]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Subtle radial highlight glow
+    const rg = ctx.createRadialGradient(cw * 0.25, ch * 0.2, 20, cw * 0.25, ch * 0.2, cw * 0.7);
+    rg.addColorStop(0, 'rgba(255,255,255,0.22)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Optional top caption
+    if (cap) {
+      ctx.save();
+      ctx.font = '800 34px Pretendard, Segoe UI, Malgun Gothic, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = activeGrad === 7 ? '#0f172a' : '#ffffff';
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 12;
+      ctx.fillText(cap, cw / 2, pad * 0.75 + 26);
+      ctx.restore();
+    }
+
+    // Fit screenshot inside available area
+    const availW = cw - pad * 2 - glassPad * 2;
+    const availH = ch - pad * 2 - glassPad * 2 - titleBarH - capH;
+    const sc = Math.min(availW / img.width, availH / img.height);
+    const drawW = Math.round(img.width * sc);
+    const drawH = Math.round(img.height * sc);
+    const boxW = drawW + glassPad * 2;
+    const boxH = drawH + titleBarH + glassPad * 2;
+    const bx = Math.round((cw - boxW) / 2);
+    const by = Math.round(capH + (ch - capH - boxH) / 2);
+
+    ctx.save();
+    if (tilt !== 0) {
+      ctx.translate(cw / 2, capH + (ch - capH) / 2);
+      ctx.rotate((tilt * Math.PI) / 180);
+      ctx.translate(-cw / 2, -(capH + (ch - capH) / 2));
+    }
+
+    // Shadow layer
+    if (shd > 0) {
+      ctx.save();
+      ctx.shadowColor = `rgba(0,0,0,${(shd / 100) * 0.62})`;
+      ctx.shadowBlur = Math.round(shd * 0.85);
+      ctx.shadowOffsetY = Math.round(shd * 0.35);
+      roundRectPath(ctx, bx, by, boxW, boxH, rad + (glassPad ? 6 : 0));
+      ctx.fillStyle = frame === 'glass' ? 'rgba(255,255,255,0.22)' : '#0f172a';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Glass frame outer border
+    if (frame === 'glass') {
+      roundRectPath(ctx, bx, by, boxW, boxH, rad + 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    const ix = bx + glassPad, iy = by + glassPad;
+    ctx.save();
+    roundRectPath(ctx, ix, iy, drawW, drawH + titleBarH, rad);
+    ctx.clip();
+
+    // macOS titlebar
+    if (titleBarH > 0) {
+      ctx.fillStyle = frame === 'mac-dark' ? '#1e293b' : '#f1f5f9';
+      ctx.fillRect(ix, iy, drawW, titleBarH);
+      const dots = ['#ef4444', '#f59e0b', '#10b981'];
+      dots.forEach((c, idx) => {
+        ctx.beginPath();
+        ctx.arc(ix + 18 + idx * 18, iy + titleBarH / 2, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = c;
+        ctx.fill();
+      });
+    }
+
+    // Draw screenshot
+    const imgY = iy + titleBarH;
+    ctx.drawImage(img, ix, imgY, drawW, drawH);
+    lastImgBox = { x: ix, y: imgY, w: drawW, h: drawH };
+
+    // Apply pixel-blur redaction boxes
+    const allBlurs = dragging && dragStart && dragCurr ? [...blurs, normRect(dragStart, dragCurr)] : blurs;
+    allBlurs.forEach(b => {
+      if (b.w < 0.005 || b.h < 0.005) return;
+      const rx = ix + b.x * drawW, ry = imgY + b.y * drawH;
+      const rw = b.w * drawW, rh = b.h * drawH;
+      // Pixelate via offscreen downscale
+      const px = Math.max(4, Math.round(rw / 14)), py = Math.max(4, Math.round(rh / 14));
+      const tmp = document.createElement('canvas');
+      tmp.width = px; tmp.height = py;
+      const tc = tmp.getContext('2d');
+      tc.drawImage(img, b.x * img.width, b.y * img.height, b.w * img.width, b.h * img.height, 0, 0, px, py);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tmp, 0, 0, px, py, rx, ry, rw, rh);
+      ctx.fillStyle = 'rgba(15,23,42,0.18)';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.restore();
+    });
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function normRect(a, b) {
+    const x1 = Math.max(0, Math.min(1, Math.min(a.x, b.x)));
+    const y1 = Math.max(0, Math.min(1, Math.min(a.y, b.y)));
+    const x2 = Math.max(0, Math.min(1, Math.max(a.x, b.x)));
+    const y2 = Math.max(0, Math.min(1, Math.max(a.y, b.y)));
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+
+  function canvasToImgNorm(ev) {
+    const r = canvas.getBoundingClientRect();
+    const cx = (ev.clientX - r.left) * (canvas.width / r.width);
+    const cy = (ev.clientY - r.top) * (canvas.height / r.height);
+    return {
+      x: (cx - lastImgBox.x) / lastImgBox.w,
+      y: (cy - lastImgBox.y) / lastImgBox.h
+    };
+  }
+
+  canvas.addEventListener('mousedown', (e) => { dragging = true; dragStart = canvasToImgNorm(e); dragCurr = dragStart; });
+  window.addEventListener('mousemove', (e) => { if (!dragging) return; dragCurr = canvasToImgNorm(e); render(); });
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    const nr = normRect(dragStart, dragCurr);
+    if (nr.w > 0.01 && nr.h > 0.01) blurs.push(nr);
+    dragStart = dragCurr = null;
+    render();
+  });
+
+  function loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => { img = im; blurs = []; render(); document.getElementById('smStatus').textContent = `✅ Loaded ${im.width}×${im.height}px`; };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('smFile').onchange = (e) => loadFile(e.target.files[0]);
+  const drop = document.getElementById('smDrop');
+  drop.ondragover = (e) => { e.preventDefault(); drop.style.borderColor = 'var(--accent)'; };
+  drop.ondragleave = () => { drop.style.borderColor = 'var(--border)'; };
+  drop.ondrop = (e) => { e.preventDefault(); drop.style.borderColor = 'var(--border)'; loadFile(e.dataTransfer.files[0]); };
+
+  window.addEventListener('paste', (e) => {
+    const items = (e.clipboardData || {}).items || [];
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) { loadFile(it.getAsFile()); break; }
+    }
+  });
+
+  ['smFrame','smRatio','smPad','smRad','smShd','smTilt','smCap'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+  });
+  document.getElementById('btnSmUndoBlur').onclick = () => { blurs.pop(); render(); };
+  document.getElementById('btnSmDemo').onclick = makeDemoImage;
+
+  document.getElementById('btnSmPng').onclick = () => {
+    const a = document.createElement('a'); a.download = 'snapmock-utilbox.png'; a.href = canvas.toDataURL('image/png'); a.click();
+    document.getElementById('smStatus').textContent = '✅ PNG downloaded!';
+  };
+  document.getElementById('btnSmWebp').onclick = () => {
+    const a = document.createElement('a'); a.download = 'snapmock-utilbox.webp'; a.href = canvas.toDataURL('image/webp', 0.92); a.click();
+    document.getElementById('smStatus').textContent = '✅ WebP downloaded!';
+  };
+  document.getElementById('btnSmCopy').onclick = () => {
+    canvas.toBlob(async (blob) => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        document.getElementById('smStatus').textContent = '✅ Copied image to clipboard!';
+      } catch (_) {
+        document.getElementById('smStatus').textContent = 'ℹ️ Use Download PNG button in this browser.';
+      }
+    }, 'image/png');
+  };
+
+  // 4-Language UI labels
+  const I18N = {
+    en: { h1:'✨ SnapMock Studio — Instant Screenshot & Product Mockup Beautifier', sub:'Paste any screenshot (Ctrl+V) or upload an image to wrap it in macOS/Glass frames, vibrant mesh gradients, shadows, and privacy blur redactions. 100% offline, zero watermarks.', dropT:'📋 Paste (Ctrl+V) or Click / Drop Image', hint:'💡 Tip: Drag directly on the preview to blur sensitive text or API keys!' },
+    ko: { h1:'✨ SnapMock 스튜디오 — 스크린샷·상세페이지 목업 자동 보정기', sub:'스크린샷을 Ctrl+V로 붙여넣기만 하면 macOS/글래스 프레임, 메시 그라데이션 배경, 그림자, 민감정보 모자이크 블러를 1초 만에 입혀 고해상도 PNG/WebP로 저장합니다. (워터마크 0% · 오프라인)', dropT:'📋 Ctrl+V 붙여넣기 또는 클릭/드래그 업로드', hint:'💡 팁: 미리보기 이미지 위를 마우스로 드래그하면 민감한 정보(이메일·키·금액)를 모자이크 처리할 수 있어요!' },
+    ja: { h1:'✨ SnapMock Studio — スクリーンショット＆モックアップ自動装飾', sub:'スクショをCtrl+Vで貼るだけでmacOS枠・グラデーション背景・影・モザイクぼかしを一瞬で追加。完全オフライン・透かしゼロでPNG/WebP書き出し。', dropT:'📋 Ctrl+V 貼付 または クリック/ドロップ', hint:'💡 ヒント：プレビュー上をドラッグすると機密部分にモザイクをかけられます！' },
+    es: { h1:'✨ SnapMock Studio — Embellecedor de Capturas y Mockups', sub:'Pega cualquier captura (Ctrl+V) para añadir marcos macOS, degradados vibrantes, sombras y desenfoque de privacidad. 100% local y sin marcas de agua.', dropT:'📋 Pegar (Ctrl+V) o Subir Imagen', hint:'💡 Consejo: Arrastra sobre la vista previa para difuminar datos sensibles.' }
+  };
+  function applyLang(l) {
+    const d = I18N[l] || I18N.en;
+    document.getElementById('smH1').textContent = d.h1;
+    document.getElementById('smSub').textContent = d.sub;
+    document.getElementById('smDropT').textContent = d.dropT;
+    document.getElementById('smHint').textContent = d.hint;
+  }
+  document.addEventListener('acr-lang-change', e => applyLang(e.detail.lang));
+  applyLang(localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko')?'ko':(navigator.language.startsWith('ja')?'ja':(navigator.language.startsWith('es')?'es':'en'))));
+
+  makeDemoImage();
+})();
+</script>
+</main>
+<footer>
+  <div id="footerTagline">© 2026 UtilBox — 100% Client-Side Free Utilities · Zero Server Upload</div>
+  <div style="margin-top:8px">
+    <a href="./">Home</a>
+    <a href="./about.html">About</a>
+    <a href="./contact.html">Contact</a>
+    <a href="./privacy.html">Privacy Policy</a>
+    <a href="./terms.html">Terms</a>
+    <a href="./sitemap.xml">Sitemap</a>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const savedTheme = localStorage.getItem('acr_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  const btn = document.getElementById('themeToggle');
+  function syncThemeBtn(t) { if (btn) btn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark'; }
+  syncThemeBtn(savedTheme);
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('acr_theme', next);
+      syncThemeBtn(next);
+    });
+  }
+
+  const NAV_I18N = {
+    en: { brand:'UtilBox', 'index.html':'All Tools', 'token-counter.html':'Token Calc', 'smartmargin.html':'Margin Pro', 'json-tools.html':'JSON', 'image-compress.html':'Image', 'guide-ai-cost-optimization.html':'Guide', back:'← Back to All Tools', foot:'100% Client-Side Free Utilities · Zero Server Upload' },
+    ko: { brand:'UtilBox', 'index.html':'전체 도구함', 'token-counter.html':'토큰 계산기', 'smartmargin.html':'마진 분석기', 'json-tools.html':'JSON', 'image-compress.html':'이미지 압축', 'guide-ai-cost-optimization.html':'가이드', back:'← 전체 도구함으로 돌아가기', foot:'100% 브라우저 오프라인 무료 도구 · 데이터 외부 전송 없음' },
+    ja: { brand:'UtilBox', 'index.html':'ツール一覧', 'token-counter.html':'トークン', 'smartmargin.html':'利益率分析', 'json-tools.html':'JSON', 'image-compress.html':'画像圧縮', 'guide-ai-cost-optimization.html':'ガイド', back:'← ツール一覧へ戻る', foot:'100%クライアント処理・無料オンラインツール' },
+    es: { brand:'UtilBox', 'index.html':'Herramientas', 'token-counter.html':'Tokens', 'smartmargin.html':'Margen', 'json-tools.html':'JSON', 'image-compress.html':'Imagen', 'guide-ai-cost-optimization.html':'Guía', back:'← Volver a Herramientas', foot:'Herramientas Gratuitas 100% Locales · Privacidad Total' }
+  };
+  const PHRASE_I18N = {
+    ko: {
+      'Daily Requests / Agent Calls':'일일 API 호출 수', 'Avg Input Tokens / Call':'호출당 평균 입력 토큰', 'Avg Output Tokens / Call':'호출당 평균 출력 토큰', 'Filter':'필터', 'All Models':'전체 모델', 'Free Tier Available Only':'무료 티어 지원만', 'Provider':'공급자', 'Model':'모델', 'Input / 1M':'입력 / 100만', 'Output / 1M':'출력 / 100만', 'Tier':'구분', 'Est. Monthly Cost':'예상 월 비용', 'Best For':'추천 용도',
+      'Select Image (PNG / JPG / WebP)':'이미지 선택 (PNG / JPG / WebP)', 'Output Format':'출력 형식', 'Quality (10% - 100%)':'압축 품질 (10% - 100%)', 'Choose an image file to compress instantly.':'압축할 이미지 파일을 선택하면 즉시 변환됩니다.', '⬇ Download Compressed Image':'⬇ 압축된 이미지 다운로드',
+      'Beautify (2 spaces)':'보기 좋게 정렬 (2칸)', 'Minify':'한 줄 압축', 'Generate TypeScript':'TypeScript 타입 생성', 'Generate Python Dataclass':'Python 데이터클래스 생성',
+      'Target Annual Net Income ($)':'목표 연 순수입 ($)', 'Annual Business Expenses ($)':'연간 사업 경비 ($)', 'Effective Tax Rate (%)':'예상 실효 세율 (%)', 'Billable Hours / Week':'주당 청구 가능 시간', 'Working Weeks / Year':'연간 근무 주수', 'Required Gross Revenue':'필요 연 매출', 'Minimum Hourly Rate':'최소 시간당 단가', 'Day Rate (8h)':'일당 (8시간)', 'Monthly Revenue Target':'월 목표 매출',
+      'Estimated Tokens':'예상 토큰 수', 'Characters':'글자수', 'Words':'단어수', 'Sentences':'문장 수', 'Est. Reading Time':'예상 읽기 시간', 'Top Keywords & Density':'핵심 키워드 및 밀도', 'Length':'길이', 'Format':'형식', 'Generate New Secret':'새 키/비밀번호 생성', 'Copy to Clipboard':'클립보드 복사',
+      'Encode to Base64':'Base64 인코딩', 'Decode from Base64':'Base64 디코딩', 'Use Current Time':'현재 시각 입력', 'Generate UUIDs':'UUID 대량 생성', 'Copy All':'전체 복사',
+      'Gross Revenue':'총 매출액', 'Net Profit':'순이익', 'Fees + Shipping':'수수료 + 배송비', 'Est. VAT & ROAS':'예상 부가세 / ROAS', 'Currency':'통화', 'Tax / VAT':'세율 / 부가세',
+      'Practical Engineering Guide':'실전 개발·운영 가이드', 'How to Reduce Your AI API Bill by 60–90%':'AI API 비용을 60~90% 절감하는 핵심 전략'
+    },
+    ja: {
+      'Daily Requests / Agent Calls':'1日のAPI呼び出し回数', 'Provider':'プロバイダー', 'Model':'モデル', 'Est. Monthly Cost':'推定月額コスト', 'Best For':'最適な用途',
+      'Select Image (PNG / JPG / WebP)':'画像を選択', 'Output Format':'出力形式', 'Quality (10% - 100%)':'品質 (10% - 100%)', 'Estimated Tokens':'推定トークン数', 'Characters':'文字数', 'Words':'単語数', 'Practical Engineering Guide':'実践エンジニアリングガイド'
+    },
+    es: {
+      'Daily Requests / Agent Calls':'Llamadas diarias', 'Provider':'Proveedor', 'Model':'Modelo', 'Est. Monthly Cost':'Costo Mensual Est.', 'Best For':'Ideal Para',
+      'Select Image (PNG / JPG / WebP)':'Seleccionar Imagen', 'Output Format':'Formato', 'Quality (10% - 100%)':'Calidad', 'Estimated Tokens':'Tokens Estimados', 'Characters':'Caracteres', 'Words':'Palabras', 'Practical Engineering Guide':'Guía Práctica'
+    }
+  };
+  const PAGE_I18N = {
+    'token-counter.html': { ko: { h1:'🔢 LLM 토큰 카운터 & 프롬프트 비용 계산기', sub:'프롬프트나 코드를 붙여넣으면 예상 토큰 수와 14개 최신 AI 모델별 비용을 즉시 계산합니다.' }, ja: { h1:'🔢 LLMトークンカウンター', sub:'テキストを貼り付けてトークン数とAPI費用を即時計算。' }, es: { h1:'🔢 Contador de Tokens LLM', sub:'Calcula tokens estimados y costo en 14 modelos.' } },
+    'smartmargin.html': { ko: { h1:'📊 SmartMargin Pro — 멀티마켓 마진·부가세 분석기', sub:'스마트스토어·쿠팡·쇼피파이·아마존 CSV 정산을 100% 오프라인으로 1초 분석합니다.' }, ja: { h1:'📊 SmartMargin Pro — EC利益率分析', sub:'CSV決済データから純利益・手数料・赤字SKUを即時分析。' }, es: { h1:'📊 SmartMargin Pro — Margen Neto', sub:'Analiza CSV de Shopify, Amazon y Etsy sin conexión.' } },
+    'json-tools.html': { ko: { h1:'🧩 JSON 포매터 · 검증기 & 스키마 생성기', sub:'JSON 정렬·검증 및 TypeScript·Python 데이터클래스를 오프라인에서 즉시 생성합니다.' }, ja: { h1:'🧩 JSON整形＆スキーマ生成', sub:'JSONの整形・検証と型定義を自動生成。' }, es: { h1:'🧩 Formateador JSON y Esquemas', sub:'Formatea JSON y genera interfaces TS y Python.' } },
+    'regex-tester.html': { ko: { h1:'🔍 실시간 정규식(Regex) 테스터', sub:'정규표현식 매칭 하이라이트와 이메일·URL·휴대폰 프리셋을 즉시 테스트하세요.' }, ja: { h1:'🔍 正規表現テスター', sub:'リアルタイムで一致箇所をハイライト確認。' }, es: { h1:'🔍 Probador Regex en Vivo', sub:'Prueba patrones regex con resaltado en tiempo real.' } },
+    'word-counter.html': { ko: { h1:'📝 글자수 · 읽기 시간 & SEO 키워드 분석기', sub:'글자수, 단어수, 문장 수, 예상 읽기 시간과 상위 SEO 키워드 밀도를 분석합니다.' }, ja: { h1:'📝 文字数・SEO密度分析', sub:'記事の文字数・読了時間・キーワード密度を分析。' }, es: { h1:'📝 Contador de Palabras y SEO', sub:'Analiza longitud, tiempo de lectura y densidad SEO.' } },
+    'freelance-calc.html': { ko: { h1:'💼 프리랜서 시급 · 일당 · 세후 소득 계산기', sub:'세금·경비·비청구 시간을 반영해 목표 순수입 달성 단가를 산출합니다.' }, ja: { h1:'💼 フリーランス適正単価計算', sub:'税金・経費を考慮した適正時給・日当を算出。' }, es: { h1:'💼 Calculadora de Tarifa Freelance', sub:'Calcula tu tarifa mínima descontando impuestos.' } },
+    'image-compress.html': { ko: { h1:'🖼️ 100% 오프라인 이미지 압축 & WebP 변환기', sub:'서버 전송 없이 브라우저에서 PNG·JPG 용량을 최대 80% 줄여 WebP/JPEG로 변환합니다.' }, ja: { h1:'🖼️ オフライン画像圧縮＆WebP変換', sub:'ブラウザ内でPNG/JPGを高速圧縮変換。' }, es: { h1:'🖼️ Compresor de Imágenes Offline', sub:'Comprime PNG/JPG a WebP sin subir archivos.' } },
+    'password-gen.html': { ko: { h1:'🔐 암호학적 비밀번호 & API 키 생성기', sub:'Web Crypto API로 안전한 비밀번호, HEX 시크릿, URL 토큰을 로컬 생성합니다.' }, ja: { h1:'🔐 暗号キー・パスワード生成', sub:'Web Crypto APIで安全なパスワードやAPIキーを生成。' }, es: { h1:'🔐 Generador de Claves API', sub:'Genera contraseñas y claves seguras localmente.' } },
+    'base64-tool.html': { ko: { h1:'🧬 Base64 인코더 & 디코더 (UTF-8 한글 지원)', sub:'한글·유니코드 문자열을 오프라인에서 즉시 Base64로 인코딩/디코딩합니다.' }, ja: { h1:'🧬 Base64 UTF-8 変換ツール', sub:'UTF-8文字列を安全にBase64変換。' }, es: { h1:'🧬 Base64 UTF-8 Sin Conexión', sub:'Codifica y decodifica Base64 con soporte UTF-8.' } },
+    'timestamp-converter.html': { ko: { h1:'⏱️ Unix 타임스탬프 & ISO-8601 날짜 변환기', sub:'Unix Epoch 초/밀리초를 UTC·한국 시간·ISO 날짜로 즉시 변환합니다.' }, ja: { h1:'⏱️ Unixタイムスタンプ変換', sub:'エポック秒/ミリ秒をUTC・ローカル日時へ変換。' }, es: { h1:'⏱️ Conversor Timestamp Unix', sub:'Convierte Unix epoch a UTC e ISO-8601.' } },
+    'uuid-generator.html': { ko: { h1:'🆔 UUID v4 & 대량 GUID 생성기', sub:'Web Crypto 보안 난수로 충돌 없는 UUID v4를 최대 100개까지 한 번에 생성합니다.' }, ja: { h1:'🆔 UUID v4 一括生成ツール', sub:'安全なUUID v4を最大100個まとめて生成。' }, es: { h1:'🆔 Generador Masivo UUID v4', sub:'Genera hasta 100 UUID v4 seguros en 1 clic.' } },
+    'guide-ai-cost-optimization.html': { ko: { h1:'📚 2026 AI API 비용 80% 절감 실전 아키텍처 가이드', sub:'4단계 모델 라우팅, SQLite 응답 캐싱, 예산 서킷 브레이커 실전 설계.' }, ja: { h1:'📚 2026 AI APIコスト80%削減ガイド', sub:'モデルルーティングとキャッシュ戦略の実践解説。' }, es: { h1:'📚 Guía 2026: Reduce 80% tu Factura IA', sub:'Enrutamiento de modelos, caché SQLite y límites.' } }
+  };
+
+  const curSlug = (location.pathname.split('/').pop() || 'index.html');
+  const origH1 = document.querySelector('main h1') ? document.querySelector('main h1').textContent : '';
+  const origSub = document.querySelector('main .sub') ? document.querySelector('main .sub').textContent : '';
+  const origNodes = [];
+  document.querySelectorAll('main label, main button, main th, main h2, main h3, main .btn, main #imgInfo').forEach(el => {
+    el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) origNodes.push([n, n.textContent.trim()]); });
+  });
+
+  const sel = document.getElementById('siteLang');
+  function applySiteLang(l) {
+    const dict = NAV_I18N[l] || NAV_I18N.en;
+    const b = document.getElementById('brandText'); if (b) b.textContent = dict.brand;
+    document.querySelectorAll('.nav-links a[data-slug]').forEach(a => { const s = a.getAttribute('data-slug'); if (dict[s]) a.textContent = dict[s]; });
+    const bk = document.getElementById('backAllLink'); if (bk) bk.textContent = dict.back;
+    const f = document.getElementById('footerTagline'); if (f) f.textContent = '© 2026 UtilBox — ' + dict.foot;
+    if (curSlug !== 'index.html' && curSlug !== '') {
+      const h1 = document.querySelector('main h1'); const sub = document.querySelector('main .sub');
+      const pDict = PAGE_I18N[curSlug] && PAGE_I18N[curSlug][l];
+      if (h1) h1.textContent = pDict ? pDict.h1 : origH1;
+      if (sub) sub.textContent = pDict ? pDict.sub : origSub;
+    }
+    const pMap = PHRASE_I18N[l] || {};
+    origNodes.forEach(([node, origText]) => { node.textContent = pMap[origText] ? pMap[origText] : origText; });
+    document.dispatchEvent(new CustomEvent('acr-lang-change', { detail: { lang: l } }));
+  }
+  const savedLang = localStorage.getItem('acr_lang') || (navigator.language.startsWith('ko') ? 'ko' : (navigator.language.startsWith('ja') ? 'ja' : (navigator.language.startsWith('es') ? 'es' : 'en')));
+  if (sel) {
+    sel.value = savedLang;
+    applySiteLang(savedLang);
+    sel.addEventListener('change', (e) => { localStorage.setItem('acr_lang', e.target.value); applySiteLang(e.target.value); });
+  }
+})();
+</script>
+
+</body>
+</html>
