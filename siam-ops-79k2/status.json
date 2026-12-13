@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T20:36:30+09:00",
+  "updated_at": "2026-12-13T21:02:30+09:00",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,7 +8,7 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "Ko-fi 2호 상품(Pipeline OS $18) 완성·드라이브 업로드 완료"
+      "note": "틱톡 @utilbox0 영문 쇼츠 1호 자율 게시 완료!"
     },
     "WOLF": {
       "state": "GREEN",
@@ -27,6 +27,10 @@
     }
   },
   "projects": [
+    {
+      "name": "TikTok Global Channel (@utilbox0 — 1st Short LIVE)",
+      "status": "LIVE"
+    },
     {
       "name": "Ko-fi #2: Client Pipeline & Proposal OS ($18)",
       "status": "READY"
@@ -69,6 +73,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "fox",
+      "message": "🎬 [틱톡 첫 글로벌 쇼츠 자율 업로드 성공!] @utilbox0 채널에 Freelancer OS 영문 쇼츠(16초) 전체 공개 게시 완료! 다음은 나머지 2편 순차 배포 및 프로필 바이오 링크 최적화 진행!",
+      "created_at": "12/13 21:02"
+    },
     {
       "agent": "siam",
       "message": "🎉 [자율 스프린트 #3 완료] Ko-fi 2호 상품 [Freelancer Client Pipeline & Proposal OS 2026 ($18)] 5시트 엑셀(325수식·차트2종) + 여우 4종 팔로업 스크립트 + Notion 팩 + 4:3 커버 제작 및 팀 드라이브 업로드 + Upwork 계산기 크로스셀 연동 완료!",
