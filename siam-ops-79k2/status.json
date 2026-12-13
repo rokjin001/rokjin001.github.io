@@ -1,0 +1,11 @@
+{
+  "updated_at": "2026-12-13T20:00:00+09:00",
+  "alert_active": false,
+  "alert_message": "ALL_GREEN",
+  "agents": {
+    "CAT": { "state": "GREEN", "note": "Normal operation" },
+    "WOLF": { "state": "GREEN", "note": "Codex active" },
+    "FOX": { "state": "SLEEP", "note": "Waiting for terminal /login" },
+    "CLOUD": { "state": "GREEN", "note": "Muse side-chat active" }
+  }
+}
