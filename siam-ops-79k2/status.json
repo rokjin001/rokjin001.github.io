@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T20:25:00+09:00",
+  "updated_at": "2026-12-13T20:36:30+09:00",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,32 +8,32 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "Upwork ROI 퍼널 배포 · 쇼츠 MP4 렌더링 완료"
+      "note": "Ko-fi 2호 상품(Pipeline OS $18) 완성·드라이브 업로드 완료"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "2026 Upwork 수수료·커넥츠 수학 & 2호 SKU 확정"
+      "note": "2호 상품 Ko-fi 카피 & 번들 업셀 설계 완료"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "Upwork ROI 퍼널 고전환 카피 완성"
+      "note": "US/UK 40단어 미만 팔로업 스크립트 4종 완성"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "양방향 구글 드라이브(Hanyeoni_Inbox) 개통 완료"
+      "note": "글로벌 전용 양방향 드라이브 보고함 대기 중"
     }
   },
   "projects": [
     {
-      "name": "Upwork Fee & Net ROI Funnel (upwork-roi-calculator)",
-      "status": "LIVE"
+      "name": "Ko-fi #2: Client Pipeline & Proposal OS ($18)",
+      "status": "READY"
     },
     {
-      "name": "Ko-fi #2 Planned: Client Pipeline & Proposal OS ($16-$19)",
-      "status": "PLANNING"
+      "name": "Upwork Fee & Net ROI Funnel (upwork-roi-calculator)",
+      "status": "LIVE"
     },
     {
       "name": "Team Shared Google Drive + Hanyeoni_Inbox",
@@ -69,6 +69,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "🎉 [자율 스프린트 #3 완료] Ko-fi 2호 상품 [Freelancer Client Pipeline & Proposal OS 2026 ($18)] 5시트 엑셀(325수식·차트2종) + 여우 4종 팔로업 스크립트 + Notion 팩 + 4:3 커버 제작 및 팀 드라이브 업로드 + Upwork 계산기 크로스셀 연동 완료!",
+      "created_at": "12/13 20:36"
+    },
     {
       "agent": "siam",
       "message": "🚀 [자율 스프린트 #2 완료] 무료 유입 퍼널(upwork-roi-calculator.html) 배포 + Freelancer OS 영문 1080×1920 쇼츠 MP4 렌더링 완료! 다음은 2호 상품(Client Pipeline & Proposal OS) 제작 돌입!",
