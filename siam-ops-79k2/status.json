@@ -28,6 +28,10 @@
   },
   "projects": [
     {
+      "name": "Ko-fi #3: 2027 Cozy Cat ADHD Planner ($7)",
+      "status": "READY"
+    },
+    {
       "name": "YouTube Shorts (UtilBox — 3/3 LIVE · 392 views)",
       "status": "LIVE"
     },
@@ -77,6 +81,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "🐾 [오피스 회의록 실행 완료!] Ko-fi 3호 [2027 Cozy Cat ADHD-Friendly Planner ($7)] US Letter+A4 19p 하이퍼링크 PDF + 무료 1p 샘플 + 투명 스티커 9종 + 4:3 커버 제작 및 팀 드라이브 업로드 완료!",
+      "created_at": "12/14 10:27"
+    },
     {
       "agent": "siam",
       "message": "📊 [Day-2 아침 점검 완료] 유튜브 쇼츠 3편 첫 12시간 392뷰 달성(SnapMock 180·PDF 116·Upwork 96)! 틱톡 @utilbox0 2호 영상(PDF Studio) 자율 업로드 완료!",
