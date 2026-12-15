@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T12:50:30+09:00",
+  "updated_at": "2026-12-15T12:59:30+09:00",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,7 +8,7 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "크리스마스 파티 키트 4채널(Ko-fi·Pin·TikTok·YT) 풀 런칭 완료!"
+      "note": "Creative Fabrica 입점 신청 + itch.io 첫 검색 마켓 공개 완료!"
     },
     "WOLF": {
       "state": "GREEN",
@@ -27,6 +27,10 @@
     }
   },
   "projects": [
+    {
+      "name": "itch.io Store: Cozy Cat Christmas Party Kit (LIVE!)",
+      "status": "LIVE"
+    },
     {
       "name": "Creative Fabrica Store (Mochi & Ink — Applied)",
       "status": "PENDING"
@@ -86,13 +90,14 @@
     {
       "name": "Ko-fi Support & Digital Shop",
       "status": "ACTIVE"
-    },
-    {
-      "name": "PDF Studio Offline (Merge/Split/Img2PDF)",
-      "status": "LIVE"
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "🎮 [itch.io 첫 상품 공개 완료!!] Cozy Cat Christmas Party Kit (Physical game · AI 정직 고지 완료 · 무료 10분 데모 + Ko-fi .99+ 직결 퍼널) 검색 마켓 정식 공개! (siamnya001gmailcom.itch.io/cozy-cat-christmas-party-kit)",
+      "created_at": "12/15 12:59"
+    },
     {
       "agent": "siam",
       "message": "🏬 [Creative Fabrica 입점 신청 완료!] Mochi & Ink Studio(AI 규정 준수 영문 지원서 + Ko-fi/Pinterest 포트폴리오) 심사 제출 완료! itch.io 입점 진행 중.",
@@ -187,11 +192,6 @@
       "agent": "siam",
       "message": "🎉 [Ko-fi 샵 정식 출시 완료!!] 구 CSV 커미션 Kill-Switch 정리 + 4인 검수 완료 [2027 Cozy Cat ADHD-Friendly Digital Planner (+)] 정식 오픈! (https://ko-fi.com/s/abc6caec27)",
       "created_at": "12/14 11:27"
-    },
-    {
-      "agent": "muse",
-      "message": "✅ [4인 협업 최종 QA 사인오프 — READY v3.1.1] 늑대 연결요소 누끼(21종 무결점) + 여우 ADHD 여백 규칙 + 하녀니 3건 실전 버그 적발/재검수(US Letter·A4 각 19p, 내부 링크 164개, Ko-fi 클릭 링크 검증) 최종 통과! Hanyeoni_Inbox.md [READY] 기록 완료!",
-      "created_at": "12/14 11:10"
     }
   ]
 }
