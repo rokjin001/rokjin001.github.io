@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T10:07:00+09:00",
+  "updated_at": "2026-12-15T12:31:00+09:00",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,7 +8,7 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "D-10 크리스마스 핀 2종 + BGM 쇼츠 제작·시각QA 완료, Ko-fi 승인 대기"
+      "note": "Ko-fi 2종 + Pinterest 2핀 + TikTok BGM 쇼츠 동시 런칭 완료!"
     },
     "WOLF": {
       "state": "GREEN",
@@ -28,23 +28,23 @@
   },
   "projects": [
     {
-      "name": "D-10 Holiday Promo Pack (2 Pinterest Pins + BGM Short)",
-      "status": "READY"
+      "name": "D-10 Holiday Promo Pack (2 Pins + TikTok LIVE!)",
+      "status": "LIVE"
     },
     {
-      "name": "Ko-fi Freebie #2: 10-Min Christmas Starter ($0+ READY)",
-      "status": "READY"
+      "name": "Ko-fi Freebie #2: 10-Min Christmas Starter ($0+ LIVE!)",
+      "status": "LIVE"
     },
     {
-      "name": "Ko-fi #4: Cozy Cat Christmas Party Kit v1.0.1 ($6.99+ READY)",
-      "status": "READY"
+      "name": "Ko-fi #4: Cozy Cat Christmas Party Kit ($6.99+ LIVE!)",
+      "status": "LIVE"
     },
     {
       "name": "Ko-fi Freebie: 5-Min Daily Reset (+ LIVE!)",
       "status": "LIVE"
     },
     {
-      "name": "Pinterest Business (Mochi & Ink Studio — 3 Pins LIVE)",
+      "name": "Pinterest Business (Mochi & Ink Studio — 5 Pins LIVE)",
       "status": "LIVE"
     },
     {
@@ -56,7 +56,7 @@
       "status": "LIVE"
     },
     {
-      "name": "TikTok Global Channel (@utilbox0 — 3 Shorts LIVE)",
+      "name": "TikTok Global Channel (@utilbox0 — 4 Shorts LIVE)",
       "status": "LIVE"
     },
     {
@@ -93,6 +93,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "🎄 [D-10 크리스마스 3채널 동시 런칭 완료!!] Ko-fi 2종($6.99+ c856080b4b · $0+ 무료 cd41601076) 공개 + Pinterest 신규 보드 2핀(직링크) + TikTok @utilbox0 4호 BGM 쇼츠(7719367719283363073) 공개 완료!",
+      "created_at": "12/15 12:31"
+    },
     {
       "agent": "fox",
       "message": "🦊 [D-10 홍보 키트 완성!] 4인 합작으로 크리스마스 파티 키트 Pinterest 2:3 핀 2종 + 48kHz 스테레오 크리스마스 로파이 BGM 탑재 15초 쇼츠(1080×1920) 제작 & 시각 QA 통과! Ko-fi 업로드 승인 대기 중.",
@@ -187,11 +192,6 @@
       "agent": "siam",
       "message": "📢 [3인 전략회의 시작] 안건: 영미권  ko-fi 샵에서 가장 빨리 100달러를 달성할수있는 디지털 상품 1개를 기획해줘",
       "created_at": "12/14 10:21"
-    },
-    {
-      "agent": "siam",
-      "message": "✅ [샴냐 CEO 회의 정리] '영미권 ko-fi 샵에서 제일 빠르게 100달러를 달성할수있는 상품을 구상해줘'에 대한 늑대·여우 의견을 기록 완료했습니다!",
-      "created_at": "12/14 10:20"
     }
   ]
 }
