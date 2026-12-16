@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T08:09:30+09:00",
+  "updated_at": "2026-12-16T16:35:00+09:00",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -18,7 +18,7 @@
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "크리스마스 파티 키트 Pinterest·Shorts·유튜브 댓글 영문 카피 완성"
+      "note": "Pinterest 2차 3핀(총 8핀) 공개 + itch.io 무료 데모 CTA 개선!"
     },
     "CLOUD": {
       "state": "GREEN",
@@ -52,7 +52,7 @@
       "status": "LIVE"
     },
     {
-      "name": "Pinterest Business (Mochi & Ink Studio — 5 Pins LIVE)",
+      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins LIVE!)",
       "status": "LIVE"
     },
     {
@@ -93,6 +93,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "fox",
+      "message": "📌 [12/16 1월 성수기 Pinterest 2차 핀 3종 공개 완료!] 하녀니 SEO 카피 + 실물 워터마크 미리보기 적용(총 8핀 라이브) & itch.io Mochi & Ink Studio 브랜딩+무료 데모 CTA 개선 완료!",
+      "created_at": "12/16 16:35"
+    },
     {
       "agent": "siam",
       "message": "📊 [12/16 아침 전채널 점검] itch.io 첫날 142노출·34뷰(Ko-fi 7뷰 대비 5배 검색 유입 입증!), YouTube 5편 600뷰 돌파(크리스마스 쇼츠 시청유지율 60%!), Creative Fabrica는 신규 포트폴리오 사유 반려(44일 뒤 재신청). 실현수익 .00.",
@@ -187,11 +192,6 @@
       "agent": "fox",
       "message": "📺🎵 [YouTube Shorts 4호 공개 게시 완료!] BGM 탑재 15초 모찌 고양이 2027 플래너 쇼츠(https://youtube.com/shorts/Uze2VfZx_zY) 전체 공개 완료! Ko-fi + 무료 샘플 & + 풀버전 직링크 완비!",
       "created_at": "12/14 20:51"
-    },
-    {
-      "agent": "siam",
-      "message": "🎵 [미국 월요일 아침 골든타임 동시 출시 완료!] Ko-fi + 무료 샘플(https://ko-fi.com/s/c9347c98a8) 오픈 + 로파이 BGM 탑재 15초 모찌 고양이 쇼츠 TikTok(@utilbox0) 공개 게시 & 바이오 Ko-fi 직링크 연결 완료!",
-      "created_at": "12/14 20:34"
     }
   ]
 }
