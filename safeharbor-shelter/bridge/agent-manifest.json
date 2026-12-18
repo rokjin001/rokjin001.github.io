@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "safeharbor_shelter"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

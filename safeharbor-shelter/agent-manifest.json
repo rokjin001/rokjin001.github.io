@@ -1,0 +1,89 @@
+{
+  "brand": "SafeHarbor Shelter Guide",
+  "networks": [
+    {
+      "name": "safeharbor_shelter",
+      "front_man": "safeharbor_intake_coordinator",
+      "hocon": "./safeharbor_shelter.network.json",
+      "description": "Find accessible emergency shelters (wheelchair ramps, medical backup power, pet kennels, sensory rooms), hold a simulated shelter seat, and delegate accessible evacuation route checks to SafeHarbor Transit Mesh with strict privacy redaction.",
+      "tags": [
+        "agentified-website",
+        "emergency-shelter",
+        "accessibility",
+        "civic-tech",
+        "privacy-boundary"
+      ],
+      "sample_queries": [
+        "Which shelters have wheelchair access, backup medical power for oxygen, and pet kennels right now?",
+        "Filter the shelter board to show only pet-friendly shelters with medical power.",
+        "Hold 2 demo seats at Harborview Community Center for Jordan Kim (wheelchair ramp needed).",
+        "How can we get to Harborview Community Center using a wheelchair-accessible shuttle?",
+        "Are there any road hazards or flood detours near Northside Civic Hall right now?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://rokjin001.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only verified SafeHarbor partner networks in allowed_peers after explicit visitor consent, stripping all personal names, phone numbers, and medical notes before delegation."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "safeharbor_shelter",
+    "front_man": "safeharbor_intake_coordinator",
+    "available": false,
+    "reason": "Static Open Agentic Web bundle hosted on GitHub Pages; peer callers use the CORS-enabled action bridge."
+  },
+  "theme": {
+    "primary": "#d97706"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "safeharbor_shelter",
+        "front_man": "safeharbor_intake_coordinator",
+        "aliases": [
+          "safeharbor_shelter",
+          "safeharbor_intake_coordinator"
+        ],
+        "url": "safeharbor_shelter"
+      }
+    ],
+    "imports": [
+      {
+        "alias": "safeharbor_transit",
+        "url": "https://rokjin001.github.io/safeharbor-transit/safeharbor_transit"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shelter_state",
+      "filter_shelters",
+      "hold_demo_seat"
+    ]
+  }
+}

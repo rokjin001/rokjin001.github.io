@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeHarbor Shelter Guide — Open Agentic Web Emergency Shelter Network</title>
+  <meta name="description" content="Open Agentic Web MVP Profile 0.3 emergency shelter finder with privacy-filtered cross-site peer delegation to SafeHarbor Transit Mesh.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">SH</div>
+        <div>
+          <h1>SafeHarbor Shelter Guide</h1>
+          <small>Open Agentic Web (MVP Profile 0.3) · Accessible Shelter & Privacy-Boundary Demo</small>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <a class="nav-pill peer" href="https://rokjin001.github.io/safeharbor-transit/">Peer Site: SafeHarbor Transit Mesh ↗</a>
+        <a class="nav-pill" href="./agent-manifest.json">agent-manifest.json</a>
+        <a class="nav-pill" href="./safeharbor_shelter.network.json">network.json</a>
+        <a class="nav-pill" href="./links.json">links.json</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="notice-bar">
+    <div class="notice-inner">
+      <span><strong>Simulated Civic Demo:</strong> Runs 100% in your browser with visitor BYOK LLM and zero backend storage. For real emergencies, call 911 / 119.</span>
+      <span>Peer Policy: <strong>Closed Allowlist + PII Redaction</strong></span>
+    </div>
+  </div>
+
+  <main class="layout">
+    <section>
+      <div class="panel">
+        <h2>Accessible Emergency Shelters (Live Tab State)</h2>
+        <p class="sub">Filter by accessibility needs directly or ask the SafeHarbor multi-agent coordinator on the right.</p>
+        <div class="filter-bar">
+          <button class="filter-btn" data-filter="wheelchair">Wheelchair ADA</button>
+          <button class="filter-btn" data-filter="medicalPower">Medical Power / O2</button>
+          <button class="filter-btn" data-filter="petFriendly">Pet Kennels</button>
+          <button class="filter-btn" data-filter="quietRoom">Sensory Quiet Room</button>
+        </div>
+        <div id="shelter-grid" class="shelter-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Simulated Shelter Seat Hold (Tab-Local Only)</h2>
+        <p class="sub">Personal names and medical notes stay strictly inside this browser tab and are never forwarded to peer sites.</p>
+        <form id="hold-form" class="form-grid">
+          <div class="form-full">
+            <label for="hold-shelter">Shelter</label>
+            <select id="hold-shelter"></select>
+          </div>
+          <div>
+            <label for="hold-party">Party Size (1–8)</label>
+            <input id="hold-party" type="number" min="1" max="8" value="2" required>
+          </div>
+          <div>
+            <label for="hold-name">Visitor Label (Local Only)</label>
+            <input id="hold-name" type="text" placeholder="e.g. Jordan Kim">
+          </div>
+          <div class="form-full">
+            <label for="hold-notes">Accessibility / Medical Note (Blocked from Peers)</label>
+            <input id="hold-notes" type="text" placeholder="e.g. Wheelchair ramp + CPAP power outlet">
+          </div>
+          <div class="form-full">
+            <button type="submit" class="btn-primary">Hold Simulated Shelter Seat</button>
+          </div>
+        </form>
+        <div id="hold-msg" class="muted" style="margin-top:8px;"></div>
+        <div id="holds-list" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Replayable Delegation Receipt & Privacy Boundary Log</h2>
+        <p class="sub">Every cross-site peer consent decision and redacted private field is recorded here without secrets. Judges can also replay boundary scenarios in 1 click:</p>
+        <div class="scenario-bar">
+          <button class="scenario-btn" data-scenario="consent-ok">▶ Replay: Approved Transit Delegation</button>
+          <button class="scenario-btn" data-scenario="pii-redacted">🛡 Replay: Medical PII Redaction</button>
+          <button class="scenario-btn" data-scenario="consent-denied">⛔ Replay: Visitor Declined Consent</button>
+        </div>
+        <div id="receipt-list"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="assistant-wrap">
+        <div class="assistant-head">
+          <h2>SafeHarbor Multi-Agent Coordinator</h2>
+          <div id="assistant-status">Loading Open Agentic Web runtime...</div>
+        </div>
+        <div id="agent-app"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

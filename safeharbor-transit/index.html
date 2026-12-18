@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SafeHarbor Transit Mesh — Accessible Evacuation Transit Peer Site</title>
+  <meta name="description" content="Open Agentic Web MVP Profile 0.3 companion peer site providing accessible evacuation shuttle routes and road hazard advisories via CORS-enabled bridge.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">TM</div>
+        <div>
+          <h1>SafeHarbor Transit Mesh</h1>
+          <small>Open Agentic Web Companion Peer · Accessible Shuttles & Road Hazards</small>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <a class="nav-pill peer" href="https://rokjin001.github.io/safeharbor-shelter/">Peer Site: SafeHarbor Shelter Guide ↗</a>
+        <a class="nav-pill" href="./agent-manifest.json">agent-manifest.json</a>
+        <a class="nav-pill" href="./safeharbor_transit.network.json">network.json</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section>
+      <div class="panel">
+        <h2>Accessible Evacuation Shuttles (Public Read-Only Bridge)</h2>
+        <p class="sub">Other Open Agentic Web sites (such as SafeHarbor Shelter Guide) can query this live transit state via CORS bridge after visitor consent.</p>
+        <div id="shuttle-grid"></div>
+      </div>
+      <div class="panel">
+        <h2>Active Road & Flood Hazards</h2>
+        <p class="sub">Simulated civic advisories updated in-browser.</p>
+        <div id="hazard-list"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="assistant-wrap">
+        <div class="assistant-head">
+          <h2>Transit Dispatch Assistant</h2>
+          <div id="assistant-status">Loading Open Agentic Web runtime...</div>
+        </div>
+        <div id="agent-app"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "safeharbor_shelter",
+  "front_man": "safeharbor_intake_coordinator",
+  "available": false,
+  "reason": "Static Open Agentic Web bundle hosted on GitHub Pages; peer callers use the CORS-enabled action bridge."
+}

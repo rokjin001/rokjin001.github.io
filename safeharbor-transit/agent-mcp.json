@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "safeharbor_transit",
+  "front_man": "transit_dispatch_agent",
+  "available": false,
+  "reason": "Static Open Agentic Web bundle hosted on GitHub Pages; peer callers use the CORS-enabled action bridge."
+}

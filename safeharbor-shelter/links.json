@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "safeharbor_shelter": {
+      "safeharbor_transit": "https://rokjin001.github.io/safeharbor-transit/safeharbor_transit"
+    }
+  }
+}

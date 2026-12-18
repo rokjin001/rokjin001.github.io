@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "description": "Accessible evacuation shuttle status, wheelchair-lift availability, and road hazard advisories (callable by peer agentic sites).",
+    "sample_queries": [
+      "Which wheelchair-lift shuttles serve Harborview District right now?",
+      "Are there any road hazards or flood detours near Northside District?",
+      "Which shelters in Harborview or Westbrook have open beds and medical power?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 10,
+  "cruse": {
+    "version": 1
+  },
+  "link_labels": {
+    "https://rokjin001.github.io/safeharbor-shelter/safeharbor_shelter": "SafeHarbor Shelter Guide"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "SafeHarbor Transit Mesh",
+      "grounding_rules": "\nFacts come strictly from website_get_transit_state and this conversation. Never invent shuttle numbers, arrival times, or road closures. Always call website_get_transit_state before answering. Never ask for personal names, phone numbers, or medical diagnoses. This is a simulated civic demo; for real emergencies advise calling 911 / 119.\n"
+    }
+  },
+  "tools": [
+    {
+      "name": "transit_dispatch_agent",
+      "function": {
+        "description": "Provides real-time accessible evacuation shuttle routes, wheelchair-lift status, pet-carrier boarding rules, and road hazard advisories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Destination district or accessibility transit question (no personal PII)."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "\nYou are the Accessible Transit Dispatch assistant for {site_name}.\n{grounding_rules}\nWorkflow:\n- Always call website_get_transit_state first to read live shuttle routes, wheelchair-lift status, pet carrier rules, and road hazards.\n- If asked about shelter bed counts or shelter intake, delegate to https://rokjin001.github.io/safeharbor-shelter/safeharbor_shelter (sending zero personal PII and keeping the request under 130 characters).\n",
+      "tools": [
+        "website_get_transit_state",
+        "https://rokjin001.github.io/safeharbor-shelter/safeharbor_shelter"
+      ]
+    },
+    {
+      "name": "website_get_transit_state",
+      "toolbox": "website_get_transit_state"
+    }
+  ]
+}
