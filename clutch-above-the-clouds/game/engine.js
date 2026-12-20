@@ -1,634 +1,1169 @@
-import { ArcadeAudio } from "../audio/sfx.js";
-import { BoothLeaderboard } from "../storage/leaderboard.js";
+import { TacticalAudio } from "../audio/sfx.js?v=3";
+import { BoothLeaderboard } from "../storage/leaderboard.js?v=3";
 
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
 
-const CFG = {
-  roundSec: 60.0,
-  overtimeStart: 48.0,
-  baseSpawn: 0.85,
-  minSpawn: 0.36,
-  baseRadius: 48,
-  minRadius: 30,
-  baseLife: 1.50,
-  minLife: 0.72,
-  startAlt: 58,
-  maxAlt: 100,
-  hitAltGain: 4.0,
-  missAltLoss: 14.0,
-  expireAltLoss: 12.5,
-  empAltLoss: 18.0,
-};
+const VIEW_W = 960;
+const VIEW_H = 560;
+const SECTORS = [
+  { id: 0, code: "SEC-A", name: "SECTOR A · SKY HANGAR", short: "A", accent: "#38bdf8", asset: "./assets/sector_a.jpg?v=3" },
+  { id: 1, code: "SEC-MID", name: "SECTOR MID · SPIRE PLAZA", short: "MID", accent: "#00e5ff", asset: "./assets/sector_mid.jpg?v=3" },
+  { id: 2, code: "SEC-B", name: "SECTOR B · ORBITAL RELAY", short: "B", accent: "#f59e0b", asset: "./assets/sector_b.jpg?v=3" },
+];
+const WORLD_W = VIEW_W * SECTORS.length; // 2880px panoramic 3-sector arena
 
-const DRONE_TYPES = {
-  scout: { sprite: "scout", basePts: 120, color: "#38bdf8", ring: "#7dd3fc", altGain: 4.0, hazard: false, scale: 1.0 },
-  gold:  { sprite: "gold",  basePts: 320, color: "#facc15", ring: "#fde047", altGain: 12.0, hazard: false, scale: 0.92 },
-  boss:  { sprite: "boss",  basePts: 420, color: "#f43f5e", ring: "#fda4af", altGain: 7.5, hazard: false, scale: 1.15 },
-  emp:   { sprite: "emp",   basePts: -300, color: "#c084fc", ring: "#e879f9", altGain: -18.0, hazard: true, scale: 0.95 },
-};
+// Bottom-right Interactive Tactical Radar Minimap bounds (canvas coordinates)
+const MINIMAP = { x: 674, y: 422, w: 270, h: 124, headerH: 18 };
 
+// Preload all 14 bespoke visual assets
 function loadImg(src) {
   const im = new Image();
   im.src = src;
   return im;
 }
 
-export class ClutchGame {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
-    this.audio = new ArcadeAudio();
-    this.state = "ATTRACT";
-    this.seed = 202609;
-    this.rng = mulberry32(this.seed);
-    this.imgs = {
-      bg: loadImg("./assets/bg_sky_arena.jpg"),
-      jet: loadImg("./assets/jet.png"),
-      scout: loadImg("./assets/drone_scout.png"),
-      gold: loadImg("./assets/drone_gold.png"),
-      boss: loadImg("./assets/drone_boss.png"),
-      emp: loadImg("./assets/drone_emp.png"),
-    };
-    this.speedLines = Array.from({ length: 22 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      len: 45 + Math.random() * 110,
-      sp: 320 + Math.random() * 480,
-      a: 0.08 + Math.random() * 0.16,
-    }));
-    this.cursor = { x: canvas.width / 2, y: canvas.height / 2, inside: false };
-    this.resetMetrics();
-    this.lastTs = 0;
-    this.bindEvents();
-    this.renderLeaderboard();
-    requestAnimationFrame((ts) => this.loop(ts));
+const ASSETS = {
+  sectors: SECTORS.map(s => loadImg(s.asset)),
+  minimap: loadImg("./assets/tactical_minimap.jpg?v=3"),
+  striker: loadImg("./assets/target_striker.png?v=3"),
+  flick: loadImg("./assets/target_flick.png?v=3"),
+  flanker: loadImg("./assets/target_flanker.png?v=3"),
+  friendly: loadImg("./assets/target_friendly.png?v=3"),
+};
+
+const audio = new TacticalAudio();
+
+// DOM Elements
+const ui = {
+  score: document.getElementById("hud-score"),
+  combo: document.getElementById("hud-combo"),
+  time: document.getElementById("hud-time"),
+  phase: document.getElementById("hud-phase"),
+  ms: document.getElementById("hud-ms"),
+  acc: document.getElementById("hud-acc"),
+  map: document.getElementById("hud-map"),
+  mapBox: document.getElementById("hud-map-box"),
+  flanks: document.getElementById("hud-flanks"),
+  intTxt: document.getElementById("hud-integrity-txt"),
+  intFill: document.getElementById("hud-integrity-fill"),
+  stageWrap: document.getElementById("stage-wrap"),
+  startOverlay: document.getElementById("overlay-start"),
+  overOverlay: document.getElementById("overlay-over"),
+  overTitle: document.getElementById("over-title"),
+  cardTierImg: document.getElementById("card-tier-img"),
+  cardTierName: document.getElementById("card-tier-name"),
+  cardScore: document.getElementById("card-score"),
+  cardMs: document.getElementById("card-ms"),
+  cardAcc: document.getElementById("card-acc"),
+  cardMap: document.getElementById("card-map"),
+  cardHs: document.getElementById("card-hs"),
+  cardApm: document.getElementById("card-apm"),
+  saveForm: document.getElementById("save-score-form"),
+  btnSave: document.getElementById("btn-save-score"),
+  tagInput: document.getElementById("player-tag"),
+  saveMsg: document.getElementById("save-msg"),
+  lbList: document.getElementById("leaderboard-list"),
+  btnMute: document.getElementById("btn-mute"),
+  btnPlay: document.getElementById("btn-play"),
+  btnRetry: document.getElementById("btn-retry"),
+  pills: [
+    document.getElementById("pill-sec-0"),
+    document.getElementById("pill-sec-1"),
+    document.getElementById("pill-sec-2"),
+  ],
+};
+
+// Ambient sky dust motes across the 2880px panoramic world
+const SKY_MOTES = Array.from({ length: 42 }, (_, i) => ({
+  wx: (i * 73) % WORLD_W,
+  y: 50 + ((i * 97) % (VIEW_H - 90)),
+  r: 1.2 + (i % 3) * 0.8,
+  vx: 14 + (i % 4) * 7,
+  alpha: 0.18 + (i % 5) * 0.07,
+}));
+
+const state = {
+  running: false,
+  runStartPerfMs: 0,
+  overAtPerfMs: 0,
+  elapsed: 0,
+  duration: 60.0,
+  score: 0,
+  combo: 0,
+  maxCombo: 0,
+  integrity: 100,
+
+  // Telemetry metrics
+  shotsFired: 0,
+  shotsHit: 0,
+  headshots: 0,
+  totalActions: 0,
+  flickSamplesMs: [],
+  flanksSpawned: 0,
+  flanksCleared: 0,
+
+  // Camera & Whip-Pan state
+  activeSector: 1,
+  camX: VIEW_W, // starts centered on Sector Mid (960)
+  camFromX: VIEW_W,
+  camToX: VIEW_W,
+  camAnimT: 1,
+  camAnimDur: 0.14, // 140ms whip-pan snap
+  whipDir: 0,
+  whipStreaks: [],
+
+  // Spawners
+  nextMainSpawn: 0.45,
+  nextFlankSpawn: 10.4, // Phase 2 (10-20s) introduces first guided minimap flank drill!
+  lastTickSec: 60,
+  guidedFlankShown: false,
+
+  // Entities
+  targets: [],
+  particles: [],
+  popups: [],
+  hitmarkers: [],
+  screenFlash: null,
+  shake: 0,
+  shakeOffsetX: 0,
+  shakeOffsetY: 0,
+
+  // Cursor tracking for holographic reticle
+  mouseX: VIEW_W / 2,
+  mouseY: VIEW_H / 2,
+  recoil: 0,
+
+  lastResult: null,
+};
+
+function median(arr) {
+  if (!arr.length) return null;
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2);
+}
+
+function getPhaseInfo(elapsed) {
+  if (elapsed < 10) return { id: 1, label: "PHASE 1 · FLICK CALIBRATION", overdrive: false };
+  if (elapsed < 20) return { id: 2, label: "PHASE 2 · MINIMAP SNAP DRILL", overdrive: false };
+  if (elapsed < 48) return { id: 3, label: "PHASE 3 · DUAL-FOCUS LIVE", overdrive: false };
+  return { id: 4, label: "FINAL 12s · CLUTCH OVERDRIVE 2×", overdrive: true };
+}
+
+function snapToSector(targetSector, source = "minimap") {
+  if (!state.running) return;
+  if (targetSector < 0 || targetSector > 2) return;
+  state.totalActions++;
+  if (targetSector === state.activeSector) return;
+
+  const prevSector = state.activeSector;
+  state.activeSector = targetSector;
+  state.camFromX = state.camX;
+  state.camToX = targetSector * VIEW_W;
+  state.camAnimT = 0;
+  state.whipDir = targetSector > prevSector ? 1 : -1;
+  audio.playWhipPan();
+
+  // Generate horizontal whip-pan motion-blur streaks (Pillar 2)
+  state.whipStreaks = Array.from({ length: 18 }, () => ({
+    y: 45 + Math.random() * (VIEW_H - 90),
+    w: 130 + Math.random() * 240,
+    x: Math.random() * VIEW_W,
+    alpha: 0.32 + Math.random() * 0.4,
+    color: Math.random() > 0.35 ? "#38bdf8" : "#f8fafc",
+  }));
+
+  // Check if an active flanker is waiting in this newly snapped sector!
+  const nowPerf = performance.now();
+  for (const t of state.targets) {
+    if (t.type === "flanker" && t.sector === targetSector && !t.revealed) {
+      t.revealed = true;
+      t.visiblePerfMs = nowPerf;
+      // Guarantee fair >=1.35s shot window right after camera snap ("Radar Lock Stagger")
+      t.rem = Math.max(t.rem, 1.35);
+      const snapMs = Math.round(nowPerf - t.spawnPerfMs);
+      const snapBonus = snapMs < 950 ? 160 : 110;
+      state.score += snapBonus;
+      addPopup(t.localX, t.y - t.r - 16, `RADAR SNAP ${snapMs}ms! +${snapBonus}`, "#38bdf8");
+    }
+  }
+  syncSectorPills();
+}
+
+function syncSectorPills() {
+  const flankSectors = new Set(state.targets.filter(t => t.type === "flanker").map(t => t.sector));
+  ui.pills.forEach((btn, idx) => {
+    btn.classList.toggle("active", idx === state.activeSector);
+    btn.classList.toggle("flank-alert", idx !== state.activeSector && flankSectors.has(idx));
+  });
+}
+
+function pickSafePosition(sector, r) {
+  // Avoid top HUD banner (y < 86), bottom-right Tactical Minimap box, and side flank-warning chevron bands
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const localX = 92 + Math.random() * (VIEW_W - 184);
+    const y = 96 + Math.random() * (VIEW_H - 188);
+    if (localX + r > MINIMAP.x - 28 && y + r > MINIMAP.y - 32) continue;
+    if ((localX - r < 145 || localX + r > VIEW_W - 145) && y + r > 230 && y - r < 302) continue;
+    const tooClose = state.targets.some(
+      o => o.sector === sector && Math.hypot(o.localX - localX, o.y - y) < o.r + r + 26
+    );
+    if (!tooClose) return { localX, y };
+  }
+  return { localX: 200 + Math.random() * 400, y: 130 + Math.random() * 230 };
+}
+
+function spawnMainTarget() {
+  const progress = state.elapsed / state.duration;
+  const phase = getPhaseInfo(state.elapsed);
+  const sector = state.activeSector;
+
+  // Determine target archetype based on phase
+  const roll = Math.random();
+  let type = "striker";
+  if (phase.id >= 3 && roll < 0.14) {
+    type = "friendly"; // Trigger discipline green beacon
+  } else if (roll < (phase.overdrive ? 0.52 : 0.34)) {
+    type = "flick"; // High-speed gold micro-flick orb
   }
 
-  resetMetrics() {
-    this.elapsed = 0;
-    this.spawnTimer = 0.2;
-    this.altitude = CFG.startAlt;
-    this.score = 0;
-    this.combo = 0;
-    this.maxCombo = 0;
-    this.hits = 0;
-    this.misses = 0;
-    this.lastWholeSec = 60;
-    this.targets = [];
-    this.sparks = [];
-    this.rings = [];
-    this.lasers = [];
-    this.popups = [];
-    this.trails = [];
-    this.callout = { text: "", color: "#38bdf8", age: 9 };
-    this.shake = 0;
-    this.flash = 0;
-    this.jetY = this.canvas.height * 0.45;
-    this.jetVy = 0;
-    this.cleared = false;
-  }
+  const baseR = type === "flick" ? 36 : type === "friendly" ? 40 : 44;
+  const shrink = progress * 7;
+  const r = Math.max(27, Math.round(baseR - shrink));
+  const life =
+    type === "friendly"
+      ? 1.85
+      : Math.max(0.88, (type === "flick" ? 1.38 : 1.65) - progress * 0.42);
 
-  startRun(customSeed = null) {
-    this.seed = customSeed ?? (Date.now() & 0xfffffff);
-    this.rng = mulberry32(this.seed);
-    this.resetMetrics();
-    this.state = "PLAYING";
-    this.audio.ensure();
-    document.getElementById("overlay-start")?.classList.add("hidden");
-    document.getElementById("overlay-over")?.classList.add("hidden");
-    this.syncHud();
-  }
+  const pos = pickSafePosition(sector, r);
+  const nowPerf = performance.now();
+  state.targets.push({
+    id: Math.random().toString(36).slice(2),
+    type,
+    sector,
+    localX: pos.localX,
+    y: pos.y,
+    r,
+    life,
+    rem: life,
+    spawnPerfMs: nowPerf,
+    visiblePerfMs: nowPerf,
+    revealed: true,
+    pulse: Math.random() * Math.PI * 2,
+  });
+}
 
-  canvasCoords(e) {
-    const rect = this.canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - rect.left) * (this.canvas.width / rect.width),
-      y: (e.clientY - rect.top) * (this.canvas.height / rect.height),
-    };
-  }
+function spawnFlankerAmbush() {
+  // Pick one of the 2 OFF-CAMERA sectors so player must check & click the Tactical Minimap!
+  const candidates = [0, 1, 2].filter(
+    s => s !== state.activeSector && !state.targets.some(t => t.type === "flanker" && t.sector === s)
+  );
+  if (!candidates.length) return;
+  const sector = candidates[Math.floor(Math.random() * candidates.length)];
+  const phase = getPhaseInfo(state.elapsed);
+  const r = phase.overdrive ? 42 : 46;
+  const life = phase.id === 2 ? 4.4 : phase.overdrive ? 3.0 : 3.5;
+  const pos = pickSafePosition(sector, r);
+  const nowPerf = performance.now();
 
-  bindEvents() {
-    this.canvas.addEventListener("pointermove", (e) => {
-      const p = this.canvasCoords(e);
-      this.cursor.x = p.x;
-      this.cursor.y = p.y;
-      this.cursor.inside = true;
+  state.flanksSpawned++;
+  state.targets.push({
+    id: Math.random().toString(36).slice(2),
+    type: "flanker",
+    sector,
+    localX: pos.localX,
+    y: pos.y,
+    r,
+    life,
+    rem: life,
+    spawnPerfMs: nowPerf,
+    visiblePerfMs: null, // set when camera snaps to this sector
+    revealed: false,
+    pulse: 0,
+  });
+  audio.playRadarPing();
+  syncSectorPills();
+}
+
+function addPopup(localX, y, text, color = "#f8fafc", big = false) {
+  state.popups.push({
+    wx: state.activeSector * VIEW_W + localX,
+    y,
+    text,
+    color,
+    big,
+    life: 0.72,
+    rem: 0.72,
+  });
+}
+
+function spawnShatter(wx, y, color, count = 13) {
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+    const spd = 110 + Math.random() * 230;
+    state.particles.push({
+      wx,
+      y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      len: 7 + Math.random() * 10,
+      ang,
+      color,
+      rem: 0.32 + Math.random() * 0.16,
+      life: 0.48,
     });
-    this.canvas.addEventListener("pointerleave", () => { this.cursor.inside = false; });
-    this.canvas.addEventListener("pointerdown", (e) => {
-      if (this.state !== "PLAYING") return;
-      const p = this.canvasCoords(e);
-      this.cursor.x = p.x;
-      this.cursor.y = p.y;
-      this.handleShot(p.x, p.y);
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && this.state !== "PLAYING") {
-        if (document.activeElement?.tagName === "INPUT") return;
-        e.preventDefault();
-        this.startRun();
-      }
-    });
-
-    document.getElementById("btn-play")?.addEventListener("click", () => this.startRun());
-    document.getElementById("btn-retry")?.addEventListener("click", () => this.startRun());
-    document.getElementById("btn-mute")?.addEventListener("click", (e) => {
-      const m = this.audio.toggleMute();
-      e.target.textContent = m ? "SFX: OFF" : "SFX: ON";
-    });
-    document.getElementById("save-score-form")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const raw = (document.getElementById("player-tag").value || "C9F").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3) || "C9F";
-      const acc = Math.round((this.hits / Math.max(1, this.hits + this.misses)) * 100);
-      const grade = BoothLeaderboard.computeGrade(this.score, acc, this.cleared);
-      const { rank } = BoothLeaderboard.saveEntry({ tag: raw, score: this.score, acc, combo: this.maxCombo, grade, mode: "BOOTH" });
-      this.renderLeaderboard();
-      const msg = document.getElementById("save-msg");
-      if (msg) msg.textContent = rank ? `Saved! Ranked #${rank} on the Booth Leaderboard!` : "Saved to Booth Log!";
-      document.getElementById("btn-save-score").disabled = true;
-    });
-  }
-
-  triggerCallout(text, color) {
-    this.callout = { text, color, age: 0 };
-  }
-
-  handleShot(x, y) {
-    const noseX = 162;
-    const noseY = this.jetY + 2;
-
-    for (let i = this.targets.length - 1; i >= 0; i--) {
-      const t = this.targets[i];
-      const dx = x - t.x;
-      const dy = y - t.y;
-      if (dx * dx + dy * dy <= (t.r + 10) * (t.r + 10)) {
-        const spec = DRONE_TYPES[t.kind];
-        this.lasers.push({ x0: noseX, y0: noseY, x1: t.x, y1: t.y, color: spec.color, age: 0, life: 0.14 });
-        this.targets.splice(i, 1);
-
-        if (spec.hazard) {
-          // Clicked Purple EMP Mine!
-          this.misses += 1;
-          this.combo = 0;
-          this.score = Math.max(0, this.score + spec.basePts);
-          this.altitude = Math.max(0, this.altitude + spec.altGain);
-          this.shake = 12;
-          this.flash = 0.25;
-          this.audio.playMiss();
-          this.spawnSparks(t.x, t.y, "#e879f9", 20);
-          this.rings.push({ x: t.x, y: t.y, r: t.r * 0.5, maxR: t.r * 2.5, color: "#e879f9", age: 0, life: 0.35 });
-          this.popups.push({ x: t.x, y: t.y - 16, text: "EMP HIT! -300", color: "#f0abfc", age: 0 });
-          this.triggerCallout("EMP JAMMED!", "#e879f9");
-          this.syncHud();
-          if (this.altitude <= 0) this.finishRun(false);
-          return;
-        }
-
-        const overtime = this.elapsed >= CFG.overtimeStart;
-        this.hits += 1;
-        this.combo += 1;
-        this.maxCombo = Math.max(this.maxCombo, this.combo);
-        const mult = Math.min(8, 1 + Math.floor(this.combo / 4));
-        const speedFrac = Math.max(0, 1 - t.age / t.life);
-        const pts = Math.round((spec.basePts + speedFrac * 140) * mult * (overtime ? 2 : 1));
-        this.score += pts;
-        this.altitude = Math.min(CFG.maxAlt, this.altitude + spec.altGain);
-        this.audio.playHit(this.combo, overtime);
-        this.spawnSparks(t.x, t.y, spec.color, t.kind === "gold" ? 24 : 16);
-        this.rings.push({ x: t.x, y: t.y, r: t.r * 0.4, maxR: t.r * 2.4, color: spec.ring, age: 0, life: 0.32 });
-        this.popups.push({
-          x: t.x, y: t.y - 14,
-          text: `+${pts}${t.kind === "gold" ? " GOLD!" : mult > 1 ? ` x${mult}` : ""}`,
-          color: t.kind === "gold" ? "#fde047" : overtime ? "#fda4af" : "#ffffff",
-          age: 0,
-        });
-
-        if (this.combo === 5) this.triggerCallout("ACE STREAK! (x2)", "#38bdf8");
-        else if (this.combo === 10) this.triggerCallout("UNSTOPPABLE! (x3)", "#fde047");
-        else if (this.combo === 16) this.triggerCallout("SKY DOMINATOR! (x5)", "#4ade80");
-        else if (this.combo === 24) this.triggerCallout("CLUTCH GOD!! (x7)", "#f43f5e");
-        else if (t.kind === "gold") this.triggerCallout("GOLD BLITZ +ALT!", "#fde047");
-
-        this.syncHud();
-        return;
-      }
-    }
-
-    // Missed open sky
-    this.lasers.push({ x0: noseX, y0: noseY, x1: x, y1: y, color: "#fb7185", age: 0, life: 0.10 });
-    this.misses += 1;
-    this.combo = 0;
-    this.altitude = Math.max(0, this.altitude - CFG.missAltLoss);
-    this.shake = 7;
-    this.audio.playMiss();
-    this.spawnSparks(x, y, "#fb7185", 7);
-    this.popups.push({ x, y: y - 10, text: "MISS", color: "#fb7185", age: 0 });
-    this.syncHud();
-    if (this.altitude <= 0) this.finishRun(false);
-  }
-
-  spawnTarget() {
-    const progress = Math.min(1, this.elapsed / CFG.roundSec);
-    const overtime = this.elapsed >= CFG.overtimeStart;
-    const roll = this.rng();
-    let kind = "scout";
-    if (overtime && roll < 0.36) kind = "boss";
-    else if (roll > 0.84) kind = "gold";
-    else if (progress > 0.22 && roll > 0.70 && roll <= 0.84) kind = "emp";
-
-    const spec = DRONE_TYPES[kind];
-    const r = Math.max(CFG.minRadius, (CFG.baseRadius - (CFG.baseRadius - CFG.minRadius) * progress) * spec.scale);
-    const life = (CFG.baseLife - (CFG.baseLife - CFG.minLife) * progress) * (kind === "gold" ? 0.82 : overtime ? 0.88 : 1.0);
-    // Keep right of the player jet zone (x >= 240)
-    const x = 250 + this.rng() * (this.canvas.width - 330);
-    const y = 90 + this.rng() * (this.canvas.height - 170);
-    const speed = kind === "gold" ? 135 : progress > 0.35 ? (40 + progress * 95) : 18;
-    const ang = this.rng() * Math.PI * 2;
-    this.targets.push({
-      kind, x, y, r, life, age: 0,
-      vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed * 0.65,
-      bobPhase: this.rng() * Math.PI * 2,
-    });
-  }
-
-  spawnSparks(x, y, color, count) {
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const sp = 90 + Math.random() * 260;
-      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 2.5 + Math.random() * 3.5, color, age: 0, life: 0.35 + Math.random() * 0.22 });
-    }
-  }
-
-  finishRun(cleared) {
-    this.state = "OVER";
-    this.cleared = cleared;
-    this.audio.playFinish(cleared);
-    const acc = Math.round((this.hits / Math.max(1, this.hits + this.misses)) * 100);
-    const grade = BoothLeaderboard.computeGrade(this.score, acc, cleared);
-
-    document.getElementById("over-title").textContent = cleared ? "1v5 CLUTCH COMPLETE!" : "ALTITUDE LOST — TRY AGAIN!";
-    document.getElementById("card-grade").textContent = grade;
-    document.getElementById("card-score").textContent = this.score.toLocaleString();
-    document.getElementById("card-acc").textContent = `${acc}%`;
-    document.getElementById("card-combo").textContent = `${this.maxCombo}x`;
-    document.getElementById("card-time").textContent = `${Math.min(60, this.elapsed).toFixed(1)}s`;
-    document.getElementById("card-seed").textContent = `SEED #${this.seed}`;
-    document.getElementById("save-msg").textContent = "";
-    document.getElementById("btn-save-score").disabled = false;
-    document.getElementById("overlay-over").classList.remove("hidden");
-  }
-
-  syncHud() {
-    const rem = Math.max(0, CFG.roundSec - this.elapsed);
-    const mult = Math.min(8, 1 + Math.floor(this.combo / 4));
-    document.getElementById("hud-score").textContent = this.score.toLocaleString();
-    document.getElementById("hud-time").textContent = `${rem.toFixed(1)}s`;
-    document.getElementById("hud-combo").textContent = `${this.combo} (x${mult})`;
-    document.getElementById("hud-alt-fill").style.width = `${Math.max(0, Math.min(100, this.altitude))}%`;
-    const badge = document.getElementById("hud-phase");
-    if (badge) {
-      const ot = this.elapsed >= CFG.overtimeStart && this.state === "PLAYING";
-      badge.textContent = ot ? "OVERTIME CLUTCH 2X" : "SKY ARENA";
-      badge.classList.toggle("overtime", ot);
-    }
-  }
-
-  renderLeaderboard() {
-    const el = document.getElementById("leaderboard-list");
-    if (!el) return;
-    const rows = BoothLeaderboard.load();
-    el.innerHTML = rows.map((r, i) => `
-      <div class="lb-row ${i === 0 ? 'top1' : ''}">
-        <span class="lb-rank">#${i + 1}</span>
-        <span class="lb-tag">${r.tag}</span>
-        <span class="lb-grade">${r.grade}</span>
-        <span class="lb-score">${r.score.toLocaleString()}</span>
-        <span class="lb-acc">${r.acc}%</span>
-      </div>
-    `).join("");
-  }
-
-  update(dt) {
-    // High-speed anime wind lines
-    const speedBoost = this.state === "PLAYING" && this.elapsed >= CFG.overtimeStart ? 1.8 : 1.0;
-    for (const s of this.speedLines) {
-      s.x -= s.sp * speedBoost * dt;
-      if (s.x + s.len < 0) {
-        s.x = this.canvas.width + Math.random() * 80;
-        s.y = Math.random() * this.canvas.height;
-      }
-    }
-
-    // Jet plasma thruster particles
-    this.trails.push({
-      x: 42, y: this.jetY + 3 + (Math.random() - 0.5) * 8,
-      vx: -260 - Math.random() * 140, vy: (Math.random() - 0.5) * 24,
-      r: 5 + Math.random() * 5, age: 0, life: 0.28,
-      color: this.elapsed >= CFG.overtimeStart ? "#fde047" : "#38bdf8",
-    });
-    for (let i = this.trails.length - 1; i >= 0; i--) {
-      const p = this.trails[i];
-      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.age >= p.life) this.trails.splice(i, 1);
-    }
-
-    this.shake = Math.max(0, this.shake - dt * 32);
-    this.flash = Math.max(0, this.flash - dt * 1.4);
-    this.callout.age += dt;
-
-    for (let i = this.sparks.length - 1; i >= 0; i--) {
-      const p = this.sparks[i];
-      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      p.vx *= 0.92; p.vy *= 0.92;
-      if (p.age >= p.life) this.sparks.splice(i, 1);
-    }
-    for (let i = this.rings.length - 1; i >= 0; i--) {
-      const r = this.rings[i];
-      r.age += dt;
-      if (r.age >= r.life) this.rings.splice(i, 1);
-    }
-    for (let i = this.lasers.length - 1; i >= 0; i--) {
-      const l = this.lasers[i];
-      l.age += dt;
-      if (l.age >= l.life) this.lasers.splice(i, 1);
-    }
-    for (let i = this.popups.length - 1; i >= 0; i--) {
-      const p = this.popups[i];
-      p.age += dt; p.y -= 48 * dt;
-      if (p.age >= 0.72) this.popups.splice(i, 1);
-    }
-
-    if (this.state !== "PLAYING") {
-      // Gentle attract-mode jet hover
-      this.jetY = this.canvas.height * 0.45 + Math.sin(performance.now() * 0.0025) * 18;
-      return;
-    }
-
-    this.elapsed += dt;
-    const rem = Math.max(0, CFG.roundSec - this.elapsed);
-    const whole = Math.ceil(rem);
-    if (this.elapsed >= CFG.overtimeStart && whole < this.lastWholeSec && whole > 0) {
-      this.audio.playClutchTick();
-      if (whole === 12) this.triggerCallout("OVERTIME CLUTCH! 2X SCORE", "#fde047");
-    }
-    this.lastWholeSec = whole;
-
-    if (this.elapsed >= CFG.roundSec) {
-      this.finishRun(true);
-      return;
-    }
-
-    const progress = this.elapsed / CFG.roundSec;
-    const overtime = this.elapsed >= CFG.overtimeStart;
-    this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0) {
-      this.spawnTarget();
-      let nextDt = CFG.baseSpawn - (CFG.baseSpawn - CFG.minSpawn) * Math.pow(progress, 1.15);
-      if (overtime) nextDt *= 0.82;
-      this.spawnTimer = nextDt;
-    }
-
-    for (let i = this.targets.length - 1; i >= 0; i--) {
-      const t = this.targets[i];
-      t.age += dt;
-      t.x += t.vx * dt;
-      t.y += t.vy * dt;
-      if (t.x < 230 || t.x > this.canvas.width - t.r - 20) t.vx *= -1;
-      if (t.y < t.r + 65 || t.y > this.canvas.height - t.r - 30) t.vy *= -1;
-      if (t.age >= t.life) {
-        const isHazard = DRONE_TYPES[t.kind].hazard;
-        this.targets.splice(i, 1);
-        if (!isHazard) {
-          this.misses += 1;
-          this.combo = 0;
-          this.altitude = Math.max(0, this.altitude - CFG.expireAltLoss);
-          this.shake = 5;
-          this.audio.playMiss();
-          if (this.altitude <= 0) {
-            this.finishRun(false);
-            return;
-          }
-        }
-      }
-    }
-
-    const targetJetY = this.canvas.height - 95 - (this.altitude / 100) * (this.canvas.height - 190);
-    const prevY = this.jetY;
-    this.jetY += (targetJetY - this.jetY) * Math.min(1, dt * 8);
-    this.jetVy = (this.jetY - prevY) / Math.max(dt, 0.001);
-    this.syncHud();
-  }
-
-  draw() {
-    const ctx = this.ctx;
-    const W = this.canvas.width;
-    const H = this.canvas.height;
-    const ot = this.state === "PLAYING" && this.elapsed >= CFG.overtimeStart;
-
-    ctx.save();
-    if (this.shake > 0.2) {
-      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
-    }
-
-    // 1. AAA Anime Sky Stadium Background with subtle parallax sway
-    if (this.imgs.bg.complete && this.imgs.bg.naturalWidth) {
-      const swayX = Math.sin(performance.now() * 0.0005) * 14;
-      const swayY = (this.jetY / H - 0.5) * -14;
-      ctx.drawImage(this.imgs.bg, -24 + swayX, -18 + swayY, W + 48, H + 36);
-      // Slight contrast vignette so foreground targets pop crisply
-      const vig = ctx.createRadialGradient(W * 0.55, H * 0.5, 140, W * 0.5, H * 0.5, W * 0.72);
-      vig.addColorStop(0, "rgba(3, 21, 39, 0.10)");
-      vig.addColorStop(1, ot ? "rgba(76, 5, 25, 0.55)" : "rgba(3, 21, 39, 0.42)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, W, H);
-    } else {
-      ctx.fillStyle = "#031d38";
-      ctx.fillRect(0, 0, W, H);
-    }
-
-    // 2. High-speed anime wind lines
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
-    for (const s of this.speedLines) {
-      ctx.globalAlpha = s.a;
-      ctx.beginPath();
-      ctx.moveTo(s.x, s.y);
-      ctx.lineTo(s.x + s.len, s.y);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    // 3. Jet plasma thruster trail
-    for (const p of this.trails) {
-      const a = Math.max(0, 1 - p.age / p.life);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = a * 0.75;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // 4. Bespoke Anime Interceptor Jet sprite
-    ctx.save();
-    ctx.translate(106, this.jetY);
-    const tilt = Math.max(-0.22, Math.min(0.22, this.jetVy * 0.0008));
-    ctx.rotate(tilt);
-    if (this.imgs.jet.complete && this.imgs.jet.naturalWidth) {
-      const jw = 136;
-      const jh = jw * (this.imgs.jet.naturalHeight / this.imgs.jet.naturalWidth);
-      ctx.drawImage(this.imgs.jet, -jw / 2, -jh / 2, jw, jh);
-    }
-    ctx.restore();
-
-    // 5. Laser beam tracers
-    for (const l of this.lasers) {
-      const a = Math.max(0, 1 - l.age / l.life);
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = l.color;
-      ctx.lineWidth = 6 * a;
-      ctx.shadowColor = l.color;
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.moveTo(l.x0, l.y0);
-      ctx.lineTo(l.x1, l.y1);
-      ctx.stroke();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2 * a;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 6. Bespoke Tactical Drones with shrinking lock-on reticle
-    const now = performance.now() * 0.005;
-    for (const t of this.targets) {
-      const spec = DRONE_TYPES[t.kind];
-      const remFrac = Math.max(0, 1 - t.age / t.life);
-      const bobY = Math.sin(now + t.bobPhase) * 4;
-      const drawY = t.y + bobY;
-
-      // Shrinking tactical lock-on ring
-      ctx.save();
-      ctx.strokeStyle = spec.ring;
-      ctx.lineWidth = spec.hazard ? 3 : 2.5;
-      if (spec.hazard) ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.arc(t.x, drawY, t.r + remFrac * 22, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      const sp = this.imgs[spec.sprite];
-      if (sp && sp.complete && sp.naturalWidth) {
-        const w = t.r * 2.35;
-        const h = w * (sp.naturalHeight / sp.naturalWidth);
-        ctx.drawImage(sp, t.x - w / 2, drawY - h / 2, w, h);
-      }
-
-      if (spec.hazard) {
-        ctx.font = "900 12px 'Inter', 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#f0abfc";
-        ctx.fillText("DON'T SHOOT", t.x, drawY + t.r + 16);
-      }
-    }
-
-    // 7. Expanding neon shockwaves
-    for (const r of this.rings) {
-      const p = r.age / r.life;
-      const rad = r.r + (r.maxR - r.r) * p;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - p);
-      ctx.strokeStyle = r.color;
-      ctx.lineWidth = 4 * (1 - p);
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 8. Neon sparks
-    for (const p of this.sparks) {
-      const a = Math.max(0, 1 - p.age / p.life);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * a, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // 9. Floating score popups
-    ctx.font = "900 22px 'Inter', 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    for (const p of this.popups) {
-      ctx.globalAlpha = Math.max(0, 1 - p.age / 0.72);
-      ctx.fillStyle = "#031527";
-      ctx.fillText(p.text, p.x + 2, p.y + 2);
-      ctx.fillStyle = p.color;
-      ctx.fillText(p.text, p.x, p.y);
-    }
-    ctx.globalAlpha = 1;
-
-    // 10. Esports Kill Callout Banner
-    if (this.callout.age < 1.3 && this.callout.text) {
-      const a = this.callout.age < 0.9 ? 1 : Math.max(0, 1 - (this.callout.age - 0.9) / 0.4);
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.font = "900 32px 'Inter', 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(3, 21, 39, 0.75)";
-      ctx.fillText(this.callout.text, W / 2 + 2, 56);
-      ctx.fillStyle = this.callout.color;
-      ctx.fillText(this.callout.text, W / 2, 54);
-      ctx.restore();
-    }
-
-    // 11. EMP hit screen flash
-    if (this.flash > 0.01) {
-      ctx.fillStyle = `rgba(232, 121, 249, ${this.flash})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-
-    // 12. Crisp tactical crosshair reticle
-    if (this.state === "PLAYING" && this.cursor.inside) {
-      const { x, y } = this.cursor;
-      ctx.save();
-      ctx.strokeStyle = ot ? "#fde047" : "#ffffff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, y, 16, 0, Math.PI * 2);
-      ctx.moveTo(x - 24, y); ctx.lineTo(x - 10, y);
-      ctx.moveTo(x + 10, y); ctx.lineTo(x + 24, y);
-      ctx.moveTo(x, y - 24); ctx.lineTo(x, y - 10);
-      ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 24);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    ctx.restore();
-  }
-
-  loop(ts) {
-    const dt = this.lastTs ? Math.min(0.05, (ts - this.lastTs) / 1000) : 0.016;
-    this.lastTs = ts;
-    this.update(dt);
-    this.draw();
-    requestAnimationFrame((t) => this.loop(t));
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const canvas = document.getElementById("arena");
-  if (canvas) window.clutchGame = new ClutchGame(canvas);
+function handleCanvasPointer(clientX, clientY) {
+  if (!state.running) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = ((clientX - rect.left) / rect.width) * VIEW_W;
+  const my = ((clientY - rect.top) / rect.height) * VIEW_H;
+  state.mouseX = mx;
+  state.mouseY = my;
+
+  // 1. Check Interactive Bottom-Right Tactical Minimap click FIRST (100% Mouse-Only Camera Snap!)
+  if (
+    mx >= MINIMAP.x - 6 &&
+    mx <= MINIMAP.x + MINIMAP.w + 6 &&
+    my >= MINIMAP.y - MINIMAP.headerH - 4 &&
+    my <= MINIMAP.y + MINIMAP.h + 6
+  ) {
+    const relX = Math.max(0, Math.min(MINIMAP.w - 1, mx - MINIMAP.x));
+    const clickedSector = Math.min(2, Math.floor((relX / MINIMAP.w) * 3));
+    snapToSector(clickedSector, "minimap");
+    return;
+  }
+
+  // 2. Also allow clicking Left/Right Peripheral Flank Warning Edge Chevrons (exact drawn bounds 14..134, 242..290)
+  const leftFlanks = state.targets.filter(t => t.type === "flanker" && t.sector < state.activeSector);
+  if (leftFlanks.length && mx >= 14 && mx <= 134 && my >= 242 && my <= 290) {
+    snapToSector(leftFlanks[0].sector, "edge");
+    return;
+  }
+  const rightFlanks = state.targets.filter(t => t.type === "flanker" && t.sector > state.activeSector);
+  if (rightFlanks.length && mx >= VIEW_W - 134 && mx <= VIEW_W - 14 && my >= 242 && my <= 290) {
+    snapToSector(rightFlanks[0].sector, "edge");
+    return;
+  }
+
+  // 3. Tactical Shot Fired in World Coordinates (accounting for active world shake offset!)
+  state.shotsFired++;
+  state.totalActions++;
+  state.recoil = 1.0;
+  const worldClickX = state.camX + (mx - state.shakeOffsetX);
+  const worldClickY = my - state.shakeOffsetY;
+  const nowPerf = performance.now();
+  const phase = getPhaseInfo(state.elapsed);
+
+  // Check front-to-back targets
+  let hitIdx = -1;
+  let hitDist = Infinity;
+  for (let i = state.targets.length - 1; i >= 0; i--) {
+    const t = state.targets[i];
+    const twx = t.sector * VIEW_W + t.localX;
+    const d = Math.hypot(worldClickX - twx, worldClickY - t.y);
+    if (d <= t.r * 1.08) {
+      hitIdx = i;
+      hitDist = d;
+      break;
+    }
+  }
+
+  if (hitIdx >= 0) {
+    const t = state.targets.splice(hitIdx, 1)[0];
+    const twx = t.sector * VIEW_W + t.localX;
+
+    if (t.type === "friendly") {
+      // Trigger discipline violation!
+      state.combo = 0;
+      state.score = Math.max(0, state.score - 250);
+      state.integrity = Math.max(0, state.integrity - 10);
+      state.shake = 7;
+      state.screenFlash = { color: "rgba(255, 46, 85, 0.22)", rem: 0.12 };
+      audio.playPenalty();
+      spawnShatter(twx, t.y, "#10b981", 10);
+      addPopup(t.localX, t.y - 10, "ALLY HIT! -250", "#ff2e55", true);
+      syncSectorPills();
+      return;
+    }
+
+    // Valid hostile hit!
+    state.shotsHit++;
+    state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+
+    const headshot = hitDist <= t.r * 0.45;
+    if (headshot) state.headshots++;
+
+    const refPerf = t.visiblePerfMs || t.spawnPerfMs;
+    const flickMs = Math.max(95, Math.round(nowPerf - refPerf));
+    state.flickSamplesMs.push(flickMs);
+    const fastFlick = flickMs <= 260;
+
+    const basePts = t.type === "flanker" ? 380 : t.type === "flick" ? 240 : 135;
+    const hsMult = headshot ? 1.5 : 1.0;
+    const comboMult = Math.min(4, 1 + Math.floor(state.combo / 5) * 0.5);
+    const odMult = phase.overdrive ? 2 : 1;
+    const fastBonus = fastFlick ? 75 : 0;
+    const gained = Math.round((basePts * hsMult + fastBonus) * comboMult * odMult);
+
+    state.score += gained;
+    state.integrity = Math.min(100, state.integrity + (t.type === "flanker" ? 6.5 : 2.8));
+
+    // Pillar 1: Hit-flash + X Hitmarker + Directional Shatter Shards
+    state.hitmarkers.push({
+      x: mx,
+      y: my,
+      headshot,
+      rem: 0.18,
+      life: 0.18,
+    });
+    state.screenFlash = {
+      color: headshot ? "rgba(250, 204, 21, 0.14)" : "rgba(56, 189, 248, 0.10)",
+      rem: 0.045,
+    };
+
+    if (t.type === "flanker") {
+      state.flanksCleared++;
+      audio.playFlankClear();
+      spawnShatter(twx, t.y, "#ff2e55", 16);
+      addPopup(
+        t.localX,
+        t.y - 14,
+        `${headshot ? "HEADSHOT " : ""}FLANK CLEAR! (${flickMs}ms) +${gained}`,
+        "#fde047",
+        true
+      );
+    } else {
+      audio.playShotHit({ headshot, fastFlick, combo: state.combo, overdrive: phase.overdrive });
+      const shardCol = headshot ? "#fde047" : t.type === "flick" ? "#f59e0b" : "#38bdf8";
+      spawnShatter(twx, t.y, shardCol, headshot ? 16 : 12);
+      const tag = headshot ? `HEADSHOT ${flickMs}ms!` : fastFlick ? `FAST ${flickMs}ms!` : `${flickMs}ms`;
+      addPopup(t.localX, t.y - 12, `${tag} +${gained}`, headshot ? "#fde047" : "#7dd3fc", headshot);
+    }
+    syncSectorPills();
+  } else {
+    // Missed shot in empty arena space
+    state.combo = 0;
+    state.integrity = Math.max(0, state.integrity - 4.5);
+    state.hitmarkers.push({ x: mx, y: my, miss: true, rem: 0.14, life: 0.14 });
+    audio.playPenalty();
+  }
+}
+
+function startRun() {
+  audio.ensure();
+  state.running = true;
+  state.runStartPerfMs = performance.now();
+  state.elapsed = 0;
+  state.score = 0;
+  state.combo = 0;
+  state.maxCombo = 0;
+  state.integrity = 100;
+  state.shotsFired = 0;
+  state.shotsHit = 0;
+  state.headshots = 0;
+  state.totalActions = 0;
+  state.flickSamplesMs = [];
+  state.flanksSpawned = 0;
+  state.flanksCleared = 0;
+
+  state.activeSector = 1;
+  state.camX = VIEW_W;
+  state.camFromX = VIEW_W;
+  state.camToX = VIEW_W;
+  state.camAnimT = 1;
+  state.whipStreaks = [];
+
+  state.nextMainSpawn = 0.35;
+  state.nextFlankSpawn = 10.3;
+  state.lastTickSec = 60;
+  state.targets = [];
+  state.particles = [];
+  state.popups = [];
+  state.hitmarkers = [];
+  state.screenFlash = null;
+  state.shake = 0;
+
+  ui.startOverlay.classList.add("hidden");
+  ui.overOverlay.classList.add("hidden");
+  ui.saveMsg.textContent = "";
+  ui.btnSave?.removeAttribute("disabled");
+  syncSectorPills();
+  updateHud();
+}
+
+function finishRun(cleared = true) {
+  state.running = false;
+  state.overAtPerfMs = performance.now();
+  ui.stageWrap.classList.remove("overdrive-frame");
+
+  const rawMedMs = median(state.flickSamplesMs);
+  const accPct = state.shotsFired ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
+  const hsPct = state.shotsHit ? Math.round((state.headshots / state.shotsHit) * 100) : 0;
+  // Don't penalize Map Awareness for a flanker still alive when the 60s buzzer sounds
+  const liveFlanksAtBuzzer = cleared ? state.targets.filter(t => t.type === "flanker").length : 0;
+  const resolvedFlanks = Math.max(state.flanksCleared, state.flanksSpawned - liveFlanksAtBuzzer);
+  const mapPct = resolvedFlanks ? Math.round((state.flanksCleared / resolvedFlanks) * 100) : 100;
+  const playedMin = Math.max(0.15, state.elapsed / 60);
+  const apm = Math.round(state.totalActions / playedMin);
+
+  const tier = BoothLeaderboard.evaluateTier({
+    score: state.score,
+    mapPct,
+    medianMs: rawMedMs,
+    cleared,
+  });
+
+  state.lastResult = {
+    score: state.score,
+    medianMs: rawMedMs,
+    acc: accPct,
+    mapPct,
+    hsPct,
+    apm,
+    tier,
+    cleared,
+  };
+
+  ui.overTitle.textContent = cleared ? "60s WARMUP COMPLETE!" : "SECTOR INTEGRITY DEPLETED";
+  ui.cardTierImg.src = `${tier.asset}?v=3`;
+  ui.cardTierName.textContent = tier.name;
+  ui.cardTierName.style.color = tier.color;
+  ui.cardScore.textContent = state.score.toLocaleString();
+  ui.cardMs.textContent = rawMedMs != null ? `${rawMedMs} ms` : "-- ms";
+  ui.cardAcc.textContent = `${accPct}%`;
+  ui.cardMap.textContent = `${mapPct}% (${state.flanksCleared}/${resolvedFlanks})`;
+  ui.cardHs.textContent = `${hsPct}%`;
+  ui.cardApm.textContent = `${apm} APM`;
+
+  ui.overOverlay.classList.remove("hidden");
+  audio.playTierReveal(tier.id === "radiant" || tier.id === "apex" || tier.id === "diamond");
+}
+
+function updateHud() {
+  const remTime = Math.max(0, state.duration - state.elapsed);
+  const phase = getPhaseInfo(state.elapsed);
+  const medMs = median(state.flickSamplesMs);
+  const accPct = state.shotsFired ? Math.round((state.shotsHit / state.shotsFired) * 100) : 100;
+  const hsPct = state.shotsHit ? Math.round((state.headshots / state.shotsHit) * 100) : 0;
+  const mapPct = state.flanksSpawned ? Math.round((state.flanksCleared / state.flanksSpawned) * 100) : 100;
+  const mult = Math.min(4, 1 + Math.floor(state.combo / 5) * 0.5) * (phase.overdrive ? 2 : 1);
+
+  ui.score.textContent = state.score.toLocaleString();
+  ui.combo.textContent = `COMBO ${state.combo} (${mult.toFixed(1).replace(".0", "")}×)`;
+  ui.time.textContent = `${remTime.toFixed(1)}s`;
+  ui.phase.textContent = phase.label;
+  ui.phase.classList.toggle("overdrive", phase.overdrive);
+  ui.stageWrap.classList.toggle("overdrive-frame", state.running && phase.overdrive);
+
+  ui.ms.textContent = medMs ? `${medMs} ms` : "-- ms";
+  ui.acc.textContent = `ACC ${accPct}% · HS ${hsPct}%`;
+  ui.map.textContent = `${mapPct}%`;
+
+  const activeFlanks = state.targets.filter(t => t.type === "flanker" && t.sector !== state.activeSector);
+  ui.mapBox.classList.toggle("alert", activeFlanks.length > 0);
+  ui.flanks.textContent = activeFlanks.length
+    ? `⚠ FLANK IN ${SECTORS[activeFlanks[0].sector].code}!`
+    : `FLANKS ${state.flanksCleared}/${state.flanksSpawned}`;
+  ui.flanks.style.color = activeFlanks.length ? "#ff2e55" : "#7dd3fc";
+
+  const intRound = Math.max(0, Math.round(state.integrity));
+  ui.intTxt.textContent = `${intRound}%`;
+  ui.intFill.style.width = `${intRound}%`;
+}
+
+function update(dt) {
+  // Ambient sky motes always drift smoothly
+  for (const m of SKY_MOTES) {
+    m.wx = (m.wx + m.vx * dt) % WORLD_W;
+  }
+  state.recoil = Math.max(0, state.recoil - dt * 6.5);
+
+  // Smooth 140ms cubic-out camera whip-pan
+  if (state.camAnimT < 1) {
+    state.camAnimT = Math.min(1, state.camAnimT + dt / state.camAnimDur);
+    const ease = 1 - Math.pow(1 - state.camAnimT, 3);
+    state.camX = state.camFromX + (state.camToX - state.camFromX) * ease;
+  } else {
+    state.camX = state.camToX;
+  }
+
+  if (!state.running) return;
+
+  // Monotonic wall-clock round timer (matches reaction ms clock 1:1 even under frame drops)
+  state.elapsed = (performance.now() - state.runStartPerfMs) / 1000;
+  if (state.elapsed >= state.duration) {
+    state.elapsed = state.duration;
+    updateHud();
+    finishRun(true);
+    return;
+  }
+
+  const phase = getPhaseInfo(state.elapsed);
+  const progress = state.elapsed / state.duration;
+
+  // Final 12s clutch heartbeat tick
+  const remCeil = Math.ceil(state.duration - state.elapsed);
+  if (phase.overdrive && remCeil < state.lastTickSec) {
+    state.lastTickSec = remCeil;
+    audio.playClutchTick();
+  }
+
+  // Main-sector target cadence (pauses briefly during Phase 2's first guided minimap snap so player focuses cleanly!)
+  if (state.elapsed >= state.nextMainSpawn) {
+    const unrevealedFlankInPhase2 =
+      phase.id === 2 && state.targets.some(t => t.type === "flanker" && !t.revealed);
+    if (!unrevealedFlankInPhase2) {
+      spawnMainTarget();
+    }
+    const baseGap = phase.id === 1 ? 0.86 : phase.id === 2 ? 0.96 : phase.overdrive ? 0.56 : 0.76 - progress * 0.16;
+    state.nextMainSpawn = state.elapsed + Math.max(0.46, baseGap);
+  }
+
+  // Off-screen Minimap Flanker cadence (Phase 2: guided drill; Phase 3 & 4: live dual-focus pressure!)
+  if (state.elapsed >= state.nextFlankSpawn) {
+    spawnFlankerAmbush();
+    const flankGap = phase.id === 2 ? 4.6 : phase.overdrive ? 2.85 : 4.2 - progress * 0.9;
+    state.nextFlankSpawn = state.elapsed + flankGap;
+  }
+
+  // Update active targets
+  for (let i = state.targets.length - 1; i >= 0; i--) {
+    const t = state.targets[i];
+    t.rem -= dt;
+    t.pulse += dt * 7;
+    if (t.rem <= 0) {
+      state.targets.splice(i, 1);
+      if (t.type === "friendly") {
+        // Trigger discipline reward!
+        state.score += 100;
+        if (t.sector === state.activeSector) {
+          addPopup(t.localX, t.y - 8, "HOLD FIRE +100", "#34d399");
+        }
+      } else if (t.type === "flanker") {
+        // Off-screen sector breached!
+        state.combo = 0;
+        state.integrity = Math.max(0, state.integrity - 13);
+        state.shake = 9;
+        state.screenFlash = { color: "rgba(255, 46, 85, 0.26)", rem: 0.14 };
+        audio.playPenalty();
+        addPopup(VIEW_W / 2, 130, `${SECTORS[t.sector].code} BREACHED! -13%`, "#ff2e55", true);
+        syncSectorPills();
+      } else if (t.sector === state.activeSector) {
+        // Only penalize unhit ordinary targets in the sector currently on camera (never punish radar rotations!)
+        state.combo = 0;
+        state.integrity = Math.max(0, state.integrity - 7.5);
+      }
+    }
+  }
+
+  if (state.integrity <= 0) {
+    updateHud();
+    finishRun(false);
+    return;
+  }
+
+  // Update particles, popups & hitmarkers
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.wx += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.92;
+    p.vy *= 0.92;
+    p.rem -= dt;
+    if (p.rem <= 0) state.particles.splice(i, 1);
+  }
+  for (let i = state.popups.length - 1; i >= 0; i--) {
+    const pop = state.popups[i];
+    pop.y -= 34 * dt;
+    pop.rem -= dt;
+    if (pop.rem <= 0) state.popups.splice(i, 1);
+  }
+  for (let i = state.hitmarkers.length - 1; i >= 0; i--) {
+    state.hitmarkers[i].rem -= dt;
+    if (state.hitmarkers[i].rem <= 0) state.hitmarkers.splice(i, 1);
+  }
+  if (state.screenFlash) {
+    state.screenFlash.rem -= dt;
+    if (state.screenFlash.rem <= 0) state.screenFlash = null;
+  }
+  state.shake = Math.max(0, state.shake - dt * 32);
+
+  updateHud();
+}
+
+function drawPanoramicWorld() {
+  // Render visible slices of the 3 bespoke 16:9 sector arenas across 2880x560 world space
+  for (let s = 0; s < 3; s++) {
+    const sx = s * VIEW_W - state.camX;
+    if (sx + VIEW_W < -20 || sx > VIEW_W + 20) continue;
+    const img = ASSETS.sectors[s];
+    if (img.complete && img.naturalWidth) {
+      ctx.drawImage(img, sx, 0, VIEW_W, VIEW_H);
+    } else {
+      ctx.fillStyle = "#07192e";
+      ctx.fillRect(sx, 0, VIEW_W, VIEW_H);
+    }
+    // Subtle tactical dark vignette for high target contrast
+    const grad = ctx.createRadialGradient(
+      sx + VIEW_W / 2,
+      VIEW_H / 2,
+      VIEW_H * 0.22,
+      sx + VIEW_W / 2,
+      VIEW_H / 2,
+      VIEW_W * 0.65
+    );
+    grad.addColorStop(0, "rgba(3, 13, 26, 0.06)");
+    grad.addColorStop(1, "rgba(2, 10, 22, 0.48)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(sx, 0, VIEW_W, VIEW_H);
+
+    // Subtle sector boundary holographic divider pillar
+    if (s > 0) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.fillRect(sx - 2, 0, 4, VIEW_H);
+    }
+  }
+
+  // Ambient sky dust motes
+  for (const m of SKY_MOTES) {
+    const mx = m.wx - state.camX;
+    if (mx < -10 || mx > VIEW_W + 10) continue;
+    ctx.fillStyle = `rgba(186, 230, 253, ${m.alpha})`;
+    ctx.beginPath();
+    ctx.arc(mx, m.y, m.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawTargets() {
+  for (const t of state.targets) {
+    const screenX = t.sector * VIEW_W + t.localX - state.camX;
+    if (screenX < -100 || screenX > VIEW_W + 100) continue;
+
+    const lifeRatio = Math.max(0, t.rem / t.life);
+    const ringCol =
+      t.type === "flanker"
+        ? "#ff2e55"
+        : t.type === "friendly"
+        ? "#10b981"
+        : t.type === "flick"
+        ? "#facc15"
+        : "#38bdf8";
+
+    // Outer shrinking timing arc
+    ctx.save();
+    ctx.strokeStyle = ringCol;
+    ctx.lineWidth = t.type === "flanker" ? 3.5 : 2.6;
+    ctx.shadowColor = ringCol;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(screenX, t.y, t.r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lifeRatio);
+    ctx.stroke();
+    ctx.restore();
+
+    // Sprite render
+    const sprite = ASSETS[t.type];
+    const drawSize = t.r * 2.28;
+    if (sprite && sprite.complete && sprite.naturalWidth) {
+      ctx.drawImage(sprite, screenX - drawSize / 2, t.y - drawSize / 2, drawSize, drawSize);
+    } else {
+      ctx.fillStyle = ringCol;
+      ctx.beginPath();
+      ctx.arc(screenX, t.y, t.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle headshot optic ring hint on hostile targets (or HOLD FIRE tag on friendly)
+    if (t.type === "friendly") {
+      ctx.font = "900 10px Inter, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#6ee7b7";
+      ctx.fillText("ALLY · HOLD FIRE", screenX, t.y + t.r + 18);
+    } else if (t.type === "flanker") {
+      const pulseR = t.r + 12 + Math.sin(t.pulse) * 5;
+      ctx.strokeStyle = "rgba(255, 46, 85, 0.65)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(screenX, t.y, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = "900 11px Inter, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fecdd3";
+      ctx.fillText("FLANKER!", screenX, t.y - t.r - 12);
+    }
+  }
+}
+
+function drawVfxAndHudOverlay() {
+  // Directional shatter shards (Pillar 1)
+  for (const p of state.particles) {
+    const sx = p.wx - state.camX;
+    if (sx < -40 || sx > VIEW_W + 40) continue;
+    const a = Math.max(0, p.rem / p.life);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 2.8;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(sx, p.y);
+    ctx.lineTo(sx - Math.cos(p.ang) * p.len, p.y - Math.sin(p.ang) * p.len);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Horizontal Whip-Pan Motion-Blur Streaks during 140ms camera snap (Pillar 2)
+  if (state.camAnimT < 1) {
+    const blurAlpha = 1 - state.camAnimT;
+    ctx.save();
+    for (const s of state.whipStreaks) {
+      ctx.globalAlpha = s.alpha * blurAlpha;
+      ctx.fillStyle = s.color;
+      const drift = -state.whipDir * (1 - blurAlpha) * 260;
+      ctx.fillRect(((s.x + drift + VIEW_W) % VIEW_W) - s.w / 2, s.y, s.w, 2.4);
+    }
+    ctx.restore();
+  }
+
+  // Floating reaction ms & score popups
+  for (const pop of state.popups) {
+    const sx = pop.wx - state.camX;
+    const a = Math.max(0, pop.rem / pop.life);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = pop.big ? "900 14px Inter, Segoe UI, sans-serif" : "800 12px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#020b16";
+    ctx.fillText(pop.text, sx + 1, pop.y + 1);
+    ctx.fillStyle = pop.color;
+    ctx.fillText(pop.text, sx, pop.y);
+    ctx.restore();
+  }
+
+  // Crisp Tactical X Hitmarkers (Pillar 1)
+  for (const hm of state.hitmarkers) {
+    const a = Math.max(0, hm.rem / hm.life);
+    const sz = hm.headshot ? 11 : 8;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = hm.miss ? "#ff2e55" : hm.headshot ? "#facc15" : "#38bdf8";
+    ctx.lineWidth = hm.headshot ? 2.6 : 2.0;
+    ctx.beginPath();
+    ctx.moveTo(hm.x - sz, hm.y - sz);
+    ctx.lineTo(hm.x - 3, hm.y - 3);
+    ctx.moveTo(hm.x + sz, hm.y - sz);
+    ctx.lineTo(hm.x + 3, hm.y - 3);
+    ctx.moveTo(hm.x - sz, hm.y + sz);
+    ctx.lineTo(hm.x - 3, hm.y + 3);
+    ctx.moveTo(hm.x + sz, hm.y + sz);
+    ctx.lineTo(hm.x + 3, hm.y + 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Top-left Holographic Active Sector Callout (dynamic width so text never clips)
+  const sec = SECTORS[state.activeSector];
+  const camLabel = `● CAM LIVE // ${sec.name}`;
+  ctx.save();
+  ctx.font = "900 12px Inter, Segoe UI, sans-serif";
+  const badgeW = Math.ceil(ctx.measureText(camLabel).width) + 26;
+  ctx.fillStyle = "rgba(4, 17, 32, 0.82)";
+  ctx.strokeStyle = sec.accent;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(16, 14, badgeW, 34, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = sec.accent;
+  ctx.textAlign = "left";
+  ctx.fillText(camLabel, 28, 35);
+  ctx.restore();
+
+  // Peripheral Screen-Edge Directional Flank Alerts (also clickable!)
+  const offFlanks = state.targets.filter(t => t.type === "flanker" && t.sector !== state.activeSector);
+  for (const fl of offFlanks) {
+    const isLeft = fl.sector < state.activeSector;
+    const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.015);
+    const bx = isLeft ? 14 : VIEW_W - 134;
+    const by = 242;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = "rgba(127, 17, 42, 0.88)";
+    ctx.strokeStyle = "#ff2e55";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, 120, 48, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "900 11px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isLeft ? `◀ FLANK ${SECTORS[fl.sector].short}` : `FLANK ${SECTORS[fl.sector].short} ▶`, bx + 60, by + 21);
+    ctx.fillStyle = "#fde047";
+    ctx.font = "800 9.5px Inter, Segoe UI, sans-serif";
+    ctx.fillText("CLICK RADAR!", bx + 60, by + 37);
+    ctx.restore();
+  }
+
+  // Screen flash on headshot / breach
+  if (state.screenFlash) {
+    ctx.fillStyle = state.screenFlash.color;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+}
+
+function drawTacticalMinimap() {
+  const { x, y, w, h, headerH } = MINIMAP;
+  const zoneW = w / 3;
+
+  ctx.save();
+  // Outer holographic radar bezel
+  ctx.fillStyle = "rgba(3, 12, 24, 0.92)";
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+  ctx.lineWidth = 2;
+  ctx.shadowColor = "rgba(0, 158, 224, 0.45)";
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  ctx.roundRect(x - 3, y - headerH - 3, w + 6, h + headerH + 6, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Radar Header Bar
+  ctx.fillStyle = "rgba(12, 36, 62, 0.95)";
+  ctx.fillRect(x, y - headerH, w, headerH);
+  ctx.fillStyle = "#7dd3fc";
+  ctx.font = "900 9.5px Inter, Segoe UI, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("TACTICAL RADAR · CLICK SECTOR TO SNAP", x + 8, y - 5);
+
+  // Bespoke Top-Down Tactical Minimap Blueprint
+  if (ASSETS.minimap.complete && ASSETS.minimap.naturalWidth) {
+    ctx.drawImage(ASSETS.minimap, x, y, w, h);
+  } else {
+    ctx.fillStyle = "#061527";
+    ctx.fillRect(x, y, w, h);
+  }
+
+  // Fog-of-War shading over off-camera sectors + Sector callout labels
+  for (let s = 0; s < 3; s++) {
+    const zx = x + s * zoneW;
+    if (s !== state.activeSector) {
+      ctx.fillStyle = "rgba(2, 9, 19, 0.56)";
+      ctx.fillRect(zx, y, zoneW, h);
+    }
+    if (s > 0) {
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(zx, y);
+      ctx.lineTo(zx, y + h);
+      ctx.stroke();
+    }
+    ctx.fillStyle = s === state.activeSector ? "#ffffff" : "rgba(148, 163, 184, 0.85)";
+    ctx.font = "900 10px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(SECTORS[s].code, zx + zoneW / 2, y + 13);
+  }
+
+  // Draw blips on the radar:
+  // - Visible targets in active sector show as clean cyan/gold/green blips
+  // - Flanker Ambush Units in ANY sector pulse with multi-ring crimson esports radar waves!
+  const nowMs = performance.now();
+  let hasOffscreenFlank = null;
+  for (const t of state.targets) {
+    const bx = x + t.sector * zoneW + (t.localX / VIEW_W) * zoneW;
+    const by = y + 16 + (t.y / VIEW_H) * (h - 22);
+
+    if (t.type === "flanker") {
+      if (t.sector !== state.activeSector) hasOffscreenFlank = { bx, by, sector: t.sector };
+      // Multi-ring expanding radar waves (Pillar 2)
+      for (let ring = 0; ring < 2; ring++) {
+        const phase = ((nowMs * 0.0022 + ring * 0.5) % 1);
+        const rr = 6 + phase * 24;
+        ctx.strokeStyle = `rgba(255, 46, 85, ${(1 - phase) * 0.95})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(bx, by, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Solid crimson radar core + ! marker
+      ctx.fillStyle = "#ff2e55";
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 9px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("!", bx, by + 3);
+    } else if (t.sector === state.activeSector) {
+      ctx.fillStyle = t.type === "friendly" ? "#10b981" : t.type === "flick" ? "#facc15" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Live White Camera Viewport Rectangle gliding synchronously with camX!
+  const vpX = x + (state.camX / WORLD_W) * w;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(vpX + 1, y + 1, zoneW - 2, h - 2);
+
+  // Zero-Text Visual Onboarding Pointer during Phase 2 (or whenever an offscreen flank pulses in first 25s)
+  if (hasOffscreenFlank && state.elapsed < 26) {
+    const bounce = Math.sin(nowMs * 0.012) * 4;
+    const tipX = Math.max(x + 82, Math.min(x + w - 82, hasOffscreenFlank.bx));
+    const tipY = y - headerH - 12 + bounce;
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.roundRect(tipX - 78, tipY - 22, 156, 20, 6);
+    ctx.fill();
+    ctx.fillStyle = "#021120";
+    ctx.font = "900 10.5px Inter, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`▼ CLICK ${SECTORS[hasOffscreenFlank.sector].code} ON RADAR!`, tipX, tipY - 8);
+  }
+
+  ctx.restore();
+}
+
+function drawCustomReticle() {
+  if (!state.running) return;
+  const { mouseX: x, mouseY: y, recoil } = state;
+  // Switch to tactical pointer ring when hovering over Minimap
+  const overMap = x >= MINIMAP.x - 4 && y >= MINIMAP.y - MINIMAP.headerH - 4;
+  ctx.save();
+  const gap = (overMap ? 6 : 4) + recoil * 6;
+  const len = overMap ? 5 : 7;
+  ctx.strokeStyle = overMap ? "#facc15" : "#00f0ff";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x - gap - len, y);
+  ctx.lineTo(x - gap, y);
+  ctx.moveTo(x + gap, y);
+  ctx.lineTo(x + gap + len, y);
+  ctx.moveTo(x, y - gap - len);
+  ctx.lineTo(x, y - gap);
+  ctx.moveTo(x, y + gap);
+  ctx.lineTo(x, y + gap + len);
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function render() {
+  if (state.shake > 0.2) {
+    state.shakeOffsetX = (Math.random() - 0.5) * state.shake;
+    state.shakeOffsetY = (Math.random() - 0.5) * state.shake;
+  } else {
+    state.shakeOffsetX = 0;
+    state.shakeOffsetY = 0;
+  }
+  ctx.save();
+  ctx.translate(state.shakeOffsetX, state.shakeOffsetY);
+  drawPanoramicWorld();
+  drawTargets();
+  drawVfxAndHudOverlay();
+  ctx.restore();
+
+  // Keep HUD Tactical Minimap & Crosshair 1:1 aligned with unshaken pointer coordinates!
+  drawTacticalMinimap();
+  drawCustomReticle();
+}
+
+function renderLeaderboard() {
+  const rows = BoothLeaderboard.load();
+  ui.lbList.innerHTML = rows
+    .map((r, idx) => {
+      const tier = BoothLeaderboard.getTierById(r.tierId);
+      return `<div class="lb-row ${idx === 0 ? "top1" : ""}">
+        <span class="lb-rank">#${idx + 1}</span>
+        <img class="lb-crest" src="${tier.asset}?v=3" alt="${tier.short}" title="${tier.name}">
+        <span class="lb-tag">${r.tag}</span>
+        <span class="lb-score">${Number(r.score).toLocaleString()}</span>
+        <span class="lb-ms">${r.medianMs || "--"}ms</span>
+        <span class="lb-map">${r.mapPct ?? 100}%</span>
+      </div>`;
+    })
+    .join("");
+}
+
+// Event Listeners
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  handleCanvasPointer(e.clientX, e.clientY);
 });
+
+canvas.addEventListener("pointermove", e => {
+  const rect = canvas.getBoundingClientRect();
+  state.mouseX = ((e.clientX - rect.left) / rect.width) * VIEW_W;
+  state.mouseY = ((e.clientY - rect.top) / rect.height) * VIEW_H;
+});
+
+ui.pills.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const sec = Number(btn.dataset.sector);
+    snapToSector(sec, "pill");
+  });
+});
+
+ui.btnPlay.addEventListener("click", startRun);
+ui.btnRetry.addEventListener("click", startRun);
+ui.btnMute.addEventListener("click", () => {
+  const muted = audio.toggleMute();
+  ui.btnMute.textContent = muted ? "SFX: OFF" : "SFX: ON";
+});
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" && !state.running && document.activeElement !== ui.tagInput) {
+    if (state.overAtPerfMs && performance.now() - state.overAtPerfMs < 650) return;
+    e.preventDefault();
+    startRun();
+    return;
+  }
+  if (!state.running) return;
+  // Optional pro PC hotkeys (1/2/3 or A/S/D) — 100% mouse minimap click remains primary!
+  if (e.key === "1" || e.key === "a" || e.key === "A") snapToSector(0, "hotkey");
+  if (e.key === "2" || e.key === "s" || e.key === "S") snapToSector(1, "hotkey");
+  if (e.key === "3" || e.key === "d" || e.key === "D") snapToSector(2, "hotkey");
+});
+
+ui.saveForm.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!state.lastResult) return;
+  const tag = (ui.tagInput.value || "SKY").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3) || "SKY";
+  const res = BoothLeaderboard.saveEntry({
+    tag,
+    score: state.lastResult.score,
+    medianMs: state.lastResult.medianMs,
+    mapPct: state.lastResult.mapPct,
+    acc: state.lastResult.acc,
+    tierId: state.lastResult.tier.id,
+  });
+  renderLeaderboard();
+  ui.btnSave?.setAttribute("disabled", "true");
+  ui.saveMsg.textContent = res.rank ? `Saved! Booth Rank #${res.rank}` : "Benchmark saved!";
+});
+
+// Main 60Hz Loop
+let prevTs = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - prevTs) / 1000);
+  prevTs = ts;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+renderLeaderboard();
+requestAnimationFrame(loop);

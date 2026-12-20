@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CLUTCH ABOVE THE CLOUDS — 60-Second Esports Booth Arcade</title>
-  <meta name="description" content="Cloud9 x JetBrains Sky's The Limit Hackathon 2026 — Category 3 Event Mini Game. 60-second anime esports reflex arcade with bespoke sky arena & tactical drones.">
-  <link rel="stylesheet" href="./ui/styles.css">
+  <title>SKYLINE TACTICAL: DUAL-FOCUS 60 — Esports Aim &amp; Minimap Warmup</title>
+  <meta name="description" content="60-second VALORANT Flick-Aim (ms) + League of Legends Minimap Camera-Snap (Map Awareness %) esports pre-match warmup &amp; booth challenge. Cloud9 x JetBrains Hackathon 2026.">
+  <link rel="stylesheet" href="./ui/styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="badge-c9">SKY ARCADE</div>
+      <div class="badge-sky">SKYLINE TACTICAL</div>
       <div>
-        <h1>CLUTCH ABOVE THE CLOUDS</h1>
-        <small>60-Second Booth Reflex Challenge · Category 3 Event Mini Game (MIT Open Source)</small>
+        <h1>DUAL-FOCUS 60 — AIM &amp; MINIMAP WARMUP</h1>
+        <small>60s Esports Pre-Match Reflex &amp; Radar Camera-Snap Challenge · Category 3 Event Mini Game (MIT)</small>
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-mute" class="pill-btn">SFX: ON</button>
-      <a class="pill-btn" href="./AI_SHOWCASE.md">AI_SHOWCASE.md</a>
+      <button id="btn-mute" class="pill-btn" type="button">SFX: ON</button>
+      <a class="pill-btn" href="./AI_SHOWCASE.md" target="_blank">AI_SHOWCASE.md</a>
       <a class="pill-btn" href="https://github.com/rokjin001/rokjin001.github.io/tree/main/clutch-above-the-clouds" target="_blank">GitHub Repo ↗</a>
     </div>
   </header>
@@ -26,63 +26,138 @@
   <main class="shell">
     <section>
       <div class="hud">
-        <div class="hud-box"><label>Score</label><strong id="hud-score">0</strong></div>
-        <div class="hud-box"><label>Time Left</label><strong id="hud-time">60.0s</strong><div id="hud-phase">SKY ARENA</div></div>
-        <div class="hud-box"><label>Combo</label><strong id="hud-combo">0 (x1)</strong></div>
-        <div class="hud-box"><label>Jet Altitude</label><div class="alt-track"><div id="hud-alt-fill"></div></div></div>
+        <div class="hud-box">
+          <label>Tactical Score</label>
+          <strong id="hud-score">0</strong>
+          <div id="hud-combo" class="hud-sub">COMBO 0 (1×)</div>
+        </div>
+        <div class="hud-box">
+          <label>Match Clock</label>
+          <strong id="hud-time">60.0s</strong>
+          <div><span id="hud-phase">PHASE 1 · FLICK CALIBRATION</span></div>
+        </div>
+        <div class="hud-box">
+          <label>Median Flick (ms)</label>
+          <strong id="hud-ms">-- ms</strong>
+          <div id="hud-acc" class="hud-sub">ACC 100% · HS 0%</div>
+        </div>
+        <div class="hud-box" id="hud-map-box">
+          <label>Map Awareness</label>
+          <strong id="hud-map">100%</strong>
+          <div id="hud-flanks" class="hud-sub">RADAR CLEAR</div>
+        </div>
+        <div class="hud-box">
+          <label>Sector Integrity</label>
+          <strong id="hud-integrity-txt">100%</strong>
+          <div class="integrity-track"><div id="hud-integrity-fill"></div></div>
+        </div>
       </div>
 
-      <div class="stage-wrap">
+      <div id="stage-wrap" class="stage-wrap">
         <canvas id="arena" width="960" height="560"></canvas>
 
+        <!-- Start Modal -->
         <div id="overlay-start" class="overlay">
           <div class="modal">
-            <img src="./assets/jet.png" alt="Sky Interceptor Jet" style="height:68px;margin-bottom:8px;">
-            <h2>CLUTCH ABOVE THE CLOUDS</h2>
-            <p>Lock onto tactical sky drones to climb altitude and stack up to an <strong>8× Combo Multiplier</strong>. Dodge purple <strong>EMP Mines</strong> and survive the final 12-second <strong>OVERTIME CLUTCH (2×)</strong>!</p>
-            <button id="btn-play" class="btn-cta">PLAY 60s BOOTH RUN (SPACE)</button>
+            <img src="./assets/rank_radiant.png?v=3" alt="Sky Radiant Crest" style="height:76px;margin-bottom:4px;">
+            <h2>SKYLINE TACTICAL: DUAL-FOCUS 60</h2>
+            <p>Warm up the two real skills behind every <strong>VALORANT</strong> &amp; <strong>League of Legends</strong> clutch — 100% mouse-driven in 60 seconds.</p>
+            <div class="dual-pillars">
+              <div class="pillar-card">
+                <span class="pillar-title">1. FLICK AIM &amp; HEADSHOTS (ms)</span>
+                Click targets in view. Hit the glowing center optic for a <strong>1.5× Headshot Crit</strong>. Hold fire on green Ally Beacons!
+              </div>
+              <div class="pillar-card">
+                <span class="pillar-title">2. MINIMAP CAMERA-SNAP (%)</span>
+                Watch the bottom-right <strong>Tactical Radar</strong>! Click any red pulsing sector on the minimap to <strong>whip-pan snap</strong> &amp; stop flankers.
+              </div>
+            </div>
+            <button id="btn-play" class="btn-cta" type="button">START 60s WARMUP (SPACE / CLICK)</button>
           </div>
         </div>
 
+        <!-- Post-Match Esports Telemetry Card -->
         <div id="overlay-over" class="overlay hidden">
           <div class="modal">
-            <h2 id="over-title">1v5 CLUTCH COMPLETE!</h2>
-            <div class="clutch-card">
-              <div id="card-grade" class="grade-box">S+</div>
-              <div class="stats-mini">
-                <div><span>SCORE</span><strong id="card-score">0</strong></div>
-                <div><span>ACCURACY</span><strong id="card-acc">0%</strong></div>
-                <div><span>MAX COMBO</span><strong id="card-combo">0x</strong></div>
-                <div><span>SURVIVED</span><strong id="card-time">60.0s</strong></div>
+            <div style="font-size:11px;color:#7dd3fc;font-weight:800;letter-spacing:0.1em;">POST-MATCH ESPORTS TELEMETRY · BOOTH BENCHMARK</div>
+            <h2 id="over-title">WARMUP COMPLETE!</h2>
+            <div class="telemetry-card">
+              <div class="rank-showcase">
+                <img id="card-tier-img" src="./assets/rank_gold.png?v=3" alt="Earned Rank Crest">
+                <span id="card-tier-name">GOLD STRIKER</span>
+              </div>
+              <div class="telemetry-grid">
+                <div class="t-stat"><span>FINAL SCORE</span><strong id="card-score">0</strong></div>
+                <div class="t-stat"><span>MEDIAN FLICK</span><strong id="card-ms">-- ms</strong></div>
+                <div class="t-stat"><span>SHOT ACCURACY</span><strong id="card-acc">0%</strong></div>
+                <div class="t-stat"><span>MAP AWARENESS</span><strong id="card-map">100%</strong></div>
+                <div class="t-stat"><span>HEADSHOT RATE</span><strong id="card-hs">0%</strong></div>
+                <div class="t-stat"><span>ACTIONS / MIN</span><strong id="card-apm">0 APM</strong></div>
               </div>
             </div>
-            <div id="card-seed" style="font-size:11px;color:#94a3b8;margin-bottom:10px;">SEED #202609</div>
             <form id="save-score-form" class="save-row">
-              <input id="player-tag" maxlength="3" placeholder="TAG" value="SKY" aria-label="3-letter booth tag">
-              <button id="btn-save-score" type="submit" class="pill-btn">SAVE TO LEADERBOARD</button>
+              <input id="player-tag" maxlength="3" placeholder="TAG" value="SKY" aria-label="3-letter player tag">
+              <button id="btn-save-score" type="submit" class="pill-btn">SAVE BENCHMARK</button>
             </form>
-            <div id="save-msg" style="font-size:12px;color:#4ade80;margin-bottom:12px;"></div>
-            <button id="btn-retry" class="btn-cta">PLAY AGAIN (SPACE)</button>
+            <div id="save-msg" style="font-size:12px;color:#34d399;min-height:16px;margin-bottom:8px;"></div>
+            <button id="btn-retry" class="btn-cta" type="button">INSTANT REPLAY (SPACE)</button>
           </div>
         </div>
+      </div>
+
+      <div class="sector-bar" aria-label="Camera Sector Quick Switch">
+        <button class="sector-pill" data-sector="0" id="pill-sec-0" type="button">
+          <span>◀ SECTOR A · SKY HANGAR</span><small>[CLICK MINIMAP / 1]</small>
+        </button>
+        <button class="sector-pill active" data-sector="1" id="pill-sec-1" type="button">
+          <span>● SECTOR MID · SPIRE PLAZA</span><small>[CLICK MINIMAP / 2]</small>
+        </button>
+        <button class="sector-pill" data-sector="2" id="pill-sec-2" type="button">
+          <span>SECTOR B · ORBITAL RELAY ▶</span><small>[CLICK MINIMAP / 3]</small>
+        </button>
       </div>
     </section>
 
     <aside class="side-panel">
       <h3>BOOTH LEADERBOARD (TOP 10)</h3>
-      <p class="sub">Balanced via 3,000 automated AI playtests.</p>
+      <p class="sub">Score · Median Flick (ms) · Map Awareness (%)</p>
       <div id="leaderboard-list"></div>
-      <hr style="border:none;border-top:1px solid #1b3d5f;margin:14px 0;">
+
+      <hr style="border:none;border-top:1px solid #1a3a5c;margin:13px 0;">
       <h3>TACTICAL TARGET INTEL</h3>
-      <div style="display:grid;gap:8px;font-size:12px;margin-top:8px;">
-        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_scout.png" alt="Scout" style="width:36px;"><div><strong style="color:#7dd3fc;">Cyan Scout</strong><div style="color:#94a3b8;">+120 pts · Steady climb</div></div></div>
-        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_gold.png" alt="Gold" style="width:36px;"><div><strong style="color:#fde047;">Gold Blitz</strong><div style="color:#94a3b8;">+320 pts · +12% Altitude!</div></div></div>
-        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_boss.png" alt="Boss" style="width:36px;"><div><strong style="color:#fda4af;">Overtime Core</strong><div style="color:#94a3b8;">+420 pts ×2 in Final 12s!</div></div></div>
-        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_emp.png" alt="EMP" style="width:36px;"><div><strong style="color:#e879f9;">EMP Mine (DODGE!)</strong><div style="color:#94a3b8;">Don't shoot! -300 &amp; jams combo</div></div></div>
+      <div class="intel-list">
+        <div class="intel-item">
+          <img src="./assets/target_striker.png?v=3" alt="Precision Striker">
+          <div>
+            <strong style="color:#7dd3fc;">Precision Striker Bot</strong>
+            <div style="color:#94a3b8;">+135 pts · Center optic = <strong>1.5× Headshot</strong></div>
+          </div>
+        </div>
+        <div class="intel-item">
+          <img src="./assets/target_flick.png?v=3" alt="Micro-Flick Core">
+          <div>
+            <strong style="color:#fde047;">Gold Micro-Flick Core</strong>
+            <div style="color:#94a3b8;">+240 pts · High-speed reflex (&le;260ms fast bonus)</div>
+          </div>
+        </div>
+        <div class="intel-item">
+          <img src="./assets/target_flanker.png?v=3" alt="Crimson Flanker">
+          <div>
+            <strong style="color:#fda4af;">Crimson Flanker (MINIMAP!)</strong>
+            <div style="color:#94a3b8;">Pings off-screen radar! Snap &amp; clear (+380 + snap bonus)</div>
+          </div>
+        </div>
+        <div class="intel-item">
+          <img src="./assets/target_friendly.png?v=3" alt="Friendly Beacon">
+          <div>
+            <strong style="color:#6ee7b7;">Ally Shield Beacon (HOLD FIRE)</strong>
+            <div style="color:#94a3b8;">Trigger discipline! Hold fire (+100 · shooting = -250)</div>
+          </div>
+        </div>
       </div>
     </aside>
   </main>
 
-  <script type="module" src="./game/engine.js"></script>
+  <script type="module" src="./game/engine.js?v=3"></script>
 </body>
 </html>

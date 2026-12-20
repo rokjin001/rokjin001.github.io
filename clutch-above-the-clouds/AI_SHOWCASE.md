@@ -1,32 +1,48 @@
-# AI_SHOWCASE.md — How Our 4-Agent AI Org Built & Balanced *CLUTCH ABOVE THE CLOUDS*
+# AI_SHOWCASE.md — 4-Agent Esports Design Pivot & 3,000-Run Telemetry Calibration
 
-> Prepared for the **$1,000 "Best AI-Powered Workflow Story"** bonus prize — **Cloud9 × JetBrains: Sky's The Limit Hackathon 2026** (Category 3: Event Mini Game).
+**Project:** `SKYLINE TACTICAL: DUAL-FOCUS 60`  
+**Hackathon:** Cloud9 × JetBrains — *Sky's The Limit Hackathon 2026* (Category 3: Event Mini Game + Best AI-Powered Workflow Story)  
+**Live Booth Playable URL:** https://rokjin001.github.io/clutch-above-the-clouds/  
+**JetBrains IDE Tooling:** JetBrains PyCharm Professional `2024.3.1.1` (Python Monte Carlo playtest balancer `tools/playtest_sim.py`, border flood-fill sprite alpha-matting pipeline `tools/cut_sprites.py`, and ES Module web runtime)
 
-## 1. The Multi-Agent Workflow (Built Like a Mini Esports Org)
-Instead of prompting a single model to dump a monolithic HTML file, we operated a structured 4-role AI workflow alongside JetBrains tooling:
+---
 
-| Role | Responsibilities | Concrete Output |
-|---|---|---|
-| **Strategy / Game Design (CSO)** | Booth fan psychology, 60s replay hook, Clutch Card grading | Designed 1-hand mouse loop, cloud-drift arena, and 10s Overtime Clutch |
-| **Technical Architecture & Compliance (CTO)** | Official Devpost rule audit, deterministic 60Hz PRNG, audio hygiene | Separated `game/`, `audio/`, `storage/`, `ui/`, `tools/`; eliminated audio drones |
-| **Lead Implementation & QA (CEO)** | Canvas 60fps engine, 3,000-run Python balance simulator, visual QA | Built playable kiosk app + ran automated difficulty tuning |
-| **JetBrains IDE Workflow** | Project inspection, Python simulator profiling & JS refactoring | Verified clean modular ES modules and reproducible Python balance script |
+## 1. Honest Design Story: Why Our First Prototype Failed — And How a 4-Agent Esports Huddle Fixed It
 
-## 2. Data-Driven Difficulty Balancing via 3,000 Automated AI Playtests
-Rather than guessing spawn rates and altitude penalties by hand, we wrote [`tools/playtest_sim.py`](./tools/playtest_sim.py) to simulate **1,000 seeded 60-second runs per skill tier** (3,000 runs total across *Beginner*, *Casual Booth Fan*, and *Esports Pro*).
+Our first prototype was a generic 60-second target clicker reskinned with sky-jet sprites. During human playtesting, our Board Director immediately called out the flaw:
 
-### Iteration 1 (Too Easy — Low Booth Replay Tension)
-- `hit_altitude_gain = 7.5`, `miss_altitude_loss = 11.0`, `min_lifetime = 0.82s`
-- **Result**: Beginners cleared **90.8%** of runs (`58.4s` avg) and Casual Fans cleared **99.9%** — almost nobody felt clutch pressure.
+> *"How does clicking floating drones actually warm up an esports player before a match? Real esports requires split-second target flicking, precision aim, AND fast minimap camera movement to read off-screen flanks."*
 
-### Iteration 2 (Tuned Booth Sweet Spot — Shipped in `game/engine.js`)
-- `hit_altitude_gain = 3.8`, `miss_altitude_loss = 16.0`, `expire_altitude_loss = 14.5`, `min_lifetime = 0.62s`
-- **Result** (full output saved in [`tools/balance_report.json`](./tools/balance_report.json)):
+Instead of patching visuals solo, we convened a structured **4-Agent Multi-Model Design Huddle** where each agent critiqued the prototype from a distinct discipline:
 
-| Simulated Player Profile | Avg Survival | 60s Clear Rate | Avg Score | Avg Max Combo |
-|---|---:|---:|---:|---:|
-| **Beginner** (`620ms` reaction, 72% acc) | `24.4s` | `0.0%` | `5,445` | `7.2×` |
-| **Casual Booth Fan** (`440ms` reaction, 84% acc) | **`53.4s`** | **`64.1%`** | `28,206` | `16.4×` |
-| **Esports Pro** (`280ms` reaction, 94% acc) | `60.0s` | `100.0%` | `85,261` | `38.6×` |
+1. **Product & Esports UX Strategist (Claude CLI):** Identified the bridge between tactical shooters (*VALORANT* flick-aim + headshot discipline) and MOBAs (*League of Legends* peripheral minimap awareness + fast camera snapping), proposing a unified 3-sector panoramic arena (`2880 × 560`) with a live post-match telemetry scorecard (`Median Flick ms`, `Shot Accuracy %`, `Map Awareness %`, `APM`).
+2. **Systems & Compliance Architect (OpenAI Codex CLI):** Verified all official Cloud9 × JetBrains rules (100% original IP/art with zero unauthorized third-party logos, MIT open-source repo, JetBrains PyCharm workflow) and architected the `performance.now()` reaction-time sampler, `140ms` cubic-out camera whip-pan, and `3,000-run` Python Monte Carlo difficulty balancer (`tools/playtest_sim.py`).
+3. **First-Time Player UX Reviewer (Muse Web Side-Chat):** Enforced **mouse-first unified controls** (eliminating mandatory `WASD` / `QWE` keyboard clutter for convention booth visitors — click targets in view to shoot, click pulsing off-screen radar sectors directly on the bottom-right **Tactical Minimap** to whip-pan snap the camera, with optional `1/2/3` or `A/S/D` hotkeys for PC pros) and designed the **zero-text 4-phase 60-second onboarding curve** (`0–10s` Flick Calibration → `10–20s` Guided Minimap Snap Drill → `20–48s` Dual-Focus Live → `48–60s` Final 12s Clutch Overdrive `2×`).
+4. **Lead Engineering & Visual Pipeline Agent (Google Antigravity in JetBrains PyCharm):** Generated and alpha-matted **14 bespoke visual assets** (3 distinct 16:9 sky-facility sector arenas, 1 top-down orthographic tactical radar blueprint, 4 cel-shaded combat/ally drones, and 6 progressive esports rank crests), visually QA'd every cut PNG on a dark-slate contact sheet to eliminate white fringe, and implemented the 60fps HTML5 Canvas + layered Web Audio engine.
 
-**Why this matters for a live Cloud9 booth**: Casual fans reach the final 10-second **OVERTIME CLUTCH** on most runs (`53.4s` avg, `64.1%` clear), creating maximum crowd excitement and "one more 60-second try!" replayability, while esports pros can chase `S+` scores above 80,000.
+---
+
+## 2. Quantitative AI Balancing: 3,000 Simulated Dual-Focus Runs in PyCharm
+
+To ensure a first-time convention booth visitor enjoys a full 60-second adrenaline rush while high-elo players still face a genuine dual-focus skill ceiling, we wrote [`tools/playtest_sim.py`](./tools/playtest_sim.py) in **JetBrains PyCharm Professional 2024.3.1.1**.
+
+The simulator models **both** Gaussian flick-aim reaction latency (`ms` + headshot bullseye ratio + green-ally trigger discipline) **and** peripheral minimap radar-check latency (`ms`) across **3,000 full 60-second runs** (`1,000` runs per player archetype). Our first simulation pass revealed that our initial `GOLD STRIKER` threshold (`9,800` pts) placed `98.8%` of casual visitors straight into Gold. Using the simulation telemetry ([`tools/balance_report.json`](./tools/balance_report.json)), we recalibrated all 6 rank gates into a clean competitive bell curve:
+
+| Player Archetype (1,000 Runs Each) | 60s Survival | Avg Score | Median Flick | Map Awareness | Primary Earned Tier Distribution |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Casual Booth Visitor** | `96.1%` | `20,201` | `511 ms` | `46.8%` | `41.0%` Silver · `57.5%` Gold · `1.5%` Bronze |
+| **Ranked Esports Grinder** | `100.0%` | `34,969` | `345 ms` | `74.0%` | `27.1%` Gold · `58.7%` Diamond · `14.2%` Apex |
+| **Pro Stage Warmup** | `100.0%` | `75,559` | `232 ms` | `92.2%` | `67.3%` **SKY RADIANT** · `31.3%` Apex |
+
+---
+
+## 3. Automated Sprite Alpha-Matting & Visual QA Pipeline (`tools/cut_sprites.py`)
+
+Standard luminance threshold cutouts often chew into white sci-fi armor highlights or eat translucent emerald energy rings. In [`tools/cut_sprites.py`](./tools/cut_sprites.py), we engineered a **max-channel distance-from-white border flood-fill with 2px background color decontamination** and connected-component island filtering (`<150px` speck removal), outputting a dark-slate QA contact sheet before shipping a single sprite to production.
+
+---
+
+## 4. Transparency & Licensing
+
+- **100% Original Assets & Branding:** All 14 visual assets, layered Web Audio procedural SFX transients, and ES Module source files were created specifically for this hackathon under the **MIT License**, with zero third-party copyrighted game assets or unauthorized trademarks.
+- **Zero External Runtime Dependencies:** Runs instantaneously at 60fps in any modern desktop or booth kiosk browser with offline `localStorage` Top-10 Leaderboard persistence.

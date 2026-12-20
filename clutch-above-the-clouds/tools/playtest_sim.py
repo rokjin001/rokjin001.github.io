@@ -1,100 +1,216 @@
 """
-1,000-Run Automated AI Playtest Difficulty Balancer for CLUTCH ABOVE THE CLOUDS.
-Simulates Beginner, Casual Booth Fan, and Pro Esports reaction profiles across 60s (3,600 ticks @ 60Hz)
-to tune target spawn cadence, shrink rate, and final-10s OVERTIME CLUTCH pressure.
+3,000-Run Automated Dual-Focus Esports Balance Simulator for SKYLINE TACTICAL: DUAL-FOCUS 60.
+Models both VALORANT-style Flick Reaction (ms + Headshot %) and League-style Peripheral Minimap
+Radar Check Latency (ms) across 3 player archetypes (1,000 runs each = 3,000 runs) to calibrate
+Sector Integrity survival, 60-second Phase 1-4 pacing, and 6 Booth Benchmark Tiers.
 """
 import json
-import math
+from pathlib import Path
 import random
+import statistics
 from dataclasses import dataclass, asdict
 
+
 @dataclass
-class BalanceConfig:
+class DualFocusConfig:
     round_seconds: float = 60.0
-    overtime_start: float = 50.0
-    base_spawn_interval: float = 0.88
-    min_spawn_interval: float = 0.36
-    base_radius: float = 44.0
-    min_radius: float = 24.0
-    base_lifetime: float = 1.45
-    min_lifetime: float = 0.62
-    max_altitude: float = 100.0
-    start_altitude: float = 55.0
-    hit_altitude_gain: float = 3.8
-    miss_altitude_loss: float = 16.0
-    expire_altitude_loss: float = 14.5
+    overdrive_start: float = 48.0
+    start_integrity: float = 100.0
+    flank_breach_loss: float = 13.0
+    expire_loss: float = 7.5
+    miss_loss: float = 4.5
+    ally_hit_loss: float = 10.0
+    main_hit_heal: float = 2.8
+    flank_clear_heal: float = 6.5
+
 
 PROFILES = {
-    "Beginner": {"reaction_mean": 0.62, "reaction_sd": 0.14, "accuracy": 0.72},
-    "Casual_Booth_Fan": {"reaction_mean": 0.44, "reaction_sd": 0.10, "accuracy": 0.84},
-    "Esports_Pro": {"reaction_mean": 0.28, "reaction_sd": 0.06, "accuracy": 0.94},
+    "Casual_Booth_Visitor": {
+        "flick_mean_ms": 510,
+        "flick_sd_ms": 115,
+        "shot_acc": 0.76,
+        "headshot_rate": 0.22,
+        "radar_check_mean_ms": 1850,
+        "radar_check_sd_ms": 520,
+        "radar_notice_prob": 0.64,
+        "discipline_prob": 0.84,
+    },
+    "Ranked_Esports_Grinder": {
+        "flick_mean_ms": 345,
+        "flick_sd_ms": 72,
+        "shot_acc": 0.87,
+        "headshot_rate": 0.41,
+        "radar_check_mean_ms": 1050,
+        "radar_check_sd_ms": 290,
+        "radar_notice_prob": 0.85,
+        "discipline_prob": 0.93,
+    },
+    "Pro_Stage_Warmup": {
+        "flick_mean_ms": 232,
+        "flick_sd_ms": 44,
+        "shot_acc": 0.95,
+        "headshot_rate": 0.62,
+        "radar_check_mean_ms": 620,
+        "radar_check_sd_ms": 160,
+        "radar_notice_prob": 0.97,
+        "discipline_prob": 0.98,
+    },
 }
 
-def simulate_run(cfg: BalanceConfig, profile: dict, seed: int):
+
+def eval_tier(score: int, map_pct: float, med_ms: float, cleared: bool) -> str:
+    if cleared and score >= 58000 and map_pct >= 85 and med_ms <= 285:
+        return "SKY RADIANT"
+    if score >= 40000 and map_pct >= 75 and med_ms <= 360:
+        return "APEX COMMANDER"
+    if score >= 28000 and map_pct >= 62 and med_ms <= 430:
+        return "DIAMOND TACTICIAN"
+    if score >= 19500:
+        return "GOLD STRIKER"
+    if score >= 11500:
+        return "SILVER VANGUARD"
+    return "BRONZE RECRUIT"
+
+
+def simulate_run(cfg: DualFocusConfig, prof: dict, seed: int) -> dict:
     rng = random.Random(seed)
-    t = 0.0
-    alt = cfg.start_altitude
+    t = 0.35
+    next_flank = 10.3
+    integrity = cfg.start_integrity
     score = 0
     combo = 0
     max_combo = 0
+    shots = 0
     hits = 0
-    misses = 0
-    survived = 0.0
+    headshots = 0
+    flick_ms_list = []
+    flanks_spawned = 0
+    flanks_cleared = 0
 
-    while t < cfg.round_seconds and alt > 0:
+    while t < cfg.round_seconds and integrity > 0:
+        overdrive = t >= cfg.overdrive_start
         progress = t / cfg.round_seconds
-        overtime = t >= cfg.overtime_start
-        spawn_dt = cfg.base_spawn_interval - (cfg.base_spawn_interval - cfg.min_spawn_interval) * (progress ** 1.15)
-        if overtime:
-            spawn_dt *= 0.82
-        life = cfg.base_lifetime - (cfg.base_lifetime - cfg.min_lifetime) * progress
-        if overtime:
-            life *= 0.85
+        od_mult = 2 if overdrive else 1
 
-        react = max(0.14, rng.gauss(profile["reaction_mean"], profile["reaction_sd"]))
-        if react <= life and rng.random() < profile["accuracy"]:
-            hits += 1
-            combo += 1
-            max_combo = max(max_combo, combo)
-            mult = min(8, 1 + combo // 4)
-            speed_bonus = int(max(0, (life - react) / life) * 120)
-            score += (100 + speed_bonus) * mult * (2 if overtime else 1)
-            alt = min(cfg.max_altitude, alt + cfg.hit_altitude_gain)
+        # Process off-screen minimap flanker event if scheduled
+        if t >= next_flank:
+            flanks_spawned += 1
+            flank_window_ms = 4400 if t < 20 else (3000 if overdrive else 3500)
+            noticed = rng.random() < prof["radar_notice_prob"]
+            snap_ms = max(260, rng.gauss(prof["radar_check_mean_ms"], prof["radar_check_sd_ms"]))
+            flick_ms = max(110, rng.gauss(prof["flick_mean_ms"], prof["flick_sd_ms"]))
+
+            if noticed and (snap_ms + flick_ms) <= flank_window_ms and rng.random() < prof["shot_acc"]:
+                shots += 1
+                hits += 1
+                flanks_cleared += 1
+                combo += 1
+                max_combo = max(max_combo, combo)
+                hs = rng.random() < prof["headshot_rate"]
+                if hs:
+                    headshots += 1
+                flick_ms_list.append(flick_ms)
+                snap_bonus = 160 if snap_ms < 950 else 110
+                combo_mult = min(4.0, 1.0 + (combo // 5) * 0.5)
+                fast_bonus = 75 if flick_ms <= 260 else 0
+                pts = round((380 * (1.5 if hs else 1.0) + fast_bonus) * combo_mult * od_mult)
+                score += snap_bonus + pts
+                integrity = min(100.0, integrity + cfg.flank_clear_heal)
+            else:
+                combo = 0
+                integrity -= cfg.flank_breach_loss
+
+            flank_gap = 4.6 if t < 20 else (2.85 if overdrive else 4.2 - progress * 0.9)
+            next_flank = t + flank_gap
+
+        if integrity <= 0:
+            break
+
+        # Main viewport target
+        roll = rng.random()
+        is_ally = (t >= 20.0) and (roll < 0.14)
+        is_flick = (not is_ally) and (roll < (0.52 if overdrive else 0.34))
+
+        if is_ally:
+            if rng.random() < prof["discipline_prob"]:
+                score += 100
+            else:
+                shots += 1
+                combo = 0
+                score = max(0, score - 250)
+                integrity -= cfg.ally_hit_loss
         else:
-            misses += 1
-            combo = 0
-            alt -= cfg.expire_altitude_loss if react > life else cfg.miss_altitude_loss
+            life_ms = max(880, ((1380 if is_flick else 1650) - progress * 420))
+            flick_ms = max(105, rng.gauss(prof["flick_mean_ms"], prof["flick_sd_ms"]))
+            if flick_ms <= life_ms:
+                shots += 1
+                if rng.random() < prof["shot_acc"]:
+                    hits += 1
+                    combo += 1
+                    max_combo = max(max_combo, combo)
+                    hs = rng.random() < prof["headshot_rate"]
+                    if hs:
+                        headshots += 1
+                    flick_ms_list.append(flick_ms)
+                    base_pts = 240 if is_flick else 135
+                    combo_mult = min(4.0, 1.0 + (combo // 5) * 0.5)
+                    fast_bonus = 75 if flick_ms <= 260 else 0
+                    score += round((base_pts * (1.5 if hs else 1.0) + fast_bonus) * combo_mult * od_mult)
+                    integrity = min(100.0, integrity + cfg.main_hit_heal)
+                else:
+                    combo = 0
+                    integrity -= cfg.miss_loss
+            else:
+                combo = 0
+                integrity -= cfg.expire_loss
 
-        t += spawn_dt
-        survived = min(cfg.round_seconds, t)
+        base_gap = 0.86 if t < 10 else (0.96 if t < 20 else (0.56 if overdrive else 0.76 - progress * 0.16))
+        t += max(0.46, base_gap)
 
+    survived = min(cfg.round_seconds, t)
+    cleared = integrity > 0 and survived >= cfg.round_seconds
+    med_ms = round(statistics.median(flick_ms_list)) if flick_ms_list else 560
+    map_pct = round((flanks_cleared / max(1, flanks_spawned)) * 100, 1)
+    acc_pct = round((hits / max(1, shots)) * 100, 1)
+    tier = eval_tier(score, map_pct, med_ms, cleared)
     return {
         "survived": survived,
-        "cleared": alt > 0 and survived >= cfg.round_seconds,
+        "cleared": cleared,
         "score": score,
-        "max_combo": max_combo,
-        "accuracy": round(hits / max(1, hits + misses) * 100, 1),
+        "median_flick_ms": med_ms,
+        "map_awareness_pct": map_pct,
+        "accuracy_pct": acc_pct,
+        "tier": tier,
     }
 
+
 def main():
-    cfg = BalanceConfig()
-    report = {"config": asdict(cfg), "runs_per_profile": 1000, "profiles": {}}
+    cfg = DualFocusConfig()
+    report = {
+        "game": "SKYLINE TACTICAL: DUAL-FOCUS 60",
+        "total_simulated_runs": 3000,
+        "runs_per_profile": 1000,
+        "config": asdict(cfg),
+        "profiles": {},
+    }
     for name, prof in PROFILES.items():
-        runs = [simulate_run(cfg, prof, seed=10000 + i) for i in range(1000)]
-        avg_surv = sum(r["survived"] for r in runs) / len(runs)
-        clear_rate = sum(1 for r in runs if r["cleared"]) / len(runs) * 100
-        avg_score = sum(r["score"] for r in runs) / len(runs)
-        avg_combo = sum(r["max_combo"] for r in runs) / len(runs)
+        runs = [simulate_run(cfg, prof, seed=30000 + i) for i in range(1000)]
+        tiers = {}
+        for r in runs:
+            tiers[r["tier"]] = tiers.get(r["tier"], 0) + 1
         report["profiles"][name] = {
-            "avg_survival_sec": round(avg_surv, 2),
-            "clear_rate_pct": round(clear_rate, 1),
-            "avg_score": int(avg_score),
-            "avg_max_combo": round(avg_combo, 1),
+            "clear_rate_pct": round(sum(1 for r in runs if r["cleared"]) / 10.0, 1),
+            "avg_score": round(sum(r["score"] for r in runs) / len(runs)),
+            "avg_median_flick_ms": round(sum(r["median_flick_ms"] for r in runs) / len(runs)),
+            "avg_map_awareness_pct": round(sum(r["map_awareness_pct"] for r in runs) / len(runs), 1),
+            "avg_accuracy_pct": round(sum(r["accuracy_pct"] for r in runs) / len(runs), 1),
+            "tier_distribution": tiers,
         }
-    out_path = r"c:\Users\Pc\Desktop\유틸\UtilBox-Site\clutch-above-the-clouds\tools\balance_report.json"
+    out_path = Path(__file__).resolve().parent / "balance_report.json"
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
     print(json.dumps(report["profiles"], indent=2))
+
 
 if __name__ == "__main__":
     main()

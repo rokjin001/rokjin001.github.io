@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="3000-Run Dual-Focus Balance Sim" type="PythonConfigurationType" factoryName="Python">
+    <module name="clutch-above-the-clouds" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/tools/playtest_sim.py" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2" />
+  </configuration>
+</component>

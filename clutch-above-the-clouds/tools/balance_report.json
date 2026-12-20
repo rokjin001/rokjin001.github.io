@@ -1,38 +1,55 @@
 {
+  "game": "SKYLINE TACTICAL: DUAL-FOCUS 60",
+  "total_simulated_runs": 3000,
+  "runs_per_profile": 1000,
   "config": {
     "round_seconds": 60.0,
-    "overtime_start": 50.0,
-    "base_spawn_interval": 0.88,
-    "min_spawn_interval": 0.36,
-    "base_radius": 44.0,
-    "min_radius": 24.0,
-    "base_lifetime": 1.45,
-    "min_lifetime": 0.62,
-    "max_altitude": 100.0,
-    "start_altitude": 55.0,
-    "hit_altitude_gain": 3.8,
-    "miss_altitude_loss": 16.0,
-    "expire_altitude_loss": 14.5
+    "overdrive_start": 48.0,
+    "start_integrity": 100.0,
+    "flank_breach_loss": 13.0,
+    "expire_loss": 7.5,
+    "miss_loss": 4.5,
+    "ally_hit_loss": 10.0,
+    "main_hit_heal": 2.8,
+    "flank_clear_heal": 6.5
   },
-  "runs_per_profile": 1000,
   "profiles": {
-    "Beginner": {
-      "avg_survival_sec": 24.43,
-      "clear_rate_pct": 0.0,
-      "avg_score": 5445,
-      "avg_max_combo": 7.2
+    "Casual_Booth_Visitor": {
+      "clear_rate_pct": 96.1,
+      "avg_score": 20201,
+      "avg_median_flick_ms": 511,
+      "avg_map_awareness_pct": 46.8,
+      "avg_accuracy_pct": 76.5,
+      "tier_distribution": {
+        "SILVER VANGUARD": 410,
+        "GOLD STRIKER": 575,
+        "BRONZE RECRUIT": 15
+      }
     },
-    "Casual_Booth_Fan": {
-      "avg_survival_sec": 53.37,
-      "clear_rate_pct": 64.1,
-      "avg_score": 28206,
-      "avg_max_combo": 16.4
-    },
-    "Esports_Pro": {
-      "avg_survival_sec": 60.0,
+    "Ranked_Esports_Grinder": {
       "clear_rate_pct": 100.0,
-      "avg_score": 85261,
-      "avg_max_combo": 38.6
+      "avg_score": 34969,
+      "avg_median_flick_ms": 345,
+      "avg_map_awareness_pct": 74.0,
+      "avg_accuracy_pct": 87.8,
+      "tier_distribution": {
+        "GOLD STRIKER": 271,
+        "DIAMOND TACTICIAN": 587,
+        "APEX COMMANDER": 142
+      }
+    },
+    "Pro_Stage_Warmup": {
+      "clear_rate_pct": 100.0,
+      "avg_score": 75559,
+      "avg_median_flick_ms": 232,
+      "avg_map_awareness_pct": 92.2,
+      "avg_accuracy_pct": 95.5,
+      "tier_distribution": {
+        "APEX COMMANDER": 313,
+        "SKY RADIANT": 673,
+        "DIAMOND TACTICIAN": 12,
+        "GOLD STRIKER": 2
+      }
     }
   }
 }
