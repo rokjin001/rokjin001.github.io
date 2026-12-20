@@ -1,5 +1,5 @@
-import { TacticalAudio } from "../audio/sfx.js?v=6";
-import { BoothLeaderboard } from "../storage/leaderboard.js?v=6";
+import { TacticalAudio } from "../audio/sfx.js?v=7";
+import { BoothLeaderboard } from "../storage/leaderboard.js?v=7";
 
 const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");

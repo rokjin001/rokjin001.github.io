@@ -6,16 +6,16 @@
 const PENTATONIC_CENTS = [0, 200, 400, 700, 900, 1200, 1400, 1600];
 
 const WAV_MANIFEST = {
-  dryShot: "../assets/sfx_dry_shot.wav?v=6",
-  bodyThump: "../assets/sfx_body_thump.wav?v=6",
-  hitTick: "../assets/sfx_hit_tick.wav?v=6",
-  hsPunch: "../assets/sfx_hs_punch.wav?v=6",
-  hsDink: "../assets/sfx_hs_dink.wav?v=6",
-  flankKill: "../assets/sfx_flank_kill.wav?v=6",
-  allyHit: "../assets/sfx_ally_hit.wav?v=6",
+  dryShot: "../assets/sfx_dry_shot.wav?v=7",
+  bodyThump: "../assets/sfx_body_thump.wav?v=7",
+  hitTick: "../assets/sfx_hit_tick.wav?v=7",
+  hsPunch: "../assets/sfx_hs_punch.wav?v=7",
+  hsDink: "../assets/sfx_hs_dink.wav?v=7",
+  flankKill: "../assets/sfx_flank_kill.wav?v=7",
+  allyHit: "../assets/sfx_ally_hit.wav?v=7",
 };
 
-const BGM_URL = new URL("../assets/bgm_skyline_dnb.mp3?v=6", import.meta.url).href;
+const BGM_URL = new URL("../assets/bgm_skyline_dnb.mp3?v=7", import.meta.url).href;
 const LS_SFX = "stdf60.sfx_muted";
 const LS_BGM = "stdf60.bgm_muted";
 
@@ -140,34 +140,24 @@ export class TacticalAudio {
     this.sfxMuteGain.gain.setValueAtTime(this.muted ? 0 : 0.94, now);
     this.sfxMuteGain.connect(this.comp);
 
-    // Bus 2: Independent BGM Bus with SFX-Carve EQ + State LPF + Sidechain Ducking
+    // Bus 2: Clean BGM Bus (static SFX-carve EQ + ducking + smooth gain only — ZERO runtime filter sweeps or high-shelf boosts!)
     const carvePing = this.ctx.createBiquadFilter();
     carvePing.type = "peaking";
     carvePing.frequency.setValueAtTime(2200, now);
     carvePing.Q.setValueAtTime(1.0, now);
-    carvePing.gain.setValueAtTime(-5.0, now);
+    carvePing.gain.setValueAtTime(-4.5, now);
 
     const carveDink = this.ctx.createBiquadFilter();
     carveDink.type = "peaking";
     carveDink.frequency.setValueAtTime(4500, now);
     carveDink.Q.setValueAtTime(1.4, now);
-    carveDink.gain.setValueAtTime(-4.0, now);
-
-    this.bgmAirShelf = this.ctx.createBiquadFilter();
-    this.bgmAirShelf.type = "highshelf";
-    this.bgmAirShelf.frequency.setValueAtTime(6000, now);
-    this.bgmAirShelf.gain.setValueAtTime(0, now);
-
-    this.bgmLPF = this.ctx.createBiquadFilter();
-    this.bgmLPF.type = "lowpass";
-    this.bgmLPF.frequency.setValueAtTime(680, now);
-    this.bgmLPF.Q.setValueAtTime(0.7, now);
+    carveDink.gain.setValueAtTime(-3.5, now);
 
     this.bgmDuckGain = this.ctx.createGain();
     this.bgmDuckGain.gain.setValueAtTime(1.0, now);
 
     this.bgmStateGain = this.ctx.createGain();
-    this.bgmStateGain.gain.setValueAtTime(0.16, now);
+    this.bgmStateGain.gain.setValueAtTime(0.10, now);
 
     this.bgmMuteGain = this.ctx.createGain();
     this.bgmMuteGain.gain.setValueAtTime(this.bgmMuted ? 0 : 1.0, now);
@@ -175,8 +165,6 @@ export class TacticalAudio {
     this.bgmEntryNode = carvePing;
     carvePing
       .connect(carveDink)
-      .connect(this.bgmAirShelf)
-      .connect(this.bgmLPF)
       .connect(this.bgmDuckGain)
       .connect(this.bgmStateGain)
       .connect(this.bgmMuteGain)
@@ -239,33 +227,18 @@ export class TacticalAudio {
   }
 
   applyBgmPhase(phase) {
-    if (!this.ctx || !this.bgmLPF || !this.bgmStateGain || !this.bgmAirShelf) return;
+    if (!this.ctx || !this.bgmStateGain) return;
     const now = this.ctx.currentTime;
-
-    this.bgmLPF.frequency.cancelScheduledValues(now);
     this.bgmStateGain.gain.cancelScheduledValues(now);
-    this.bgmAirShelf.gain.cancelScheduledValues(now);
-
-    const curFreq = Math.max(200, this.bgmLPF.frequency.value || 680);
-    this.bgmLPF.frequency.setValueAtTime(curFreq, now);
     this.bgmStateGain.gain.setValueAtTime(this.bgmStateGain.gain.value, now);
-    this.bgmAirShelf.gain.setValueAtTime(this.bgmAirShelf.gain.value, now);
 
     if (phase === "active") {
-      // Arena doors open: muffled 680Hz expands to crisp 20kHz over 0.55s!
-      this.bgmLPF.frequency.exponentialRampToValueAtTime(20000, now + 0.55);
-      this.bgmStateGain.gain.linearRampToValueAtTime(0.24, now + 0.45);
-      this.bgmAirShelf.gain.linearRampToValueAtTime(0.0, now + 0.35);
+      this.bgmStateGain.gain.linearRampToValueAtTime(0.22, now + 0.35);
     } else if (phase === "overdrive") {
-      // Final 12s Clutch Overdrive: subtle +2.2dB energy lift & +3.5dB 6kHz hi-hat air!
-      this.bgmLPF.frequency.exponentialRampToValueAtTime(20000, now + 0.25);
-      this.bgmStateGain.gain.linearRampToValueAtTime(0.31, now + 1.1);
-      this.bgmAirShelf.gain.linearRampToValueAtTime(3.5, now + 1.1);
+      this.bgmStateGain.gain.linearRampToValueAtTime(0.27, now + 0.8);
     } else {
-      // "lobby" / Post-Match Telemetry Card: cool VALORANT/Apex muffled lounge beat (680Hz)
-      this.bgmLPF.frequency.exponentialRampToValueAtTime(680, now + 0.38);
-      this.bgmStateGain.gain.linearRampToValueAtTime(0.16, now + 0.38);
-      this.bgmAirShelf.gain.linearRampToValueAtTime(0.0, now + 0.3);
+      // Quiet clean fade on Post-Match Scorecard (no filter sweep artifacts!)
+      this.bgmStateGain.gain.linearRampToValueAtTime(0.08, now + 0.4);
     }
   }
 
@@ -526,29 +499,29 @@ export class TacticalAudio {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(1046.5, now);
-    g.gain.setValueAtTime(0.08, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.frequency.setValueAtTime(520, now);
+    g.gain.setValueAtTime(0.04, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
     osc.connect(g).connect(this.sfxMuteGain);
     osc.start(now);
-    osc.stop(now + 0.045);
+    osc.stop(now + 0.032);
   }
 
   playTierReveal(highTier = true) {
     const ctx = this.ensure();
     if (!ctx) return;
-    const notes = highTier ? [523.25, 659.25, 783.99, 1046.5, 1318.51] : [392.0, 493.88, 587.33, 783.99];
+    const notes = highTier ? [440, 554.37, 659.25, 880] : [392.0, 493.88, 587.33];
     notes.forEach((f, idx) => {
-      const t = ctx.currentTime + idx * 0.075;
+      const t = ctx.currentTime + idx * 0.08;
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = "triangle";
+      osc.type = "sine";
       osc.frequency.setValueAtTime(f, t);
-      g.gain.setValueAtTime(0.18, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
       osc.connect(g).connect(this.sfxMuteGain);
       osc.start(t);
-      osc.stop(t + 0.25);
+      osc.stop(t + 0.19);
     });
   }
 }
