@@ -1,7 +1,6 @@
 import { ArcadeAudio } from "../audio/sfx.js";
 import { BoothLeaderboard } from "../storage/leaderboard.js";
 
-// Deterministic PRNG (Mulberry32) so seeded booth runs & replays are 100% reproducible
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -12,37 +11,61 @@ function mulberry32(seed) {
   };
 }
 
-// Tuned via 3,000-run automated AI playtest simulation (tools/playtest_sim.py)
 const CFG = {
   roundSec: 60.0,
-  overtimeStart: 50.0,
-  baseSpawn: 0.88,
+  overtimeStart: 48.0,
+  baseSpawn: 0.85,
   minSpawn: 0.36,
-  baseRadius: 44,
-  minRadius: 24,
-  baseLife: 1.45,
-  minLife: 0.62,
-  startAlt: 55,
+  baseRadius: 48,
+  minRadius: 30,
+  baseLife: 1.50,
+  minLife: 0.72,
+  startAlt: 58,
   maxAlt: 100,
-  hitAltGain: 3.8,
-  missAltLoss: 16.0,
-  expireAltLoss: 14.5,
+  hitAltGain: 4.0,
+  missAltLoss: 14.0,
+  expireAltLoss: 12.5,
+  empAltLoss: 18.0,
 };
+
+const DRONE_TYPES = {
+  scout: { sprite: "scout", basePts: 120, color: "#38bdf8", ring: "#7dd3fc", altGain: 4.0, hazard: false, scale: 1.0 },
+  gold:  { sprite: "gold",  basePts: 320, color: "#facc15", ring: "#fde047", altGain: 12.0, hazard: false, scale: 0.92 },
+  boss:  { sprite: "boss",  basePts: 420, color: "#f43f5e", ring: "#fda4af", altGain: 7.5, hazard: false, scale: 1.15 },
+  emp:   { sprite: "emp",   basePts: -300, color: "#c084fc", ring: "#e879f9", altGain: -18.0, hazard: true, scale: 0.95 },
+};
+
+function loadImg(src) {
+  const im = new Image();
+  im.src = src;
+  return im;
+}
 
 export class ClutchGame {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.audio = new ArcadeAudio();
-    this.state = "ATTRACT"; // ATTRACT | PLAYING | OVER
+    this.state = "ATTRACT";
     this.seed = 202609;
     this.rng = mulberry32(this.seed);
-    this.clouds = [];
-    this.targets = [];
-    this.sparks = [];
-    this.popups = [];
+    this.imgs = {
+      bg: loadImg("./assets/bg_sky_arena.jpg"),
+      jet: loadImg("./assets/jet.png"),
+      scout: loadImg("./assets/drone_scout.png"),
+      gold: loadImg("./assets/drone_gold.png"),
+      boss: loadImg("./assets/drone_boss.png"),
+      emp: loadImg("./assets/drone_emp.png"),
+    };
+    this.speedLines = Array.from({ length: 22 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      len: 45 + Math.random() * 110,
+      sp: 320 + Math.random() * 480,
+      a: 0.08 + Math.random() * 0.16,
+    }));
+    this.cursor = { x: canvas.width / 2, y: canvas.height / 2, inside: false };
     this.resetMetrics();
-    this.initClouds();
     this.lastTs = 0;
     this.bindEvents();
     this.renderLeaderboard();
@@ -51,7 +74,7 @@ export class ClutchGame {
 
   resetMetrics() {
     this.elapsed = 0;
-    this.spawnTimer = 0.25;
+    this.spawnTimer = 0.2;
     this.altitude = CFG.startAlt;
     this.score = 0;
     this.combo = 0;
@@ -61,24 +84,16 @@ export class ClutchGame {
     this.lastWholeSec = 60;
     this.targets = [];
     this.sparks = [];
+    this.rings = [];
+    this.lasers = [];
     this.popups = [];
+    this.trails = [];
+    this.callout = { text: "", color: "#38bdf8", age: 9 };
     this.shake = 0;
-    this.jetY = 300;
+    this.flash = 0;
+    this.jetY = this.canvas.height * 0.45;
+    this.jetVy = 0;
     this.cleared = false;
-  }
-
-  initClouds() {
-    this.clouds = [];
-    for (let i = 0; i < 12; i++) {
-      this.clouds.push({
-        x: Math.random() * this.canvas.width,
-        y: 60 + Math.random() * (this.canvas.height - 140),
-        w: 110 + Math.random() * 140,
-        h: 36 + Math.random() * 28,
-        speed: 18 + Math.random() * 34,
-        alpha: 0.14 + Math.random() * 0.22,
-      });
-    }
   }
 
   startRun(customSeed = null) {
@@ -92,15 +107,28 @@ export class ClutchGame {
     this.syncHud();
   }
 
+  canvasCoords(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (this.canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (this.canvas.height / rect.height),
+    };
+  }
+
   bindEvents() {
+    this.canvas.addEventListener("pointermove", (e) => {
+      const p = this.canvasCoords(e);
+      this.cursor.x = p.x;
+      this.cursor.y = p.y;
+      this.cursor.inside = true;
+    });
+    this.canvas.addEventListener("pointerleave", () => { this.cursor.inside = false; });
     this.canvas.addEventListener("pointerdown", (e) => {
       if (this.state !== "PLAYING") return;
-      const rect = this.canvas.getBoundingClientRect();
-      const sx = this.canvas.width / rect.width;
-      const sy = this.canvas.height / rect.height;
-      const x = (e.clientX - rect.left) * sx;
-      const y = (e.clientY - rect.top) * sy;
-      this.handleShot(x, y);
+      const p = this.canvasCoords(e);
+      this.cursor.x = p.x;
+      this.cursor.y = p.y;
+      this.handleShot(p.x, p.y);
     });
 
     window.addEventListener("keydown", (e) => {
@@ -125,42 +153,84 @@ export class ClutchGame {
       const { rank } = BoothLeaderboard.saveEntry({ tag: raw, score: this.score, acc, combo: this.maxCombo, grade, mode: "BOOTH" });
       this.renderLeaderboard();
       const msg = document.getElementById("save-msg");
-      if (msg) msg.textContent = rank ? `Saved! You are #${rank} on the Booth Leaderboard!` : "Saved to Booth Log!";
+      if (msg) msg.textContent = rank ? `Saved! Ranked #${rank} on the Booth Leaderboard!` : "Saved to Booth Log!";
       document.getElementById("btn-save-score").disabled = true;
     });
   }
 
+  triggerCallout(text, color) {
+    this.callout = { text, color, age: 0 };
+  }
+
   handleShot(x, y) {
-    // Check topmost target first (generous +6px esports feel forgiveness)
+    const noseX = 162;
+    const noseY = this.jetY + 2;
+
     for (let i = this.targets.length - 1; i >= 0; i--) {
       const t = this.targets[i];
       const dx = x - t.x;
       const dy = y - t.y;
-      if (dx * dx + dy * dy <= (t.r + 6) * (t.r + 6)) {
+      if (dx * dx + dy * dy <= (t.r + 10) * (t.r + 10)) {
+        const spec = DRONE_TYPES[t.kind];
+        this.lasers.push({ x0: noseX, y0: noseY, x1: t.x, y1: t.y, color: spec.color, age: 0, life: 0.14 });
+        this.targets.splice(i, 1);
+
+        if (spec.hazard) {
+          // Clicked Purple EMP Mine!
+          this.misses += 1;
+          this.combo = 0;
+          this.score = Math.max(0, this.score + spec.basePts);
+          this.altitude = Math.max(0, this.altitude + spec.altGain);
+          this.shake = 12;
+          this.flash = 0.25;
+          this.audio.playMiss();
+          this.spawnSparks(t.x, t.y, "#e879f9", 20);
+          this.rings.push({ x: t.x, y: t.y, r: t.r * 0.5, maxR: t.r * 2.5, color: "#e879f9", age: 0, life: 0.35 });
+          this.popups.push({ x: t.x, y: t.y - 16, text: "EMP HIT! -300", color: "#f0abfc", age: 0 });
+          this.triggerCallout("EMP JAMMED!", "#e879f9");
+          this.syncHud();
+          if (this.altitude <= 0) this.finishRun(false);
+          return;
+        }
+
         const overtime = this.elapsed >= CFG.overtimeStart;
         this.hits += 1;
         this.combo += 1;
         this.maxCombo = Math.max(this.maxCombo, this.combo);
         const mult = Math.min(8, 1 + Math.floor(this.combo / 4));
         const speedFrac = Math.max(0, 1 - t.age / t.life);
-        const pts = Math.round((100 + speedFrac * 120) * mult * (overtime ? 2 : 1));
+        const pts = Math.round((spec.basePts + speedFrac * 140) * mult * (overtime ? 2 : 1));
         this.score += pts;
-        this.altitude = Math.min(CFG.maxAlt, this.altitude + CFG.hitAltGain);
+        this.altitude = Math.min(CFG.maxAlt, this.altitude + spec.altGain);
         this.audio.playHit(this.combo, overtime);
-        this.spawnSparks(t.x, t.y, overtime ? "#f43f5e" : "#38bdf8", 14);
-        this.popups.push({ x: t.x, y: t.y - 12, text: `+${pts}${mult > 1 ? ` x${mult}` : ""}`, color: overtime ? "#fde047" : "#ffffff", age: 0 });
-        this.targets.splice(i, 1);
+        this.spawnSparks(t.x, t.y, spec.color, t.kind === "gold" ? 24 : 16);
+        this.rings.push({ x: t.x, y: t.y, r: t.r * 0.4, maxR: t.r * 2.4, color: spec.ring, age: 0, life: 0.32 });
+        this.popups.push({
+          x: t.x, y: t.y - 14,
+          text: `+${pts}${t.kind === "gold" ? " GOLD!" : mult > 1 ? ` x${mult}` : ""}`,
+          color: t.kind === "gold" ? "#fde047" : overtime ? "#fda4af" : "#ffffff",
+          age: 0,
+        });
+
+        if (this.combo === 5) this.triggerCallout("ACE STREAK! (x2)", "#38bdf8");
+        else if (this.combo === 10) this.triggerCallout("UNSTOPPABLE! (x3)", "#fde047");
+        else if (this.combo === 16) this.triggerCallout("SKY DOMINATOR! (x5)", "#4ade80");
+        else if (this.combo === 24) this.triggerCallout("CLUTCH GOD!! (x7)", "#f43f5e");
+        else if (t.kind === "gold") this.triggerCallout("GOLD BLITZ +ALT!", "#fde047");
+
         this.syncHud();
         return;
       }
     }
-    // Missed click
+
+    // Missed open sky
+    this.lasers.push({ x0: noseX, y0: noseY, x1: x, y1: y, color: "#fb7185", age: 0, life: 0.10 });
     this.misses += 1;
     this.combo = 0;
     this.altitude = Math.max(0, this.altitude - CFG.missAltLoss);
     this.shake = 7;
     this.audio.playMiss();
-    this.spawnSparks(x, y, "#f43f5e", 6);
+    this.spawnSparks(x, y, "#fb7185", 7);
     this.popups.push({ x, y: y - 10, text: "MISS", color: "#fb7185", age: 0 });
     this.syncHud();
     if (this.altitude <= 0) this.finishRun(false);
@@ -169,26 +239,33 @@ export class ClutchGame {
   spawnTarget() {
     const progress = Math.min(1, this.elapsed / CFG.roundSec);
     const overtime = this.elapsed >= CFG.overtimeStart;
-    const r = Math.max(CFG.minRadius, CFG.baseRadius - (CFG.baseRadius - CFG.minRadius) * progress);
-    const life = (CFG.baseLife - (CFG.baseLife - CFG.minLife) * progress) * (overtime ? 0.85 : 1.0);
-    const pad = r + 36;
-    const x = pad + this.rng() * (this.canvas.width - pad * 2);
-    const y = pad + 56 + this.rng() * (this.canvas.height - pad * 2 - 70);
-    const speed = progress > 0.45 ? (35 + progress * 85) : 0;
+    const roll = this.rng();
+    let kind = "scout";
+    if (overtime && roll < 0.36) kind = "boss";
+    else if (roll > 0.84) kind = "gold";
+    else if (progress > 0.22 && roll > 0.70 && roll <= 0.84) kind = "emp";
+
+    const spec = DRONE_TYPES[kind];
+    const r = Math.max(CFG.minRadius, (CFG.baseRadius - (CFG.baseRadius - CFG.minRadius) * progress) * spec.scale);
+    const life = (CFG.baseLife - (CFG.baseLife - CFG.minLife) * progress) * (kind === "gold" ? 0.82 : overtime ? 0.88 : 1.0);
+    // Keep right of the player jet zone (x >= 240)
+    const x = 250 + this.rng() * (this.canvas.width - 330);
+    const y = 90 + this.rng() * (this.canvas.height - 170);
+    const speed = kind === "gold" ? 135 : progress > 0.35 ? (40 + progress * 95) : 18;
     const ang = this.rng() * Math.PI * 2;
     this.targets.push({
-      x, y, r, life, age: 0,
+      kind, x, y, r, life, age: 0,
       vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed * 0.6,
-      overtime,
+      vy: Math.sin(ang) * speed * 0.65,
+      bobPhase: this.rng() * Math.PI * 2,
     });
   }
 
   spawnSparks(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 70 + Math.random() * 210;
-      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, age: 0, life: 0.35 + Math.random() * 0.2 });
+      const sp = 90 + Math.random() * 260;
+      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 2.5 + Math.random() * 3.5, color, age: 0, life: 0.35 + Math.random() * 0.22 });
     }
   }
 
@@ -242,39 +319,67 @@ export class ClutchGame {
   }
 
   update(dt) {
-    // Clouds drift in all states (Attract Mode!)
-    for (const c of this.clouds) {
-      c.x -= c.speed * dt;
-      if (c.x + c.w < -20) {
-        c.x = this.canvas.width + 40;
-        c.y = 60 + Math.random() * (this.canvas.height - 140);
+    // High-speed anime wind lines
+    const speedBoost = this.state === "PLAYING" && this.elapsed >= CFG.overtimeStart ? 1.8 : 1.0;
+    for (const s of this.speedLines) {
+      s.x -= s.sp * speedBoost * dt;
+      if (s.x + s.len < 0) {
+        s.x = this.canvas.width + Math.random() * 80;
+        s.y = Math.random() * this.canvas.height;
       }
     }
-    this.shake = Math.max(0, this.shake - dt * 28);
 
-    // Sparks & popups
+    // Jet plasma thruster particles
+    this.trails.push({
+      x: 42, y: this.jetY + 3 + (Math.random() - 0.5) * 8,
+      vx: -260 - Math.random() * 140, vy: (Math.random() - 0.5) * 24,
+      r: 5 + Math.random() * 5, age: 0, life: 0.28,
+      color: this.elapsed >= CFG.overtimeStart ? "#fde047" : "#38bdf8",
+    });
+    for (let i = this.trails.length - 1; i >= 0; i--) {
+      const p = this.trails[i];
+      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.age >= p.life) this.trails.splice(i, 1);
+    }
+
+    this.shake = Math.max(0, this.shake - dt * 32);
+    this.flash = Math.max(0, this.flash - dt * 1.4);
+    this.callout.age += dt;
+
     for (let i = this.sparks.length - 1; i >= 0; i--) {
       const p = this.sparks[i];
-      p.age += dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= 0.94; p.vy *= 0.94;
+      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.92; p.vy *= 0.92;
       if (p.age >= p.life) this.sparks.splice(i, 1);
+    }
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const r = this.rings[i];
+      r.age += dt;
+      if (r.age >= r.life) this.rings.splice(i, 1);
+    }
+    for (let i = this.lasers.length - 1; i >= 0; i--) {
+      const l = this.lasers[i];
+      l.age += dt;
+      if (l.age >= l.life) this.lasers.splice(i, 1);
     }
     for (let i = this.popups.length - 1; i >= 0; i--) {
       const p = this.popups[i];
-      p.age += dt;
-      p.y -= 42 * dt;
-      if (p.age >= 0.7) this.popups.splice(i, 1);
+      p.age += dt; p.y -= 48 * dt;
+      if (p.age >= 0.72) this.popups.splice(i, 1);
     }
 
-    if (this.state !== "PLAYING") return;
+    if (this.state !== "PLAYING") {
+      // Gentle attract-mode jet hover
+      this.jetY = this.canvas.height * 0.45 + Math.sin(performance.now() * 0.0025) * 18;
+      return;
+    }
 
     this.elapsed += dt;
     const rem = Math.max(0, CFG.roundSec - this.elapsed);
     const whole = Math.ceil(rem);
     if (this.elapsed >= CFG.overtimeStart && whole < this.lastWholeSec && whole > 0) {
       this.audio.playClutchTick();
+      if (whole === 12) this.triggerCallout("OVERTIME CLUTCH! 2X SCORE", "#fde047");
     }
     this.lastWholeSec = whole;
 
@@ -283,7 +388,6 @@ export class ClutchGame {
       return;
     }
 
-    // Spawn cadence
     const progress = this.elapsed / CFG.roundSec;
     const overtime = this.elapsed >= CFG.overtimeStart;
     this.spawnTimer -= dt;
@@ -294,30 +398,34 @@ export class ClutchGame {
       this.spawnTimer = nextDt;
     }
 
-    // Update targets
     for (let i = this.targets.length - 1; i >= 0; i--) {
       const t = this.targets[i];
       t.age += dt;
       t.x += t.vx * dt;
       t.y += t.vy * dt;
-      if (t.x < t.r + 20 || t.x > this.canvas.width - t.r - 20) t.vx *= -1;
-      if (t.y < t.r + 60 || t.y > this.canvas.height - t.r - 30) t.vy *= -1;
+      if (t.x < 230 || t.x > this.canvas.width - t.r - 20) t.vx *= -1;
+      if (t.y < t.r + 65 || t.y > this.canvas.height - t.r - 30) t.vy *= -1;
       if (t.age >= t.life) {
+        const isHazard = DRONE_TYPES[t.kind].hazard;
         this.targets.splice(i, 1);
-        this.misses += 1;
-        this.combo = 0;
-        this.altitude = Math.max(0, this.altitude - CFG.expireAltLoss);
-        this.shake = 5;
-        this.audio.playMiss();
-        if (this.altitude <= 0) {
-          this.finishRun(false);
-          return;
+        if (!isHazard) {
+          this.misses += 1;
+          this.combo = 0;
+          this.altitude = Math.max(0, this.altitude - CFG.expireAltLoss);
+          this.shake = 5;
+          this.audio.playMiss();
+          if (this.altitude <= 0) {
+            this.finishRun(false);
+            return;
+          }
         }
       }
     }
 
-    const targetJetY = this.canvas.height - 90 - (this.altitude / 100) * (this.canvas.height - 200);
+    const targetJetY = this.canvas.height - 95 - (this.altitude / 100) * (this.canvas.height - 190);
+    const prevY = this.jetY;
     this.jetY += (targetJetY - this.jetY) * Math.min(1, dt * 8);
+    this.jetVy = (this.jetY - prevY) / Math.max(dt, 0.001);
     this.syncHud();
   }
 
@@ -332,95 +440,182 @@ export class ClutchGame {
       ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
     }
 
-    // Cloud9 Sky Blue gradient -> Overtime Neon Pulse
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    if (ot) {
-      grad.addColorStop(0, "#0b1a36");
-      grad.addColorStop(0.55, "#005a8d");
-      grad.addColorStop(1, "#3b0a2a");
+    // 1. AAA Anime Sky Stadium Background with subtle parallax sway
+    if (this.imgs.bg.complete && this.imgs.bg.naturalWidth) {
+      const swayX = Math.sin(performance.now() * 0.0005) * 14;
+      const swayY = (this.jetY / H - 0.5) * -14;
+      ctx.drawImage(this.imgs.bg, -24 + swayX, -18 + swayY, W + 48, H + 36);
+      // Slight contrast vignette so foreground targets pop crisply
+      const vig = ctx.createRadialGradient(W * 0.55, H * 0.5, 140, W * 0.5, H * 0.5, W * 0.72);
+      vig.addColorStop(0, "rgba(3, 21, 39, 0.10)");
+      vig.addColorStop(1, ot ? "rgba(76, 5, 25, 0.55)" : "rgba(3, 21, 39, 0.42)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
     } else {
-      grad.addColorStop(0, "#031d38");
-      grad.addColorStop(0.5, "#0072b5");
-      grad.addColorStop(1, "#009ee0");
-    }
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle esports tactical grid
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 64) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = 0; y < H; y += 64) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.fillStyle = "#031d38";
+      ctx.fillRect(0, 0, W, H);
     }
 
-    // Drifting clouds
-    for (const c of this.clouds) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
+    // 2. High-speed anime wind lines
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    for (const s of this.speedLines) {
+      ctx.globalAlpha = s.a;
       ctx.beginPath();
-      ctx.roundRect(c.x, c.y, c.w, c.h, c.h / 2);
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + s.len, s.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 3. Jet plasma thruster trail
+    for (const p of this.trails) {
+      const a = Math.max(0, 1 - p.age / p.life);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = a * 0.75;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * a, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
-    // Left altitude jet marker
+    // 4. Bespoke Anime Interceptor Jet sprite
     ctx.save();
-    ctx.translate(44, this.jetY);
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(18, 0); ctx.lineTo(-12, -10); ctx.lineTo(-6, 0); ctx.lineTo(-12, 10); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = ot ? "#fde047" : "#38bdf8";
-    ctx.fillRect(-20, -3, 12, 6);
+    ctx.translate(106, this.jetY);
+    const tilt = Math.max(-0.22, Math.min(0.22, this.jetVy * 0.0008));
+    ctx.rotate(tilt);
+    if (this.imgs.jet.complete && this.imgs.jet.naturalWidth) {
+      const jw = 136;
+      const jh = jw * (this.imgs.jet.naturalHeight / this.imgs.jet.naturalWidth);
+      ctx.drawImage(this.imgs.jet, -jw / 2, -jh / 2, jw, jh);
+    }
     ctx.restore();
 
-    // Active targets with shrinking lifetime ring
-    for (const t of this.targets) {
-      const remFrac = Math.max(0, 1 - t.age / t.life);
-      // Outer shrinking countdown ring
-      ctx.strokeStyle = t.overtime ? "#fde047" : "#ffffff";
-      ctx.lineWidth = 3;
+    // 5. Laser beam tracers
+    for (const l of this.lasers) {
+      const a = Math.max(0, 1 - l.age / l.life);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = l.color;
+      ctx.lineWidth = 6 * a;
+      ctx.shadowColor = l.color;
+      ctx.shadowBlur = 14;
       ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r + remFrac * 18, 0, Math.PI * 2);
+      ctx.moveTo(l.x0, l.y0);
+      ctx.lineTo(l.x1, l.y1);
       ctx.stroke();
-
-      // Target core
-      ctx.fillStyle = t.overtime ? "rgba(244, 63, 94, 0.9)" : "rgba(15, 23, 42, 0.88)";
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = t.overtime ? "#fde047" : "#38bdf8";
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2 * a;
       ctx.stroke();
-
-      // Inner crosshair bullseye
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r * 0.28, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.restore();
     }
 
-    // Neon hit sparks
+    // 6. Bespoke Tactical Drones with shrinking lock-on reticle
+    const now = performance.now() * 0.005;
+    for (const t of this.targets) {
+      const spec = DRONE_TYPES[t.kind];
+      const remFrac = Math.max(0, 1 - t.age / t.life);
+      const bobY = Math.sin(now + t.bobPhase) * 4;
+      const drawY = t.y + bobY;
+
+      // Shrinking tactical lock-on ring
+      ctx.save();
+      ctx.strokeStyle = spec.ring;
+      ctx.lineWidth = spec.hazard ? 3 : 2.5;
+      if (spec.hazard) ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(t.x, drawY, t.r + remFrac * 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const sp = this.imgs[spec.sprite];
+      if (sp && sp.complete && sp.naturalWidth) {
+        const w = t.r * 2.35;
+        const h = w * (sp.naturalHeight / sp.naturalWidth);
+        ctx.drawImage(sp, t.x - w / 2, drawY - h / 2, w, h);
+      }
+
+      if (spec.hazard) {
+        ctx.font = "900 12px 'Inter', 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f0abfc";
+        ctx.fillText("DON'T SHOOT", t.x, drawY + t.r + 16);
+      }
+    }
+
+    // 7. Expanding neon shockwaves
+    for (const r of this.rings) {
+      const p = r.age / r.life;
+      const rad = r.r + (r.maxR - r.r) * p;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 4 * (1 - p);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8. Neon sparks
     for (const p of this.sparks) {
       const a = Math.max(0, 1 - p.age / p.life);
       ctx.fillStyle = p.color;
       ctx.globalAlpha = a;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.size * a, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // Floating score popups
-    ctx.font = "800 22px 'Inter', 'Segoe UI', sans-serif";
+    // 9. Floating score popups
+    ctx.font = "900 22px 'Inter', 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
     for (const p of this.popups) {
-      ctx.globalAlpha = Math.max(0, 1 - p.age / 0.7);
+      ctx.globalAlpha = Math.max(0, 1 - p.age / 0.72);
+      ctx.fillStyle = "#031527";
+      ctx.fillText(p.text, p.x + 2, p.y + 2);
       ctx.fillStyle = p.color;
       ctx.fillText(p.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;
+
+    // 10. Esports Kill Callout Banner
+    if (this.callout.age < 1.3 && this.callout.text) {
+      const a = this.callout.age < 0.9 ? 1 : Math.max(0, 1 - (this.callout.age - 0.9) / 0.4);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = "900 32px 'Inter', 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(3, 21, 39, 0.75)";
+      ctx.fillText(this.callout.text, W / 2 + 2, 56);
+      ctx.fillStyle = this.callout.color;
+      ctx.fillText(this.callout.text, W / 2, 54);
+      ctx.restore();
+    }
+
+    // 11. EMP hit screen flash
+    if (this.flash > 0.01) {
+      ctx.fillStyle = `rgba(232, 121, 249, ${this.flash})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 12. Crisp tactical crosshair reticle
+    if (this.state === "PLAYING" && this.cursor.inside) {
+      const { x, y } = this.cursor;
+      ctx.save();
+      ctx.strokeStyle = ot ? "#fde047" : "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.moveTo(x - 24, y); ctx.lineTo(x - 10, y);
+      ctx.moveTo(x + 10, y); ctx.lineTo(x + 24, y);
+      ctx.moveTo(x, y - 24); ctx.lineTo(x, y - 10);
+      ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 24);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 

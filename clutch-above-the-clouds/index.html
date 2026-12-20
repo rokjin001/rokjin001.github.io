@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CLUTCH ABOVE THE CLOUDS — 60-Second Esports Booth Arcade</title>
-  <meta name="description" content="Cloud9 x JetBrains Sky's The Limit Hackathon 2026 — Category 3 Event Mini Game. 60-second 1-hand esports reflex arcade tuned with 3,000 automated AI playtest runs.">
+  <meta name="description" content="Cloud9 x JetBrains Sky's The Limit Hackathon 2026 — Category 3 Event Mini Game. 60-second anime esports reflex arcade with bespoke sky arena & tactical drones.">
   <link rel="stylesheet" href="./ui/styles.css">
 </head>
 <body>
@@ -37,8 +37,9 @@
 
         <div id="overlay-start" class="overlay">
           <div class="modal">
+            <img src="./assets/jet.png" alt="Sky Interceptor Jet" style="height:68px;margin-bottom:8px;">
             <h2>CLUTCH ABOVE THE CLOUDS</h2>
-            <p>Click targets popping out of the clouds to keep your jet climbing and stack up to an <strong>8× Combo Multiplier</strong>. Survive the final 10-second <strong>OVERTIME CLUTCH (2×)</strong> to claim #1 on the Booth Leaderboard!</p>
+            <p>Lock onto tactical sky drones to climb altitude and stack up to an <strong>8× Combo Multiplier</strong>. Dodge purple <strong>EMP Mines</strong> and survive the final 12-second <strong>OVERTIME CLUTCH (2×)</strong>!</p>
             <button id="btn-play" class="btn-cta">PLAY 60s BOOTH RUN (SPACE)</button>
           </div>
         </div>
@@ -69,16 +70,16 @@
 
     <aside class="side-panel">
       <h3>BOOTH LEADERBOARD (TOP 10)</h3>
-      <p class="sub">Instant 60-second kiosk runs. Balanced via 3,000 automated AI playtests.</p>
+      <p class="sub">Balanced via 3,000 automated AI playtests.</p>
       <div id="leaderboard-list"></div>
       <hr style="border:none;border-top:1px solid #1b3d5f;margin:14px 0;">
-      <h3>HOW TO PLAY</h3>
-      <p class="sub" style="margin-bottom:0;">
-        • <strong>Left-click / Tap</strong> targets before their ring shrinks.<br>
-        • Every 4 hits boosts multiplier up to <strong>×8</strong>.<br>
-        • Final 10s = <strong>OVERTIME CLUTCH (2× Score)</strong>.<br>
-        • Keep Jet Altitude above 0% for 60s!
-      </p>
+      <h3>TACTICAL TARGET INTEL</h3>
+      <div style="display:grid;gap:8px;font-size:12px;margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_scout.png" alt="Scout" style="width:36px;"><div><strong style="color:#7dd3fc;">Cyan Scout</strong><div style="color:#94a3b8;">+120 pts · Steady climb</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_gold.png" alt="Gold" style="width:36px;"><div><strong style="color:#fde047;">Gold Blitz</strong><div style="color:#94a3b8;">+320 pts · +12% Altitude!</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_boss.png" alt="Boss" style="width:36px;"><div><strong style="color:#fda4af;">Overtime Core</strong><div style="color:#94a3b8;">+420 pts ×2 in Final 12s!</div></div></div>
+        <div style="display:flex;align-items:center;gap:10px;"><img src="./assets/drone_emp.png" alt="EMP" style="width:36px;"><div><strong style="color:#e879f9;">EMP Mine (DODGE!)</strong><div style="color:#94a3b8;">Don't shoot! -300 &amp; jams combo</div></div></div>
+      </div>
     </aside>
   </main>
 
