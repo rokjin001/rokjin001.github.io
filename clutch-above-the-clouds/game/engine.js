@@ -1,5 +1,5 @@
-import { TacticalAudio } from "../audio/sfx.js?v=5";
-import { BoothLeaderboard } from "../storage/leaderboard.js?v=5";
+import { TacticalAudio } from "../audio/sfx.js?v=6";
+import { BoothLeaderboard } from "../storage/leaderboard.js?v=6";
 
 const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
@@ -64,6 +64,7 @@ const ui = {
   tagInput: document.getElementById("player-tag"),
   saveMsg: document.getElementById("save-msg"),
   lbList: document.getElementById("leaderboard-list"),
+  btnBgm: document.getElementById("btn-bgm"),
   btnMute: document.getElementById("btn-mute"),
   btnPlay: document.getElementById("btn-play"),
   btnRetry: document.getElementById("btn-retry"),
@@ -118,6 +119,7 @@ const state = {
   nextMainSpawn: 0.45,
   nextFlankSpawn: 10.4, // Phase 2 (10-20s) introduces first guided minimap flank drill!
   lastTickSec: 60,
+  overdriveBgmSet: false,
   guidedFlankShown: false,
 
   // Entities
@@ -445,9 +447,11 @@ function handleCanvasPointer(clientX, clientY) {
 
 function startRun() {
   audio.ensure();
+  audio.setBgmPhase("active");
   state.running = true;
   state.runStartPerfMs = performance.now();
   state.elapsed = 0;
+  state.overdriveBgmSet = false;
   state.score = 0;
   state.combo = 0;
   state.maxCombo = 0;
@@ -489,6 +493,7 @@ function startRun() {
 function finishRun(cleared = true) {
   state.running = false;
   state.overAtPerfMs = performance.now();
+  audio.setBgmPhase("lobby");
   ui.stageWrap.classList.remove("overdrive-frame");
 
   const rawMedMs = median(state.flickSamplesMs);
@@ -596,7 +601,11 @@ function update(dt) {
   const phase = getPhaseInfo(state.elapsed);
   const progress = state.elapsed / state.duration;
 
-  // Final 12s clutch heartbeat tick
+  // Final 12s clutch heartbeat tick & BGM Overdrive lift
+  if (phase.overdrive && !state.overdriveBgmSet) {
+    state.overdriveBgmSet = true;
+    audio.setBgmPhase("overdrive");
+  }
   const remCeil = Math.ceil(state.duration - state.elapsed);
   if (phase.overdrive && remCeil < state.lastTickSec) {
     state.lastTickSec = remCeil;
@@ -1106,13 +1115,35 @@ ui.pills.forEach(btn => {
 
 ui.btnPlay.addEventListener("click", startRun);
 ui.btnRetry.addEventListener("click", startRun);
+
+function syncAudioButtons() {
+  if (ui.btnBgm) ui.btnBgm.textContent = audio.bgmMuted ? "BGM: OFF" : "BGM: ON";
+  if (ui.btnMute) ui.btnMute.textContent = audio.muted ? "SFX: OFF" : "SFX: ON";
+}
+syncAudioButtons();
+
+ui.btnBgm?.addEventListener("click", () => {
+  audio.toggleBgm();
+  syncAudioButtons();
+});
 ui.btnMute.addEventListener("click", () => {
-  const muted = audio.toggleMute();
-  ui.btnMute.textContent = muted ? "SFX: OFF" : "SFX: ON";
+  audio.toggleMute();
+  syncAudioButtons();
 });
 
 window.addEventListener("keydown", e => {
-  if (e.code === "Space" && !state.running && document.activeElement !== ui.tagInput) {
+  if (document.activeElement === ui.tagInput) return;
+  if (e.key === "b" || e.key === "B") {
+    audio.toggleBgm();
+    syncAudioButtons();
+    return;
+  }
+  if (e.key === "m" || e.key === "M") {
+    audio.toggleMute();
+    syncAudioButtons();
+    return;
+  }
+  if (e.code === "Space" && !state.running) {
     if (state.overAtPerfMs && performance.now() - state.overAtPerfMs < 650) return;
     e.preventDefault();
     startRun();

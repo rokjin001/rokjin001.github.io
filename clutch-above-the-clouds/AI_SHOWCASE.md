@@ -44,5 +44,5 @@ Standard luminance threshold cutouts often chew into white sci-fi armor highligh
 
 ## 4. Transparency & Licensing
 
-- **100% Original Assets & Branding:** All 14 visual assets, layered Web Audio procedural SFX transients, and ES Module source files were created specifically for this hackathon under the **MIT License**, with zero third-party copyrighted game assets or unauthorized trademarks.
+- **100% Original Assets, Clean CC0 BGM & Branding:** All 14 visual assets, 7 split-layer 44.1kHz tactical FPS SFX samples (`tools/build_sfx_wavs.py`), and ES Module source files were created specifically for this hackathon under the **MIT License**; the 143 BPM Liquid Drum & Bass BGM loop (`assets/bgm_skyline_dnb.mp3`) is sourced from `"Black Diamond"` by *withthelove* under **CC0 1.0 Universal Public Domain** ([`assets/LICENSE-BGM.txt`](./assets/LICENSE-BGM.txt)), with zero copyrighted third-party game assets or unauthorized trademarks.
 - **Zero External Runtime Dependencies:** Runs instantaneously at 60fps in any modern desktop or booth kiosk browser with offline `localStorage` Top-10 Leaderboard persistence.
