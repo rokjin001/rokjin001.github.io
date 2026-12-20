@@ -1,0 +1,38 @@
+{
+  "config": {
+    "round_seconds": 60.0,
+    "overtime_start": 50.0,
+    "base_spawn_interval": 0.88,
+    "min_spawn_interval": 0.36,
+    "base_radius": 44.0,
+    "min_radius": 24.0,
+    "base_lifetime": 1.45,
+    "min_lifetime": 0.62,
+    "max_altitude": 100.0,
+    "start_altitude": 55.0,
+    "hit_altitude_gain": 3.8,
+    "miss_altitude_loss": 16.0,
+    "expire_altitude_loss": 14.5
+  },
+  "runs_per_profile": 1000,
+  "profiles": {
+    "Beginner": {
+      "avg_survival_sec": 24.43,
+      "clear_rate_pct": 0.0,
+      "avg_score": 5445,
+      "avg_max_combo": 7.2
+    },
+    "Casual_Booth_Fan": {
+      "avg_survival_sec": 53.37,
+      "clear_rate_pct": 64.1,
+      "avg_score": 28206,
+      "avg_max_combo": 16.4
+    },
+    "Esports_Pro": {
+      "avg_survival_sec": 60.0,
+      "clear_rate_pct": 100.0,
+      "avg_score": 85261,
+      "avg_max_combo": 38.6
+    }
+  }
+}
