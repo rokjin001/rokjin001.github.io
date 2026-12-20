@@ -1,8 +1,8 @@
 """
 3,000-Run Automated Dual-Focus Esports Balance Simulator for SKYLINE TACTICAL: DUAL-FOCUS 60.
-Models both VALORANT-style Flick Reaction (ms + Headshot %) and League-style Peripheral Minimap
-Radar Check Latency (ms) across 3 player archetypes (1,000 runs each = 3,000 runs) to calibrate
-Sector Integrity survival, 60-second Phase 1-4 pacing, and 6 Booth Benchmark Tiers.
+Models both Tactical FPS Flick Reaction (ms + Fitts'-Law cursor travel + Headshot %) and MOBA-style
+Peripheral Minimap Radar Check Latency (ms) across 3 player archetypes (1,000 runs each = 3,000 runs)
+to calibrate Sector Integrity survival, 60-second Phase 1-4 pacing, and 6 Booth Benchmark Tiers.
 """
 import json
 from pathlib import Path
@@ -16,58 +16,61 @@ class DualFocusConfig:
     round_seconds: float = 60.0
     overdrive_start: float = 48.0
     start_integrity: float = 100.0
-    flank_breach_loss: float = 13.0
-    expire_loss: float = 7.5
-    miss_loss: float = 4.5
-    ally_hit_loss: float = 10.0
-    main_hit_heal: float = 2.8
-    flank_clear_heal: float = 6.5
+    flank_breach_loss: float = 9.0
+    expire_loss: float = 4.0
+    miss_loss: float = 2.5
+    ally_hit_loss: float = 7.0
+    main_hit_heal: float = 3.2
+    flank_clear_heal: float = 7.5
+    cursor_travel_ms: float = 155.0
 
 
 PROFILES = {
     "Casual_Booth_Visitor": {
-        "flick_mean_ms": 510,
-        "flick_sd_ms": 115,
-        "shot_acc": 0.76,
-        "headshot_rate": 0.22,
+        "flick_mean_ms": 470,
+        "flick_sd_ms": 110,
+        "shot_acc": 0.75,
+        "headshot_rate": 0.20,
         "radar_check_mean_ms": 1850,
         "radar_check_sd_ms": 520,
-        "radar_notice_prob": 0.64,
+        "radar_notice_prob": 0.62,
         "discipline_prob": 0.84,
     },
     "Ranked_Esports_Grinder": {
-        "flick_mean_ms": 345,
-        "flick_sd_ms": 72,
-        "shot_acc": 0.87,
-        "headshot_rate": 0.41,
-        "radar_check_mean_ms": 1050,
-        "radar_check_sd_ms": 290,
-        "radar_notice_prob": 0.85,
+        "flick_mean_ms": 335,
+        "flick_sd_ms": 68,
+        "shot_acc": 0.86,
+        "headshot_rate": 0.38,
+        "radar_check_mean_ms": 1080,
+        "radar_check_sd_ms": 280,
+        "radar_notice_prob": 0.84,
         "discipline_prob": 0.93,
     },
     "Pro_Stage_Warmup": {
-        "flick_mean_ms": 232,
-        "flick_sd_ms": 44,
-        "shot_acc": 0.95,
-        "headshot_rate": 0.62,
-        "radar_check_mean_ms": 620,
+        "flick_mean_ms": 225,
+        "flick_sd_ms": 42,
+        "shot_acc": 0.94,
+        "headshot_rate": 0.56,
+        "radar_check_mean_ms": 640,
         "radar_check_sd_ms": 160,
-        "radar_notice_prob": 0.97,
+        "radar_notice_prob": 0.96,
         "discipline_prob": 0.98,
     },
 }
 
 
 def eval_tier(score: int, map_pct: float, med_ms: float, cleared: bool) -> str:
-    if cleared and score >= 58000 and map_pct >= 85 and med_ms <= 285:
-        return "SKY RADIANT"
-    if score >= 40000 and map_pct >= 75 and med_ms <= 360:
+    if not cleared:
+        return "BRONZE RECRUIT"
+    if score >= 38000 and map_pct >= 85 and med_ms <= 320:
+        return "SKY SOVEREIGN"
+    if score >= 30000 and map_pct >= 75 and med_ms <= 380:
         return "APEX COMMANDER"
-    if score >= 28000 and map_pct >= 62 and med_ms <= 430:
+    if score >= 23500 and map_pct >= 65 and med_ms <= 450:
         return "DIAMOND TACTICIAN"
-    if score >= 19500:
+    if score >= 17000:
         return "GOLD STRIKER"
-    if score >= 11500:
+    if score >= 10500:
         return "SILVER VANGUARD"
     return "BRONZE RECRUIT"
 
@@ -165,7 +168,8 @@ def simulate_run(cfg: DualFocusConfig, prof: dict, seed: int) -> dict:
                 integrity -= cfg.expire_loss
 
         base_gap = 0.86 if t < 10 else (0.96 if t < 20 else (0.56 if overdrive else 0.76 - progress * 0.16))
-        t += max(0.46, base_gap)
+        # Include human cursor travel & post-snap re-centering overhead so simulated run totals match live human play
+        t += max(0.46, base_gap) + (cfg.cursor_travel_ms / 1000.0)
 
     survived = min(cfg.round_seconds, t)
     cleared = integrity > 0 and survived >= cfg.round_seconds

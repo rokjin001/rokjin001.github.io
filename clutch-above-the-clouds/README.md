@@ -11,7 +11,7 @@
 
 ## Why Esports Players & Booth Fans Love It
 
-Most convention booth mini-games are simple whack-a-mole clickers with no connection to real competitive play. **`SKYLINE TACTICAL: DUAL-FOCUS 60`** trains and benchmarks the **two core cognitive-motor skills** shared across tactical shooters (*VALORANT*, *CS2*) and MOBAs (*League of Legends*) — using **100% intuitive mouse-only controls** in an addictive 60-second round:
+Most convention booth mini-games are simple whack-a-mole clickers with no connection to real competitive play. **`SKYLINE TACTICAL: DUAL-FOCUS 60`** trains and benchmarks the **two core cognitive-motor skills** shared across tactical FPS shooters and MOBAs — using **mouse-first unified controls** in an addictive 60-second round:
 
 1. **Precision Flick-Aim & Headshot Discipline (`Median Reaction ms`):**
    - Click hostile drones across a 3-sector panoramic sky facility (`2880 × 560`).
@@ -33,7 +33,7 @@ Most convention booth mini-games are simple whack-a-mole clickers with no connec
 | **`20s – 48s`** | `PHASE 3 · DUAL-FOCUS LIVE` | Concurrent flick targets, ally hold-fire decoys & multi-sector flanks |
 | **`48s – 60s`** | `FINAL 12s · CLUTCH OVERDRIVE 2×` | `2×` score multiplier, faster flank rotations & clutch timer pulse |
 
-At `0.0s`, players receive a **Post-Match Esports Telemetry Card** featuring their **Median Flick (`ms`)**, **Shot Accuracy (`%`)**, **Map Awareness (`%`)**, **Headshot Rate (`%`)**, **APM**, one of **6 bespoke Rank Crests** (`BRONZE RECRUIT` → `SKY RADIANT`), and a persistent **Top-10 Local Booth Leaderboard** with instant `SPACE` replay.
+At `0.0s`, players receive a **Post-Match Esports Telemetry Card** featuring their **Median Flick (`ms`)**, **Shot Accuracy (`%`)**, **Map Awareness (`%`)**, **Headshot Rate (`%`)**, **APM**, one of **6 bespoke Rank Crests** (`BRONZE RECRUIT` → `SKY SOVEREIGN`; incomplete runs are strictly capped at `BRONZE RECRUIT`), and a persistent **Top-10 Local Booth Leaderboard** with instant `SPACE` replay.
 
 ---
 

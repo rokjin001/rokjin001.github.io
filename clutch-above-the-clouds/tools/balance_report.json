@@ -6,48 +6,51 @@
     "round_seconds": 60.0,
     "overdrive_start": 48.0,
     "start_integrity": 100.0,
-    "flank_breach_loss": 13.0,
-    "expire_loss": 7.5,
-    "miss_loss": 4.5,
-    "ally_hit_loss": 10.0,
-    "main_hit_heal": 2.8,
-    "flank_clear_heal": 6.5
+    "flank_breach_loss": 9.0,
+    "expire_loss": 4.0,
+    "miss_loss": 2.5,
+    "ally_hit_loss": 7.0,
+    "main_hit_heal": 3.2,
+    "flank_clear_heal": 7.5,
+    "cursor_travel_ms": 155.0
   },
   "profiles": {
     "Casual_Booth_Visitor": {
-      "clear_rate_pct": 96.1,
-      "avg_score": 20201,
-      "avg_median_flick_ms": 511,
-      "avg_map_awareness_pct": 46.8,
-      "avg_accuracy_pct": 76.5,
+      "clear_rate_pct": 100.0,
+      "avg_score": 16933,
+      "avg_median_flick_ms": 470,
+      "avg_map_awareness_pct": 45.3,
+      "avg_accuracy_pct": 76.0,
       "tier_distribution": {
-        "SILVER VANGUARD": 410,
-        "GOLD STRIKER": 575,
-        "BRONZE RECRUIT": 15
+        "GOLD STRIKER": 447,
+        "SILVER VANGUARD": 549,
+        "BRONZE RECRUIT": 2,
+        "DIAMOND TACTICIAN": 2
       }
     },
     "Ranked_Esports_Grinder": {
       "clear_rate_pct": 100.0,
-      "avg_score": 34969,
-      "avg_median_flick_ms": 345,
-      "avg_map_awareness_pct": 74.0,
-      "avg_accuracy_pct": 87.8,
+      "avg_score": 28503,
+      "avg_median_flick_ms": 335,
+      "avg_map_awareness_pct": 72.2,
+      "avg_accuracy_pct": 87.1,
       "tier_distribution": {
-        "GOLD STRIKER": 271,
-        "DIAMOND TACTICIAN": 587,
-        "APEX COMMANDER": 142
+        "GOLD STRIKER": 328,
+        "APEX COMMANDER": 247,
+        "DIAMOND TACTICIAN": 424,
+        "SKY SOVEREIGN": 1
       }
     },
     "Pro_Stage_Warmup": {
       "clear_rate_pct": 100.0,
-      "avg_score": 75559,
-      "avg_median_flick_ms": 232,
-      "avg_map_awareness_pct": 92.2,
-      "avg_accuracy_pct": 95.5,
+      "avg_score": 58724,
+      "avg_median_flick_ms": 225,
+      "avg_map_awareness_pct": 90.3,
+      "avg_accuracy_pct": 94.8,
       "tier_distribution": {
-        "APEX COMMANDER": 313,
-        "SKY RADIANT": 673,
-        "DIAMOND TACTICIAN": 12,
+        "SKY SOVEREIGN": 647,
+        "APEX COMMANDER": 324,
+        "DIAMOND TACTICIAN": 27,
         "GOLD STRIKER": 2
       }
     }

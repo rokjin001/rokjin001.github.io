@@ -1,5 +1,5 @@
-import { TacticalAudio } from "../audio/sfx.js?v=3";
-import { BoothLeaderboard } from "../storage/leaderboard.js?v=3";
+import { TacticalAudio } from "../audio/sfx.js?v=4";
+import { BoothLeaderboard } from "../storage/leaderboard.js?v=4";
 
 const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
@@ -102,6 +102,7 @@ const state = {
   flickSamplesMs: [],
   flanksSpawned: 0,
   flanksCleared: 0,
+  flanksBreached: 0,
 
   // Camera & Whip-Pan state
   activeSector: 1,
@@ -192,10 +193,10 @@ function snapToSector(targetSector, source = "minimap") {
 }
 
 function syncSectorPills() {
-  const flankSectors = new Set(state.targets.filter(t => t.type === "flanker").map(t => t.sector));
+  // Keep bottom sector pills clean (active camera indicator only — radar ping stays strictly on the Tactical Minimap!)
   ui.pills.forEach((btn, idx) => {
     btn.classList.toggle("active", idx === state.activeSector);
-    btn.classList.toggle("flank-alert", idx !== state.activeSector && flankSectors.has(idx));
+    btn.classList.remove("flank-alert");
   });
 }
 
@@ -337,19 +338,7 @@ function handleCanvasPointer(clientX, clientY) {
     return;
   }
 
-  // 2. Also allow clicking Left/Right Peripheral Flank Warning Edge Chevrons (exact drawn bounds 14..134, 242..290)
-  const leftFlanks = state.targets.filter(t => t.type === "flanker" && t.sector < state.activeSector);
-  if (leftFlanks.length && mx >= 14 && mx <= 134 && my >= 242 && my <= 290) {
-    snapToSector(leftFlanks[0].sector, "edge");
-    return;
-  }
-  const rightFlanks = state.targets.filter(t => t.type === "flanker" && t.sector > state.activeSector);
-  if (rightFlanks.length && mx >= VIEW_W - 134 && mx <= VIEW_W - 14 && my >= 242 && my <= 290) {
-    snapToSector(rightFlanks[0].sector, "edge");
-    return;
-  }
-
-  // 3. Tactical Shot Fired in World Coordinates (accounting for active world shake offset!)
+  // 2. Tactical Shot Fired in World Coordinates (no mid-screen edge banners blocking arena clicks!)
   state.shotsFired++;
   state.totalActions++;
   state.recoil = 1.0;
@@ -380,8 +369,8 @@ function handleCanvasPointer(clientX, clientY) {
       // Trigger discipline violation!
       state.combo = 0;
       state.score = Math.max(0, state.score - 250);
-      state.integrity = Math.max(0, state.integrity - 10);
-      state.shake = 7;
+      state.integrity = Math.max(0, state.integrity - 7.0);
+      state.shake = 6;
       state.screenFlash = { color: "rgba(255, 46, 85, 0.22)", rem: 0.12 };
       audio.playPenalty();
       spawnShatter(twx, t.y, "#10b981", 10);
@@ -411,7 +400,7 @@ function handleCanvasPointer(clientX, clientY) {
     const gained = Math.round((basePts * hsMult + fastBonus) * comboMult * odMult);
 
     state.score += gained;
-    state.integrity = Math.min(100, state.integrity + (t.type === "flanker" ? 6.5 : 2.8));
+    state.integrity = Math.min(100, state.integrity + (t.type === "flanker" ? 7.5 : 3.2));
 
     // Pillar 1: Hit-flash + X Hitmarker + Directional Shatter Shards
     state.hitmarkers.push({
@@ -448,7 +437,7 @@ function handleCanvasPointer(clientX, clientY) {
   } else {
     // Missed shot in empty arena space
     state.combo = 0;
-    state.integrity = Math.max(0, state.integrity - 4.5);
+    state.integrity = Math.max(0, state.integrity - 2.5);
     state.hitmarkers.push({ x: mx, y: my, miss: true, rem: 0.14, life: 0.14 });
     audio.playPenalty();
   }
@@ -470,6 +459,7 @@ function startRun() {
   state.flickSamplesMs = [];
   state.flanksSpawned = 0;
   state.flanksCleared = 0;
+  state.flanksBreached = 0;
 
   state.activeSector = 1;
   state.camX = VIEW_W;
@@ -504,10 +494,8 @@ function finishRun(cleared = true) {
   const rawMedMs = median(state.flickSamplesMs);
   const accPct = state.shotsFired ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
   const hsPct = state.shotsHit ? Math.round((state.headshots / state.shotsHit) * 100) : 0;
-  // Don't penalize Map Awareness for a flanker still alive when the 60s buzzer sounds
-  const liveFlanksAtBuzzer = cleared ? state.targets.filter(t => t.type === "flanker").length : 0;
-  const resolvedFlanks = Math.max(state.flanksCleared, state.flanksSpawned - liveFlanksAtBuzzer);
-  const mapPct = resolvedFlanks ? Math.round((state.flanksCleared / resolvedFlanks) * 100) : 100;
+  const resolvedFlanks = state.flanksCleared + state.flanksBreached;
+  const mapPct = resolvedFlanks ? Math.round((state.flanksCleared / resolvedFlanks) * 100) : 0;
   const playedMin = Math.max(0.15, state.elapsed / 60);
   const apm = Math.round(state.totalActions / playedMin);
 
@@ -529,28 +517,32 @@ function finishRun(cleared = true) {
     cleared,
   };
 
-  ui.overTitle.textContent = cleared ? "60s WARMUP COMPLETE!" : "SECTOR INTEGRITY DEPLETED";
-  ui.cardTierImg.src = `${tier.asset}?v=3`;
-  ui.cardTierName.textContent = tier.name;
+  ui.overTitle.textContent = cleared
+    ? "60s WARMUP COMPLETE!"
+    : "SECTOR BREACHED · INCOMPLETE (BRONZE CAP)";
+  ui.cardTierImg.src = `${tier.asset}?v=4`;
+  ui.cardTierName.textContent = cleared ? tier.name : `${tier.name} (CAP)`;
   ui.cardTierName.style.color = tier.color;
   ui.cardScore.textContent = state.score.toLocaleString();
   ui.cardMs.textContent = rawMedMs != null ? `${rawMedMs} ms` : "-- ms";
   ui.cardAcc.textContent = `${accPct}%`;
-  ui.cardMap.textContent = `${mapPct}% (${state.flanksCleared}/${resolvedFlanks})`;
+  ui.cardMap.textContent = resolvedFlanks ? `${mapPct}% (${state.flanksCleared}/${resolvedFlanks})` : "N/A (0/0)";
   ui.cardHs.textContent = `${hsPct}%`;
   ui.cardApm.textContent = `${apm} APM`;
 
   ui.overOverlay.classList.remove("hidden");
-  audio.playTierReveal(tier.id === "radiant" || tier.id === "apex" || tier.id === "diamond");
+  audio.playTierReveal(cleared && (tier.id === "sovereign" || tier.id === "apex" || tier.id === "diamond"));
 }
 
 function updateHud() {
   const remTime = Math.max(0, state.duration - state.elapsed);
   const phase = getPhaseInfo(state.elapsed);
   const medMs = median(state.flickSamplesMs);
-  const accPct = state.shotsFired ? Math.round((state.shotsHit / state.shotsFired) * 100) : 100;
-  const hsPct = state.shotsHit ? Math.round((state.headshots / state.shotsHit) * 100) : 0;
-  const mapPct = state.flanksSpawned ? Math.round((state.flanksCleared / state.flanksSpawned) * 100) : 100;
+  const hasShots = state.shotsFired > 0;
+  const accPct = hasShots ? Math.round((state.shotsHit / state.shotsFired) * 100) : null;
+  const hsPct = state.shotsHit ? Math.round((state.headshots / state.shotsHit) * 100) : null;
+  const resolvedFlanks = state.flanksCleared + state.flanksBreached;
+  const mapPct = resolvedFlanks > 0 ? Math.round((state.flanksCleared / resolvedFlanks) * 100) : null;
   const mult = Math.min(4, 1 + Math.floor(state.combo / 5) * 0.5) * (phase.overdrive ? 2 : 1);
 
   ui.score.textContent = state.score.toLocaleString();
@@ -561,15 +553,13 @@ function updateHud() {
   ui.stageWrap.classList.toggle("overdrive-frame", state.running && phase.overdrive);
 
   ui.ms.textContent = medMs ? `${medMs} ms` : "-- ms";
-  ui.acc.textContent = `ACC ${accPct}% · HS ${hsPct}%`;
-  ui.map.textContent = `${mapPct}%`;
+  ui.acc.textContent = hasShots ? `ACC ${accPct}% · HS ${hsPct ?? 0}%` : "ACC --% · HS --%";
+  ui.map.textContent = mapPct != null ? `${mapPct}%` : "--%";
 
-  const activeFlanks = state.targets.filter(t => t.type === "flanker" && t.sector !== state.activeSector);
-  ui.mapBox.classList.toggle("alert", activeFlanks.length > 0);
-  ui.flanks.textContent = activeFlanks.length
-    ? `⚠ FLANK IN ${SECTORS[activeFlanks[0].sector].code}!`
-    : `FLANKS ${state.flanksCleared}/${state.flanksSpawned}`;
-  ui.flanks.style.color = activeFlanks.length ? "#ff2e55" : "#7dd3fc";
+  // Keep top HUD clean (no redundant flashing alert — player reads the Tactical Radar directly!)
+  ui.mapBox.classList.remove("alert");
+  ui.flanks.textContent = `CLEARED ${state.flanksCleared}/${resolvedFlanks}`;
+  ui.flanks.style.color = "#7dd3fc";
 
   const intRound = Math.max(0, Math.round(state.integrity));
   ui.intTxt.textContent = `${intRound}%`;
@@ -646,17 +636,18 @@ function update(dt) {
         }
       } else if (t.type === "flanker") {
         // Off-screen sector breached!
+        state.flanksBreached++;
         state.combo = 0;
-        state.integrity = Math.max(0, state.integrity - 13);
-        state.shake = 9;
-        state.screenFlash = { color: "rgba(255, 46, 85, 0.26)", rem: 0.14 };
+        state.integrity = Math.max(0, state.integrity - 9.0);
+        state.shake = 8;
+        state.screenFlash = { color: "rgba(255, 46, 85, 0.24)", rem: 0.14 };
         audio.playPenalty();
-        addPopup(VIEW_W / 2, 130, `${SECTORS[t.sector].code} BREACHED! -13%`, "#ff2e55", true);
+        addPopup(VIEW_W / 2, 130, `${SECTORS[t.sector].code} BREACHED! -9%`, "#ff2e55", true);
         syncSectorPills();
       } else if (t.sector === state.activeSector) {
-        // Only penalize unhit ordinary targets in the sector currently on camera (never punish radar rotations!)
+        // Only penalize unhit ordinary targets in the sector currently on camera (gentle -4% so human players enjoy full 60s!)
         state.combo = 0;
-        state.integrity = Math.max(0, state.integrity - 7.5);
+        state.integrity = Math.max(0, state.integrity - 4.0);
       }
     }
   }
@@ -885,33 +876,7 @@ function drawVfxAndHudOverlay() {
   ctx.fillText(camLabel, 28, 35);
   ctx.restore();
 
-  // Peripheral Screen-Edge Directional Flank Alerts (also clickable!)
-  const offFlanks = state.targets.filter(t => t.type === "flanker" && t.sector !== state.activeSector);
-  for (const fl of offFlanks) {
-    const isLeft = fl.sector < state.activeSector;
-    const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.015);
-    const bx = isLeft ? 14 : VIEW_W - 134;
-    const by = 242;
-    ctx.save();
-    ctx.globalAlpha = pulse;
-    ctx.fillStyle = "rgba(127, 17, 42, 0.88)";
-    ctx.strokeStyle = "#ff2e55";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, 120, 48, 10);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#fff";
-    ctx.font = "900 11px Inter, Segoe UI, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(isLeft ? `◀ FLANK ${SECTORS[fl.sector].short}` : `FLANK ${SECTORS[fl.sector].short} ▶`, bx + 60, by + 21);
-    ctx.fillStyle = "#fde047";
-    ctx.font = "800 9.5px Inter, Segoe UI, sans-serif";
-    ctx.fillText("CLICK RADAR!", bx + 60, by + 37);
-    ctx.restore();
-  }
-
-  // Screen flash on headshot / breach
+  // Screen flash on headshot / breach (no duplicate mid-arena flank banners — radar ping + sound is the single clean cue!)
   if (state.screenFlash) {
     ctx.fillStyle = state.screenFlash.color;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -1016,19 +981,19 @@ function drawTacticalMinimap() {
   ctx.lineWidth = 2.2;
   ctx.strokeRect(vpX + 1, y + 1, zoneW - 2, h - 2);
 
-  // Zero-Text Visual Onboarding Pointer during Phase 2 (or whenever an offscreen flank pulses in first 25s)
-  if (hasOffscreenFlank && state.elapsed < 26) {
-    const bounce = Math.sin(nowMs * 0.012) * 4;
-    const tipX = Math.max(x + 82, Math.min(x + w - 82, hasOffscreenFlank.bx));
-    const tipY = y - headerH - 12 + bounce;
+  // Zero-Text Visual Onboarding Pointer ONLY on the very first Phase-2 guided flanker (flanksSpawned === 1)
+  if (hasOffscreenFlank && state.flanksSpawned === 1 && state.flanksCleared === 0) {
+    const bounce = Math.sin(nowMs * 0.012) * 3;
+    const tipX = Math.max(x + 76, Math.min(x + w - 76, hasOffscreenFlank.bx));
+    const tipY = y - headerH - 10 + bounce;
     ctx.fillStyle = "#facc15";
     ctx.beginPath();
-    ctx.roundRect(tipX - 78, tipY - 22, 156, 20, 6);
+    ctx.roundRect(tipX - 72, tipY - 20, 144, 18, 5);
     ctx.fill();
     ctx.fillStyle = "#021120";
-    ctx.font = "900 10.5px Inter, Segoe UI, sans-serif";
+    ctx.font = "900 10px Inter, Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`▼ CLICK ${SECTORS[hasOffscreenFlank.sector].code} ON RADAR!`, tipX, tipY - 8);
+    ctx.fillText(`▼ CLICK ${SECTORS[hasOffscreenFlank.sector].code} HERE`, tipX, tipY - 7);
   }
 
   ctx.restore();
@@ -1083,19 +1048,41 @@ function render() {
 
 function renderLeaderboard() {
   const rows = BoothLeaderboard.load();
-  ui.lbList.innerHTML = rows
-    .map((r, idx) => {
-      const tier = BoothLeaderboard.getTierById(r.tierId);
-      return `<div class="lb-row ${idx === 0 ? "top1" : ""}">
-        <span class="lb-rank">#${idx + 1}</span>
-        <img class="lb-crest" src="${tier.asset}?v=3" alt="${tier.short}" title="${tier.name}">
-        <span class="lb-tag">${r.tag}</span>
-        <span class="lb-score">${Number(r.score).toLocaleString()}</span>
-        <span class="lb-ms">${r.medianMs || "--"}ms</span>
-        <span class="lb-map">${r.mapPct ?? 100}%</span>
-      </div>`;
-    })
-    .join("");
+  ui.lbList.innerHTML = "";
+  rows.forEach((r, idx) => {
+    const tier = BoothLeaderboard.getTierById(r.tierId);
+    const row = document.createElement("div");
+    row.className = `lb-row ${idx === 0 ? "top1" : ""}`;
+
+    const rankEl = document.createElement("span");
+    rankEl.className = "lb-rank";
+    rankEl.textContent = `#${idx + 1}`;
+
+    const imgEl = document.createElement("img");
+    imgEl.className = "lb-crest";
+    imgEl.src = `${tier.asset}?v=4`;
+    imgEl.alt = tier.short;
+    imgEl.title = tier.name;
+
+    const tagEl = document.createElement("span");
+    tagEl.className = "lb-tag";
+    tagEl.textContent = r.tag;
+
+    const scoreEl = document.createElement("span");
+    scoreEl.className = "lb-score";
+    scoreEl.textContent = Number(r.score).toLocaleString();
+
+    const msEl = document.createElement("span");
+    msEl.className = "lb-ms";
+    msEl.textContent = `${r.medianMs || "--"}ms`;
+
+    const mapEl = document.createElement("span");
+    mapEl.className = "lb-map";
+    mapEl.textContent = `${r.mapPct ?? 0}%`;
+
+    row.append(rankEl, imgEl, tagEl, scoreEl, msEl, mapEl);
+    ui.lbList.appendChild(row);
+  });
 }
 
 // Event Listeners

@@ -15,7 +15,7 @@ Our first prototype was a generic 60-second target clicker reskinned with sky-je
 
 Instead of patching visuals solo, we convened a structured **4-Agent Multi-Model Design Huddle** where each agent critiqued the prototype from a distinct discipline:
 
-1. **Product & Esports UX Strategist (Claude CLI):** Identified the bridge between tactical shooters (*VALORANT* flick-aim + headshot discipline) and MOBAs (*League of Legends* peripheral minimap awareness + fast camera snapping), proposing a unified 3-sector panoramic arena (`2880 × 560`) with a live post-match telemetry scorecard (`Median Flick ms`, `Shot Accuracy %`, `Map Awareness %`, `APM`).
+1. **Product & Esports UX Strategist (Claude CLI):** Identified the bridge between tactical FPS shooters (precision flick-aim + headshot discipline) and MOBAs (peripheral minimap awareness + fast camera snapping), proposing a unified 3-sector panoramic arena (`2880 × 560`) with a live post-match telemetry scorecard (`Median Flick ms`, `Shot Accuracy %`, `Map Awareness %`, `APM`).
 2. **Systems & Compliance Architect (OpenAI Codex CLI):** Verified all official Cloud9 × JetBrains rules (100% original IP/art with zero unauthorized third-party logos, MIT open-source repo, JetBrains PyCharm workflow) and architected the `performance.now()` reaction-time sampler, `140ms` cubic-out camera whip-pan, and `3,000-run` Python Monte Carlo difficulty balancer (`tools/playtest_sim.py`).
 3. **First-Time Player UX Reviewer (Muse Web Side-Chat):** Enforced **mouse-first unified controls** (eliminating mandatory `WASD` / `QWE` keyboard clutter for convention booth visitors — click targets in view to shoot, click pulsing off-screen radar sectors directly on the bottom-right **Tactical Minimap** to whip-pan snap the camera, with optional `1/2/3` or `A/S/D` hotkeys for PC pros) and designed the **zero-text 4-phase 60-second onboarding curve** (`0–10s` Flick Calibration → `10–20s` Guided Minimap Snap Drill → `20–48s` Dual-Focus Live → `48–60s` Final 12s Clutch Overdrive `2×`).
 4. **Lead Engineering & Visual Pipeline Agent (Google Antigravity in JetBrains PyCharm):** Generated and alpha-matted **14 bespoke visual assets** (3 distinct 16:9 sky-facility sector arenas, 1 top-down orthographic tactical radar blueprint, 4 cel-shaded combat/ally drones, and 6 progressive esports rank crests), visually QA'd every cut PNG on a dark-slate contact sheet to eliminate white fringe, and implemented the 60fps HTML5 Canvas + layered Web Audio engine.
@@ -30,9 +30,9 @@ The simulator models **both** Gaussian flick-aim reaction latency (`ms` + headsh
 
 | Player Archetype (1,000 Runs Each) | 60s Survival | Avg Score | Median Flick | Map Awareness | Primary Earned Tier Distribution |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Casual Booth Visitor** | `96.1%` | `20,201` | `511 ms` | `46.8%` | `41.0%` Silver · `57.5%` Gold · `1.5%` Bronze |
-| **Ranked Esports Grinder** | `100.0%` | `34,969` | `345 ms` | `74.0%` | `27.1%` Gold · `58.7%` Diamond · `14.2%` Apex |
-| **Pro Stage Warmup** | `100.0%` | `75,559` | `232 ms` | `92.2%` | `67.3%` **SKY RADIANT** · `31.3%` Apex |
+| **Casual Booth Visitor** | `100.0%` | `16,933` | `470 ms` | `45.3%` | `54.9%` Silver · `44.7%` Gold · `0.2%` Bronze |
+| **Ranked Esports Grinder** | `100.0%` | `28,503` | `335 ms` | `72.2%` | `42.4%` Diamond · `32.8%` Gold · `24.7%` Apex |
+| **Pro Stage Warmup** | `100.0%` | `58,724` | `225 ms` | `90.3%` | `64.7%` **SKY SOVEREIGN** · `32.4%` Apex |
 
 ---
 
