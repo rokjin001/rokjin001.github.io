@@ -1,5 +1,5 @@
-import { TacticalAudio } from "../audio/sfx.js?v=4";
-import { BoothLeaderboard } from "../storage/leaderboard.js?v=4";
+import { TacticalAudio } from "../audio/sfx.js?v=5";
+import { BoothLeaderboard } from "../storage/leaderboard.js?v=5";
 
 const canvas = document.getElementById("arena");
 const ctx = canvas.getContext("2d");
@@ -372,7 +372,7 @@ function handleCanvasPointer(clientX, clientY) {
       state.integrity = Math.max(0, state.integrity - 7.0);
       state.shake = 6;
       state.screenFlash = { color: "rgba(255, 46, 85, 0.22)", rem: 0.12 };
-      audio.playPenalty();
+      audio.playAllyPenalty();
       spawnShatter(twx, t.y, "#10b981", 10);
       addPopup(t.localX, t.y - 10, "ALLY HIT! -250", "#ff2e55", true);
       syncSectorPills();
@@ -435,11 +435,11 @@ function handleCanvasPointer(clientX, clientY) {
     }
     syncSectorPills();
   } else {
-    // Missed shot in empty arena space
+    // Missed shot in empty arena space — play suppressed sci-fi carbine dry shot (no annoying buzzer!)
     state.combo = 0;
     state.integrity = Math.max(0, state.integrity - 2.5);
     state.hitmarkers.push({ x: mx, y: my, miss: true, rem: 0.14, life: 0.14 });
-    audio.playPenalty();
+    audio.playDryMiss();
   }
 }
 
@@ -641,7 +641,7 @@ function update(dt) {
         state.integrity = Math.max(0, state.integrity - 9.0);
         state.shake = 8;
         state.screenFlash = { color: "rgba(255, 46, 85, 0.24)", rem: 0.14 };
-        audio.playPenalty();
+        audio.playBreach();
         addPopup(VIEW_W / 2, 130, `${SECTORS[t.sector].code} BREACHED! -9%`, "#ff2e55", true);
         syncSectorPills();
       } else if (t.sector === state.activeSector) {
