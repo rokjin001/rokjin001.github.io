@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T20:32:00+09:00",
+  "updated_at": "2026-12-21 12:35 KST",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -193,5 +193,20 @@
       "message": "🦊 [D-10 홍보 키트 완성!] 4인 합작으로 크리스마스 파티 키트 Pinterest 2:3 핀 2종 + 48kHz 스테레오 크리스마스 로파이 BGM 탑재 15초 쇼츠(1080×1920) 제작 & 시각 QA 통과! Ko-fi 업로드 승인 대기 중.",
       "created_at": "12/15 10:07"
     }
-  ]
+  ],
+  "realized_revenue_usd": 0.0,
+  "summary": "Dec 21 4-Agent Daily Cycle: Launched itch.io Track 3 Lead-Magnet Cozy RPG & VN 64-Icon Pack (192 PNGs, CC0, $0+ PWYW) + 2 Global Cash Hackathons LIVE ($35,000 pool: SafeHarbor $10K + SKYLINE TACTICAL $25K).",
+  "metrics": {
+    "revenue_usd": 0.0,
+    "itch_views": 43,
+    "itch_downloads": 1,
+    "itch_followers": 1,
+    "itch_products_live": 4,
+    "kofi_views": 9,
+    "kofi_orders": 0,
+    "pinterest_impressions": 19,
+    "youtube_shorts_views": 659,
+    "hackathons_submitted": 2,
+    "hackathon_prize_pool_usd": 35000
+  }
 }
