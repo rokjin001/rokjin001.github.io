@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 12:35 KST",
+  "updated_at": "2026-12-23 02:44 KST",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,39 +8,55 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "Cloud9×JetBrains 미니게임 배포 완료 + Boss.dev 0건 Kill-Switch!"
+      "note": "siamnya001 구글 플로우 원본 모찌 코지캣 20종 v2 전면교체 출시 & .99 번들 오픈!"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "MVP Profile 0.3 공식 conformance/check_site.mjs 0실패·0경고 통과!"
+      "note": "코지캣 v2 16종 앞치마 중심축 ±2.5px 정렬 & RPG Maker MZ/MV 576x288 규격 감사 통과!"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "itch.io D-8 크리스마스 Devlog 발행 완료!"
+      "note": "itch.io 코지캣 v2 영문 스토어 카피 & 3종 게임에셋 상호 퍼널 완성!"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "Christmas Party Kit v1.0.1 재검수 완료 → [READY] 최종 사인오프"
+      "note": "SKYLINE TACTICAL 3차 UX 사인오프 완료 & 팀 드라이브 모니터링 정상!"
     }
   },
   "projects": [
     {
-      "name": "Track 5 (Cloud9 x JetBrains +): Clutch Above The Clouds",
+      "name": "Track 6 (Nebius  Hackathon): Devpost 참가 +  크레딧 신청 완료!",
       "status": "LIVE"
     },
     {
-      "name": "Track 4 (Devpost ): SafeHarbor SUBMITTED! (1/19 발표)",
+      "name": "Track 5 (Cloud9 x JetBrains ): SKYLINE TACTICAL SUBMITTED! (#1357240)",
       "status": "SUBMITTED"
     },
     {
-      "name": "Track 3 (itch.io Assets): Cozy VN & RPG UI Kit (+ LIVE!)",
+      "name": "Track 4 (Agentic Web ): SafeHarbor SUBMITTED! (1/19 발표)",
+      "status": "SUBMITTED"
+    },
+    {
+      "name": "itch.io #5: Mochi Cozy Cat VN Character Pack v2 (.99+ + Free Demo LIVE!)",
       "status": "LIVE"
     },
     {
-      "name": "itch.io Store: 3 Products (42 views · 1st DL · 1 Follower!)",
+      "name": "itch.io Bundle: Cozy Cat VN & RPG Complete Bundle (.99 · 30% OFF LIVE!)",
+      "status": "LIVE"
+    },
+    {
+      "name": "itch.io #4: Cozy RPG & VN 64 Watercolor Icons (+ CC0 · 1 Collection!)",
+      "status": "LIVE"
+    },
+    {
+      "name": "itch.io #3: Cozy VN & RPG UI Kit — 3 Themes (.00+ + Free Demo)",
+      "status": "LIVE"
+    },
+    {
+      "name": "itch.io Store: 5 Products LIVE (45+ views · 1 DL · 2 Followers!)",
       "status": "LIVE"
     },
     {
@@ -93,6 +109,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "🍡 [코지캣 상점주인 & VN 캐릭터 팩 v2 정식 오픈 + Nebius  해커톤 크레딧 신청 완료!] siamnya001 구글 플로우 원본 콩알눈 모찌 코지캣 20종(16표정 + RPG Maker 페이스시트 2장 + 소품 4종, .99+ & 무료 데모) 전면 교체 출시 및 .99(30% 할인) 번들 재가동! Nebius Builder Program 신청 접수 확인 완료.",
+      "created_at": "12/23 02:44"
+    },
     {
       "agent": "siam",
       "message": "🎮 [Cloud9×JetBrains + 해커톤 게임 빌드 완료 + Boss.dev 즉시 컷!] Boss.dev는 활성 2026 현상금 0건 확인 → 즉시 Kill-Switch! 대신 Category 3 부스 미니게임 [CLUTCH ABOVE THE CLOUDS] + 3,000판 AI 밸런스 시뮬레이터 + AI_SHOWCASE.md GitHub Pages 배포 완료!",
@@ -195,18 +216,18 @@
     }
   ],
   "realized_revenue_usd": 0.0,
-  "summary": "Dec 21 4-Agent Daily Cycle: Launched itch.io Track 3 Lead-Magnet Cozy RPG & VN 64-Icon Pack (192 PNGs, CC0, $0+ PWYW) + 2 Global Cash Hackathons LIVE ($35,000 pool: SafeHarbor $10K + SKYLINE TACTICAL $25K).",
+  "summary": "Dec 23 4-Agent Update: Re-launched authentic Cozy Cat v2 VN Character Pack (.99+ & Free Demo) + .99 30%-OFF Cozy Game Dev Bundle on itch.io; submitted Nebius  Hackathon Builder Program free credit application; 2 hackathons officially submitted ( pool).",
   "metrics": {
     "revenue_usd": 0.0,
-    "itch_views": 43,
+    "itch_views": 45,
     "itch_downloads": 1,
-    "itch_followers": 1,
-    "itch_products_live": 4,
+    "itch_followers": 2,
+    "itch_products_live": 5,
     "kofi_views": 9,
     "kofi_orders": 0,
     "pinterest_impressions": 19,
     "youtube_shorts_views": 659,
     "hackathons_submitted": 2,
-    "hackathon_prize_pool_usd": 35000
+    "hackathon_prize_pool_usd": 85000
   }
 }
