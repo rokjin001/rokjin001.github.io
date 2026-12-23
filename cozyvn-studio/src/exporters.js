@@ -1,12 +1,12 @@
 /**
- * CozyVN Studio — Multi-Platform Exporters:
- *   1. HTML5 + Offline Mobile PWA ZIP (itch.io Instant Play + Smartphone "Add to Home Screen")
- *   2. Capacitor v8 Mobile App Store Project ZIP (Android APK/AAB + iOS + Zero-Install GitHub Cloud APK Action!)
- *   3. Clean Ren'Py (.rpy) Project ZIP (Wolf CTO deterministic state/branch/ending equivalence contract!)
+ * CozyVN Studio v2.0 — Multi-Platform Exporters:
+ *   1. HTML5 + Offline Mobile PWA ZIP (itch.io & Smartphone Home-Screen App — bundles BGM, SFX, Item Icons, CGs, Multi-Char Sprites)
+ *   2. Capacitor v8 Android / iOS Mobile App Project ZIP (with 0-Setup GitHub Cloud APK Action)
+ *   3. Clean Ren'Py (.rpy) v2.0 Project ZIP (3-Slot Stage left/center/right + Speaker Focus Transforms + Bag Dict + Multi-Line Scenes + BGM/SFX!)
  */
 import { buildZipBlob } from "./zip_writer.js";
-import { RUNTIME_CSS } from "./runtime_player.js";
-import { UI_THEMES } from "./schema_and_templates.js";
+import { RUNTIME_CSS, flattenScenes } from "./runtime_player.js";
+import { UI_THEMES, migrateProjectToV2 } from "./schema_and_templates.js";
 
 function slugify(s) {
   return String(s || "cozyvn-game")
@@ -22,6 +22,7 @@ function safeRenpyId(raw, prefix = "cv") {
 
 function escapeRenpyText(s) {
   return String(s ?? "")
+    .replace(/\s*\/\/\s*/g, "\\n")
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"')
     .replace(/\[/g, "[[")
@@ -39,13 +40,19 @@ function dataUrlToBytes(dataUrl) {
   return out;
 }
 
-async function collectReferencedAssets(project, fetchAssetBytes) {
-  // Collects only the backgrounds, character sprites, and props referenced or available in project
-  const files = new Map(); // zipPath -> Uint8Array
+async function collectReferencedAssets(rawProject, fetchAssetBytes) {
+  const project = migrateProjectToV2(rawProject);
+  const files = new Map();
+
   const rewritePath = async (origPath, fallbackName) => {
     if (!origPath) return "";
     if (origPath.startsWith("data:")) {
-      const ext = origPath.includes("image/webp") ? "webp" : origPath.includes("image/jpeg") ? "jpg" : "png";
+      let ext = "png";
+      if (origPath.includes("audio/mpeg") || origPath.includes("audio/mp3")) ext = "mp3";
+      else if (origPath.includes("audio/wav")) ext = "wav";
+      else if (origPath.includes("audio/ogg")) ext = "ogg";
+      else if (origPath.includes("image/webp")) ext = "webp";
+      else if (origPath.includes("image/jpeg")) ext = "jpg";
       const target = `assets/custom/${fallbackName}.${ext}`;
       if (!files.has(target)) files.set(target, dataUrlToBytes(origPath));
       return target;
@@ -58,26 +65,31 @@ async function collectReferencedAssets(project, fetchAssetBytes) {
     return clean;
   };
 
-  const clone = JSON.parse(JSON.stringify(project));
-  for (const listKey of ["_starterBgs", "customBackgrounds", "_starterCgs", "customCgs", "_starterProps", "customProps"]) {
-    for (const item of clone[listKey] || []) {
+  for (const listKey of ["_starterBgs", "customBackgrounds", "_starterCgs", "customCgs", "_starterProps", "customProps", "_starterBgm", "customBgm", "_starterSfx", "customSfx"]) {
+    for (const item of project[listKey] || []) {
       if (item.path) item.path = await rewritePath(item.path, item.id);
     }
   }
-  if (clone.uiCustom?.customFrameImage) {
-    clone.uiCustom.customFrameImage = await rewritePath(clone.uiCustom.customFrameImage, "ui_dialogue_frame");
-  }
-  if (clone.uiCustom?.customLogoImage) {
-    clone.uiCustom.customLogoImage = await rewritePath(clone.uiCustom.customLogoImage, "ui_title_logo");
+  for (const it of project.items || []) {
+    if (it.icon) it.icon = await rewritePath(it.icon, it.id);
   }
   for (const listKey of ["_starterChars", "customCharacters"]) {
-    for (const ch of clone[listKey] || []) {
+    for (const ch of project[listKey] || []) {
       for (const [poseKey, poseObj] of Object.entries(ch.poses || {})) {
         if (poseObj.path) poseObj.path = await rewritePath(poseObj.path, `${ch.id}_${poseKey}`);
       }
     }
   }
-  return { exportProject: clone, assetFiles: files };
+  if (project.uiCustom?.customFrameImage) {
+    project.uiCustom.customFrameImage = await rewritePath(project.uiCustom.customFrameImage, "ui_dialogue_frame");
+  }
+  if (project.uiCustom?.customLogoImage) {
+    project.uiCustom.customLogoImage = await rewritePath(project.uiCustom.customLogoImage, "ui_title_logo");
+  }
+  if (project.titleConfig?.customBgImage) {
+    project.titleConfig.customBgImage = await rewritePath(project.titleConfig.customBgImage, "ui_title_bg");
+  }
+  return { exportProject: project, assetFiles: files };
 }
 
 async function buildStandaloneWebFiles(project, runtimeJsSource, fetchAssetBytes, prefixDir = "") {
@@ -88,7 +100,7 @@ async function buildStandaloneWebFiles(project, runtimeJsSource, fetchAssetBytes
   const manifest = {
     name: exportProject.title || "CozyVN Game",
     short_name: (exportProject.title || "CozyVN").slice(0, 14),
-    description: exportProject.subtitle || "Interactive Visual Novel built with CozyVN Studio",
+    description: exportProject.subtitle || "Interactive Visual Novel built with CozyVN Studio v2.0",
     start_url: "./index.html",
     display: "standalone",
     orientation: isMobile ? "portrait" : "any",
@@ -98,7 +110,7 @@ async function buildStandaloneWebFiles(project, runtimeJsSource, fetchAssetBytes
 
   const assetUrls = ["./index.html", "./manifest.json", "./runtime.js", ...[...assetFiles.keys()].map((k) => `./${k}`)];
   const swJs = `
-const CACHE = "cozyvn-pwa-v1";
+const CACHE = "cozyvn-pwa-v2";
 const ASSETS = ${JSON.stringify(assetUrls)};
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))));
 self.addEventListener("fetch", (e) => e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request))));
@@ -110,7 +122,6 @@ self.addEventListener("fetch", (e) => e.respondWith(caches.match(e.request).then
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <title>${(exportProject.title || "CozyVN Game").replace(/</g, "&lt;")}</title>
   <style>
@@ -155,31 +166,14 @@ self.addEventListener("fetch", (e) => e.respondWith(caches.match(e.request).then
   return entries;
 }
 
-/**
- * 1. Export itch.io-ready HTML5 + Offline Smartphone PWA ZIP
- */
 export async function exportHtml5PwaZip(project, runtimeJsSource, fetchAssetBytes) {
   const entries = await buildStandaloneWebFiles(project, runtimeJsSource, fetchAssetBytes, "");
-  entries.push({
-    path: "ITCH_AND_MOBILE_PWA_GUIDE.txt",
-    data:
-      `${project.title} — HTML5 & Mobile PWA Package (Built with CozyVN Studio)\n\n` +
-      `HOW TO PUBLISH ON ITCH.IO (2 CLICKS):\n` +
-      `1. Create a new project on itch.io -> Set "Kind of project" to "HTML".\n` +
-      `2. Upload this exact ZIP file and check "This file will be played in the browser" + "Mobile friendly".\n` +
-      `   Recommended embed size: ${project.defaultViewport === "mobile" ? "400 x 780 (Portrait)" : "960 x 540 (Landscape)"} + Enable Fullscreen button!\n\n` +
-      `HOW TO INSTALL AS AN OFFLINE SMARTPHONE APP (PWA):\n` +
-      `Open your hosted game URL in Safari (iOS) or Chrome (Android) -> Tap Share/Menu -> "Add to Home Screen"!\n`,
-  });
   return {
     filename: `${slugify(project.title)}_HTML5_PWA.zip`,
     blob: await buildZipBlob(entries),
   };
 }
 
-/**
- * 2. Export Capacitor v8 Android / iOS Mobile App Project ZIP (with 0-Setup GitHub Cloud APK Builder!)
- */
 export async function exportCapacitorMobileZip(project, runtimeJsSource, fetchAssetBytes) {
   const slug = slugify(project.title);
   const entries = await buildStandaloneWebFiles(project, runtimeJsSource, fetchAssetBytes, "www");
@@ -188,97 +182,48 @@ export async function exportCapacitorMobileZip(project, runtimeJsSource, fetchAs
     name: slug,
     version: "1.0.0",
     private: true,
-    description: `${project.title} — Mobile Visual Novel built with CozyVN Studio`,
-    dependencies: {
-      "@capacitor/android": "^8.0.0",
-      "@capacitor/core": "^8.0.0",
-      "@capacitor/ios": "^8.0.0",
-    },
-    devDependencies: {
-      "@capacitor/cli": "^8.0.0",
-    },
+    dependencies: { "@capacitor/android": "^8.0.0", "@capacitor/core": "^8.0.0", "@capacitor/ios": "^8.0.0" },
+    devDependencies: { "@capacitor/cli": "^8.0.0" },
   };
-
   const capConfig = {
     appId: `studio.mochiink.${slug.replace(/[^a-z0-9]/g, "") || "vn"}`,
     appName: project.title || "CozyVN Game",
     webDir: "www",
   };
-
   const ghWorkflow = `name: Build Android APK (CozyVN Cloud Builder)
-
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
-
 permissions:
   contents: read
-
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Install Capacitor & Generate Android Project
-        run: |
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - run: |
           npm install
           npx cap add android
           npx cap sync android
-
-      - name: Build Installable Android APK
-        working-directory: android
+      - working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-
-      - name: Upload Ready-to-Install Android APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ${slug}-android-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 `;
-
-  const guide = `# 📱 ${project.title} — Android & iOS Mobile App Build Guide
-
-Generated by **CozyVN Studio (Mochi & Ink Studio)**.
-
-## Option A — Zero-Install Cloud Android APK Build (No Android Studio Needed!)
-1. Extract this ZIP and upload all files (including the \`.github/\` folder and \`www/\`) to a new **GitHub** repository.
-2. Open the **Actions** tab on GitHub -> click **Build Android APK (CozyVN Cloud Builder)** -> **Run workflow**.
-3. In ~3 minutes, download \`${slug}-android-apk\` right from the workflow summary and install \`app-debug.apk\` on your Android phone!
-
-## Option B — Google Play Store (.aab) & Apple iOS App Store Local Build
-\`\`\`bash
-npm install
-npx cap add android
-npx cap add ios
-npx cap sync
-npx cap open android   # Opens Android Studio to sign & export Google Play .aab
-npx cap open ios       # Opens Xcode on macOS to sign & archive for TestFlight / App Store
-\`\`\`
-`;
-
   entries.push(
     { path: "package.json", data: JSON.stringify(pkgJson, null, 2) },
     { path: "capacitor.config.json", data: JSON.stringify(capConfig, null, 2) },
-    { path: ".github/workflows/build-android-apk.yml", data: ghWorkflow },
-    { path: "MOBILE_APP_BUILD_GUIDE.md", data: guide }
+    { path: ".github/workflows/build-android-apk.yml", data: ghWorkflow }
   );
-
   return {
     filename: `${slug}_Mobile_Android_iOS_Capacitor.zip`,
     blob: await buildZipBlob(entries),
@@ -286,40 +231,56 @@ npx cap open ios       # Opens Xcode on macOS to sign & archive for TestFlight /
 }
 
 /**
- * 3. Export Deterministic Ren'Py (.rpy) Source Project ZIP (Wolf CTO Equivalence Contract)
+ * Ren'Py (.rpy) v2.0 Transpiler — 3-Slot Stage, Shared Character Tags, Speaker Focus Transforms, Bag Dict & Audio!
  */
-export function generateRenpyScript(project) {
+export function generateRenpyScript(rawProject) {
+  const project = migrateProjectToV2(rawProject);
+  const scenes = flattenScenes(project);
+
   const lines = [
-    `# Generated by CozyVN Studio (Mochi & Ink Studio)`,
+    `# Generated by CozyVN Studio v2.0 (Mochi & Ink Studio)`,
     `# Title: ${project.title || "Untitled Cozy VN"}`,
-    `# Deterministic State & Branch Equivalence Contract v1.0`,
+    ``,
+    `transform cv_focus_active:`,
+    `    zoom 1.06`,
+    `    matrixcolor BrightnessMatrix(0.0)`,
+    ``,
+    `transform cv_focus_dim:`,
+    `    zoom 1.0`,
+    `    matrixcolor TintMatrix("#999999")`,
+    ``,
+    `transform cv_focus_fade:`,
+    `    alpha 0.28`,
     ``,
     `default cv_day = ${Number(project.calendar?.startDay || 1)}`,
+    `default cv_bag = ${JSON.stringify(Object.fromEntries((project.items || []).filter((i) => i.initialCount > 0).map((i) => [i.id, Number(i.initialCount)])))}`,
   ];
 
-  // Declare variables using Ren'Py `default` so save/load & rollback track them cleanly
   for (const v of project.variables || []) {
     const pyVal = v.type === "flag" ? (v.initial ? "True" : "False") : Number(v.initial ?? 0);
     lines.push(`default ${safeRenpyId(v.id, "var")} = ${pyVal}`);
   }
   lines.push("");
 
-  // Image declarations for backgrounds, Event CGs, character poses, and props
   const allBgs = [...(project.customBackgrounds || []), ...(project._starterBgs || [])];
-  for (const bg of allBgs) {
-    if (bg.path) lines.push(`image ${safeRenpyId(bg.id, "bg")} = "${bg.path}"`);
-  }
+  for (const bg of allBgs) if (bg.path) lines.push(`image ${safeRenpyId(bg.id, "bg")} = "${bg.path}"`);
+
   const allCgs = [...(project.customCgs || []), ...(project._starterCgs || [])];
-  for (const cg of allCgs) {
-    if (cg.path) lines.push(`image ${safeRenpyId(cg.id, "cg")} = "${cg.path}"`);
-  }
+  for (const cg of allCgs) if (cg.path) lines.push(`image ${safeRenpyId(cg.id, "cg")} = "${cg.path}"`);
+
   const allChars = [...(project.customCharacters || []), ...(project._starterChars || [])];
   for (const ch of allChars) {
+    const chTag = safeRenpyId(ch.id, "ch");
     for (const [poseKey, poseObj] of Object.entries(ch.poses || {})) {
-      if (poseObj.path) lines.push(`image ${safeRenpyId(ch.id + "_" + poseKey, "ch")} = "${poseObj.path}"`);
+      if (poseObj.path) lines.push(`image ${chTag} ${safeRenpyId(poseKey, "p")} = "${poseObj.path}"`);
     }
   }
   lines.push("");
+
+  const allBgm = [...(project.customBgm || []), ...(project._starterBgm || [])];
+  const allSfx = [...(project.customSfx || []), ...(project._starterSfx || [])];
+  const bgmPath = (id) => allBgm.find((b) => b.id === id)?.path || "";
+  const sfxPath = (id) => allSfx.find((s) => s.id === id)?.path || "";
 
   const emitEffects = (effects, indent = "    ") => {
     const defMap = new Map((project.variables || []).map((v) => [v.id, v]));
@@ -334,100 +295,111 @@ export function generateRenpyScript(project) {
         if (ef.op === "set") lines.push(`${indent}$ ${vid} = ${val}`);
         else if (ef.op === "sub") lines.push(`${indent}$ ${vid} -= ${val}`);
         else lines.push(`${indent}$ ${vid} += ${val}`);
-        if (def.min !== undefined && def.max !== undefined) {
-          lines.push(`${indent}$ ${vid} = max(${Number(def.min)}, min(${Number(def.max)}, ${vid}))`);
-        }
       }
     }
   };
 
-  const condToPy = (conds) => {
-    if (!conds || !conds.length) return "True";
-    return conds
-      .map((c) => {
-        const vid = safeRenpyId(c.varId, "var");
-        const def = (project.variables || []).find((v) => v.id === c.varId);
-        const rhs = def?.type === "flag"
-          ? (c.value === true || c.value === "true" ? "True" : "False")
-          : Number(c.value ?? 0);
-        const opMap = { gte: ">=", lte: "<=", gt: ">", lt: "<", ne: "!=", eq: "==" };
-        return `(${vid} ${opMap[c.op] || "=="} ${rhs})`;
-      })
-      .join(" and ");
+  const condToPy = (conds, reqItemId = "") => {
+    const parts = [];
+    if (reqItemId) parts.push(`(cv_bag.get("${reqItemId}", 0) >= 1)`);
+    for (const c of conds || []) {
+      const vid = safeRenpyId(c.varId, "var");
+      const def = (project.variables || []).find((v) => v.id === c.varId);
+      const rhs = def?.type === "flag" ? (c.value === true || c.value === "true" ? "True" : "False") : Number(c.value ?? 0);
+      const opMap = { gte: ">=", lte: "<=", gt: ">", lt: "<", ne: "!=", eq: "==" };
+      parts.push(`(${vid} ${opMap[c.op] || "=="} ${rhs})`);
+    }
+    return parts.length ? parts.join(" and ") : "True";
   };
 
-  // Entry label start
   lines.push(`label start:`);
-  lines.push(`    jump ${safeRenpyId(project.entryNode, "node")}`);
+  lines.push(`    jump ${safeRenpyId(project.entryNode, "scene")}`);
   lines.push("");
 
-  // Emit every scene node
-  for (const node of project.nodes || []) {
-    lines.push(`label ${safeRenpyId(node.id, "node")}:`);
-    if (node.type === "ending_check") {
+  const focusMode = project.speakerFocusMode || "zoom_dim";
+
+  for (const sc of scenes) {
+    lines.push(`label ${safeRenpyId(sc.id, "scene")}:`);
+    if (sc.bgmId && bgmPath(sc.bgmId)) {
+      lines.push(`    play music "${bgmPath(sc.bgmId)}" fadein 0.8`);
+    }
+
+    if (sc.cgId) {
+      lines.push(`    scene ${safeRenpyId(sc.cgId, "cg")}`);
+    } else if (sc.bg) {
+      lines.push(`    scene ${safeRenpyId(sc.bg, "bg")}`);
+    }
+
+    const curStage = JSON.parse(JSON.stringify(sc.stage || { left: null, center: null, right: null }));
+
+    const emitStageForSpeaker = (speakerId) => {
+      if (sc.cgId) return;
+      const occupied = ["left", "center", "right"].filter((sl) => curStage[sl]?.charId);
+      const hasSpk = speakerId && occupied.some((sl) => curStage[sl]?.charId === speakerId);
+      for (const slot of occupied) {
+        const { charId, pose } = curStage[slot];
+        const chTag = safeRenpyId(charId, "ch");
+        const pAttr = safeRenpyId(pose || "neutral", "p");
+        let tf = "";
+        if (hasSpk && focusMode !== "none") {
+          tf = charId === speakerId ? ", cv_focus_active" : focusMode === "fade_others" ? ", cv_focus_fade" : ", cv_focus_dim";
+        }
+        lines.push(`    show ${chTag} ${pAttr} at ${slot}${tf}`);
+      }
+    };
+
+    if ((sc.lines || []).length === 0) emitStageForSpeaker("");
+
+    for (const ln of sc.lines || []) {
+      if (ln.speakerId && ln.poseChange) {
+        for (const sl of ["left", "center", "right"]) {
+          if (curStage[sl]?.charId === ln.speakerId) curStage[sl].pose = ln.poseChange;
+        }
+      }
+      emitStageForSpeaker(ln.speakerId || "");
+      if (ln.sfxId && ln.sfxId !== "none" && sfxPath(ln.sfxId)) {
+        lines.push(`    play sound "${sfxPath(ln.sfxId)}"`);
+      }
+      if (ln.speaker) lines.push(`    "${escapeRenpyText(ln.speaker)}" "${escapeRenpyText(ln.text)}"`);
+      else lines.push(`    "${escapeRenpyText(ln.text)}"`);
+    }
+
+    if (sc.outcomeType === "next") {
+      lines.push(`    jump ${sc.next ? safeRenpyId(sc.next, "scene") : "cv_evaluate_endings"}`);
+    } else if (sc.outcomeType === "ending_check") {
       lines.push(`    jump cv_evaluate_endings`);
-      lines.push("");
-      continue;
-    }
-
-    if (node.cgId) {
-      lines.push(`    scene ${safeRenpyId(node.cgId, "cg")}`);
-    } else {
-      if (node.bg) lines.push(`    scene ${safeRenpyId(node.bg, "bg")}`);
-      if (node.charId && node.charId !== "none") {
-        lines.push(`    show ${safeRenpyId(node.charId + "_" + (node.pose || "neutral"), "ch")} at center`);
-      }
-    }
-
-    if (node.type === "dialogue") {
-      if (node.speaker) lines.push(`    "${escapeRenpyText(node.speaker)}" "${escapeRenpyText(node.text)}"`);
-      else lines.push(`    "${escapeRenpyText(node.text)}"`);
-      lines.push(`    jump ${node.next ? safeRenpyId(node.next, "node") : "cv_evaluate_endings"}`);
-    } else if (node.type === "choice") {
+    } else if (sc.outcomeType === "choice") {
       lines.push(`    menu:`);
-      if (node.text) {
-        if (node.speaker) lines.push(`        "${escapeRenpyText(node.speaker)}" "${escapeRenpyText(node.text)}"`);
-        else lines.push(`        "${escapeRenpyText(node.text)}"`);
-      }
-      for (const ch of node.choices || []) {
-        lines.push(`        "${escapeRenpyText(ch.text)}":`);
+      for (const ch of sc.choices || []) {
+        const condClause = ch.requireItemId ? ` if cv_bag.get("${ch.requireItemId}", 0) >= 1` : "";
+        lines.push(`        "${escapeRenpyText(ch.text)}"${condClause}:`);
         emitEffects(ch.effects, "            ");
-        lines.push(`            jump ${ch.next ? safeRenpyId(ch.next, "node") : "cv_evaluate_endings"}`);
+        if (ch.grantItemId) lines.push(`            $ cv_bag["${ch.grantItemId}"] = cv_bag.get("${ch.grantItemId}", 0) + 1`);
+        lines.push(`            jump ${ch.next ? safeRenpyId(ch.next, "scene") : "cv_evaluate_endings"}`);
       }
-    } else if (node.type === "schedule_day") {
+    } else if (sc.outcomeType === "schedule_day") {
       const maxD = Number(project.calendar?.maxDays || 7);
-      const afterLbl = node.afterMaxDaysNext ? safeRenpyId(node.afterMaxDaysNext, "node") : "cv_evaluate_endings";
+      const afterLbl = sc.afterMaxDaysNext ? safeRenpyId(sc.afterMaxDaysNext, "scene") : "cv_evaluate_endings";
       lines.push(`    if cv_day > ${maxD}:`);
       lines.push(`        jump ${afterLbl}`);
       lines.push(`    menu:`);
-      lines.push(`        "${escapeRenpyText(node.text || "Choose today's schedule:")}"`);
-      for (const act of node.actions || []) {
+      for (const act of sc.actions || []) {
         lines.push(`        "${escapeRenpyText(act.text)}":`);
         emitEffects(act.effects, "            ");
-        if (act.eventBg) lines.push(`            scene ${safeRenpyId(act.eventBg, "bg")}`);
-        if (act.eventPose && node.charId) {
-          lines.push(`            show ${safeRenpyId(node.charId + "_" + act.eventPose, "ch")} at center`);
-        }
         lines.push(`            "${escapeRenpyText(act.eventText || "Schedule complete!")}"`);
         lines.push(`            $ cv_day += 1`);
-        lines.push(`            jump ${safeRenpyId(node.id, "node")}`);
+        lines.push(`            jump ${safeRenpyId(sc.id, "scene")}`);
       }
     }
     lines.push("");
   }
 
-  // Priority-ordered multi-ending evaluator
   lines.push(`label cv_evaluate_endings:`);
-  const endings = project.endings || [];
-  endings.forEach((end, idx) => {
+  (project.endings || []).forEach((end, idx) => {
     const kw = idx === 0 ? "if" : "elif";
-    lines.push(`    ${kw} ${condToPy(end.conditions)}:`);
-    if (end.cgId) {
-      lines.push(`        scene ${safeRenpyId(end.cgId, "cg")}`);
-    } else {
-      if (end.bg) lines.push(`        scene ${safeRenpyId(end.bg, "bg")}`);
-      if (end.charId) lines.push(`        show ${safeRenpyId(end.charId + "_" + (end.pose || "wink_letter"), "ch")} at center`);
-    }
+    lines.push(`    ${kw} ${condToPy(end.conditions, end.requireItemId)}:`);
+    if (end.cgId) lines.push(`        scene ${safeRenpyId(end.cgId, "cg")}`);
+    else if (end.bg) lines.push(`        scene ${safeRenpyId(end.bg, "bg")}`);
     lines.push(`        "${escapeRenpyText(end.title)}" "${escapeRenpyText(end.text)}"`);
     lines.push(`        return`);
   });
@@ -438,24 +410,13 @@ export function generateRenpyScript(project) {
 export async function exportRenpyZip(project, fetchAssetBytes) {
   const { exportProject, assetFiles } = await collectReferencedAssets(project, fetchAssetBytes);
   const rpy = generateRenpyScript(exportProject);
-  const slug = slugify(project.title);
+  const slug = slugify(exportProject.title);
   const entries = [
     { path: "game/script.rpy", data: rpy },
-    {
-      path: "RENPY_QUICKSTART.txt",
-      data:
-        `How to run in Ren'Py 8.x:\n` +
-        `1. Create a new blank project in the Ren'Py Launcher.\n` +
-        `2. Copy the 'game/' folder from this ZIP into your Ren'Py project folder (overwriting game/script.rpy).\n` +
-        `3. Click 'Launch Project' in Ren'Py!\n`,
-    },
+    { path: "RENPY_QUICKSTART.txt", data: "Copy the 'game/' folder into a new Ren'Py 8.x project and click Launch Project!\n" },
   ];
   for (const [relPath, bytes] of assetFiles.entries()) {
     entries.push({ path: `game/${relPath}`, data: bytes });
   }
-  return {
-    filename: `${slug}_RenPy_Source.zip`,
-    blob: await buildZipBlob(entries),
-    rpySource: rpy,
-  };
+  return { filename: `${slug}_RenPy_Source.zip`, blob: await buildZipBlob(entries), rpySource: rpy };
 }

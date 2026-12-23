@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CozyVN Studio — No-Code Visual Novel &amp; Dating Sim Maker (PC 16:9 + Mobile 9:16)</title>
+  <title>CozyVN Studio v2.0 — No-Code Visual Novel, Dating Sim &amp; Stat-Raising Maker (PC 16:9 + Mobile 9:16)</title>
   <style id="studio-styles">
     :root {
       --bg: #fdf8f3;
@@ -21,7 +21,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Hiragino Sans", Inter, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
@@ -29,45 +29,48 @@
       flex-direction: column;
       overflow: hidden;
     }
+
     /* Top Studio Bar */
     .topbar {
       min-height: 58px;
       background: #463024;
       color: #fffaf4;
-      padding: 8px 16px;
+      padding: 8px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
+      gap: 8px 10px;
       border-bottom: 2px solid #2e1e16;
       flex-shrink: 0;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo-pill {
       background: linear-gradient(135deg, #f497b6, #c95d75);
-      color: #fff; font-weight: 900; font-size: 13px; padding: 6px 10px;
+      color: #fff; font-weight: 900; font-size: 12.5px; padding: 6px 10px;
       border-radius: 9px; letter-spacing: .03em;
     }
-    .brand-title { font-weight: 800; font-size: 16px; }
+    .brand-title { font-weight: 800; font-size: 15.5px; }
     .brand-sub { font-size: 11px; color: #e8cdb8; display: block; }
-    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .top-select, .top-btn {
       background: #5c4032; color: #fffaf4; border: 1px solid #7c5947;
-      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .top-btn:hover, .top-select:hover { background: #6e4e3d; }
+    .top-select { max-width: 230px; }
+    .top-btn:hover:not(:disabled), .top-select:hover { background: #6e4e3d; }
+    .top-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .vp-toggle {
       display: inline-flex; background: #332219; border-radius: 9px; padding: 3px; border: 1px solid #6e4e3d;
     }
     .vp-toggle button {
       background: transparent; color: #e2c8b5; border: none; padding: 5px 10px;
-      border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+      border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .vp-toggle button.active { background: #b6ded0; color: #2b1d16; }
     .export-cta {
       background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16;
-      border: none; padding: 8px 15px; border-radius: 9px; font-size: 13px;
+      border: none; padding: 7px 14px; border-radius: 9px; font-size: 12.5px;
       font-weight: 900; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.22);
     }
     .valid-pill {
@@ -80,14 +83,14 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 290px 1fr 440px;
+      grid-template-columns: 308px 1fr 445px;
       min-height: 0;
     }
     .workspace.desktop-preview {
-      grid-template-columns: 270px 1fr 560px;
+      grid-template-columns: 286px 1fr 560px;
     }
 
-    /* Left Panel */
+    /* Left Panel: Tabs + Search + Chapter/Scene Tree */
     .left-col {
       background: var(--panel);
       border-right: 1.5px solid var(--border);
@@ -102,23 +105,48 @@
       background: var(--panel-alt);
     }
     .nav-tabs button {
-      background: none; border: none; padding: 9px 2px; font-size: 10.5px;
+      background: none; border: none; padding: 8px 2px; font-size: 10.5px; line-height: 1.25;
       font-weight: 800; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent;
+      word-break: keep-all;
     }
     .nav-tabs button.active {
       color: var(--accent); background: var(--panel); border-bottom-color: var(--accent);
     }
-    .left-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .scene-item {
-      padding: 10px 11px; border-radius: 10px; border: 1.5px solid var(--border);
-      background: #fffdfb; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    .left-body { flex: 1; overflow-y: auto; padding: 10px 11px 24px; display: flex; flex-direction: column; gap: 8px; }
+    .search-input {
+      width: 100%; padding: 7px 10px; border-radius: 9px; border: 1.5px solid var(--border);
+      font-size: 12px; background: #fffcf9; color: var(--text);
     }
-    .scene-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .chapter-box {
+      border: 1.5px solid var(--border); border-radius: 12px; background: #fcf7f2; overflow: hidden;
+    }
+    .chapter-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 9px; background: #f6ece2; cursor: pointer; user-select: none;
+    }
+    .chapter-head:hover { background: #efe1d3; }
+    .chapter-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; font-size: 12px; font-weight: 800; }
+    .chapter-dot { width: 9px; height: 9px; border-radius: 99px; flex-shrink: 0; }
+    .chapter-tools { display: flex; gap: 3px; flex-shrink: 0; }
+    .icon-mini {
+      background: rgba(255,255,255,0.75); border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 2px 5px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .icon-mini:hover { background: #fff; border-color: var(--accent); }
+    .chapter-scenes { padding: 7px; display: flex; flex-direction: column; gap: 6px; }
+    .scene-item {
+      padding: 8px 9px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: #ffffff; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+      transition: border-color .14s, background .14s;
+    }
+    .scene-item:hover { border-color: #d6a4b3; }
+    .scene-item.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 2px 8px rgba(201,93,117,0.12); }
+    .scene-item.drag-over { border-style: dashed; border-color: #2563eb; background: #eff6ff; }
     .scene-badge {
-      font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 1px 6px;
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; padding: 1px 6px;
       border-radius: 99px; display: inline-block; width: fit-content;
     }
-    .b-dialogue { background: #e0f2fe; color: #0369a1; }
+    .b-next { background: #e0f2fe; color: #0369a1; }
     .b-choice { background: #fce7f3; color: #be185d; }
     .b-schedule_day { background: #fef3c7; color: #b45309; }
     .b-ending_check { background: #dcfce7; color: #15803d; }
@@ -126,7 +154,7 @@
     /* Center Inspector */
     .center-col {
       overflow-y: auto;
-      padding: 18px 20px 40px;
+      padding: 16px 18px 44px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -135,27 +163,74 @@
       background: var(--panel);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 15px 16px;
       box-shadow: 0 4px 14px rgba(59, 40, 30, 0.04);
     }
-    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card h2 { font-size: 14.5px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    @media (max-width: 1180px) { .form-grid-3 { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
     .field label { font-size: 11.5px; font-weight: 800; color: var(--muted); }
     .field input, .field select, .field textarea {
-      padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 9px;
-      font-size: 13px; color: var(--text); background: #fff; font-family: inherit;
+      padding: 7px 9px; border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 12.5px; color: var(--text); background: #fff; font-family: inherit;
     }
-    .field textarea { min-height: 74px; resize: vertical; }
+    .field textarea { min-height: 62px; resize: vertical; }
     .btn {
       background: var(--panel-alt); color: var(--text); border: 1.5px solid var(--border);
-      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .btn:hover { filter: brightness(0.98); }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-mint { background: var(--mint); color: #1f4739; border-color: #8cc5b1; }
     .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
     .subcard {
       background: #fdf9f5; border: 1.5px solid var(--border); border-radius: 11px;
-      padding: 12px; margin-bottom: 10px;
+      padding: 11px 12px; margin-bottom: 9px;
+    }
+
+    /* 3-Slot Stage Cards */
+    .slot-card {
+      background: #fdf8f4; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .slot-card.occupied { border-color: #e29db0; background: #fff9fb; }
+    .slot-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; }
+    .slot-thumb {
+      height: 68px; border-radius: 8px; background: #f3eae1; display: flex;
+      align-items: center; justify-content: center; overflow: hidden;
+    }
+    .slot-thumb img { max-height: 66px; max-width: 100%; object-fit: contain; }
+
+    /* Playscript Multi-Line Dialogue Rows */
+    .line-list { display: flex; flex-direction: column; gap: 8px; }
+    .line-row {
+      border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 10px;
+      background: #fffdfb; display: flex; flex-direction: column; gap: 6px;
+    }
+    .line-row:focus-within { border-color: var(--accent); background: #fff8fa; }
+    .line-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .line-controls-left { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; }
+    .line-controls-left select, .line-controls-left input {
+      padding: 4px 7px; border-radius: 7px; border: 1.5px solid var(--border);
+      font-size: 12px; font-weight: 700; background: #fff; color: var(--text);
+    }
+    .line-num {
+      font-size: 11px; font-weight: 900; color: var(--accent); background: var(--accent-soft);
+      padding: 2px 7px; border-radius: 99px;
+    }
+    .page-chip {
+      font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: #eef2ff; color: #3730a3;
+    }
+    .page-chip.multi { background: #fef3c7; color: #b45309; }
+    .line-textarea {
+      width: 100%; min-height: 50px; padding: 7px 9px; border-radius: 8px;
+      border: 1.5px solid var(--border); font-size: 13px; line-height: 1.45;
+      font-family: inherit; resize: vertical; background: #fff; color: var(--text);
     }
 
     /* Right Live Preview & Debugger */
@@ -166,16 +241,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px 14px;
-      gap: 10px;
+      padding: 11px 13px;
+      gap: 9px;
       overflow-y: auto;
     }
     .preview-toolbar {
-      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 5px; flex-wrap: wrap;
     }
     .preview-toolbar button {
       background: #3b2a21; color: #fffaf4; border: 1px solid #5c4234;
-      padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .preview-toolbar button.omake-btn {
+      background: linear-gradient(135deg, #9d174d, #6d28d9); border-color: #f472b6;
     }
     .device-frame {
       position: relative;
@@ -188,7 +266,7 @@
     }
     .device-frame.mobile {
       width: 342px;
-      height: 640px;
+      height: 636px;
       border-radius: 30px;
     }
     .device-frame.desktop {
@@ -198,7 +276,7 @@
     }
     .debug-box {
       width: 100%; background: #2e201a; border: 1px solid #4a342a;
-      border-radius: 11px; padding: 10px 12px; font-size: 12px;
+      border-radius: 11px; padding: 9px 11px; font-size: 11.5px;
     }
     .debug-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -210,14 +288,14 @@
       border-radius: 5px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-weight: 700;
     }
 
-    /* Export & Validator Modal */
+    /* Modals (Export & Bulk Paste) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
       z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #ffffff; color: var(--text); width: 100%; max-width: 720px;
+      background: #ffffff; color: var(--text); width: 100%; max-width: 730px;
       max-height: 88vh; overflow-y: auto; border-radius: 18px; padding: 22px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.4);
     }
@@ -238,10 +316,10 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="logo-pill">COZYVN</div>
+      <div class="logo-pill">COZYVN 2.0</div>
       <div>
         <span class="brand-title">CozyVN Studio</span>
-        <span class="brand-sub" id="lbl-brand-sub">노코드 미연시·비주얼노벨 제작툴 · PC 16:9 + 스마트폰 9:16</span>
+        <span class="brand-sub" id="lbl-brand-sub">v2.0 노코드 미연시·육성 시뮬 제작툴 · PC 16:9 + 스마트폰 9:16</span>
       </div>
     </div>
 
@@ -254,43 +332,44 @@
       </select>
 
       <select id="template-sel" class="top-select" title="Load a Starter Game Template">
-        <option value="cozy_cafe_romance" id="opt-tpl1">🍡 Template 1</option>
-        <option value="seven_day_academy" id="opt-tpl2">📅 Template 2</option>
-        <option value="moonlit_teahouse" id="opt-tpl3">🔍 Template 3</option>
+        <option value="cozy_cafe_romance" id="opt-tpl1">🍡 샘플 1</option>
+        <option value="seven_day_academy" id="opt-tpl2">📅 샘플 2</option>
+        <option value="moonlit_teahouse" id="opt-tpl3">🔍 샘플 3</option>
       </select>
 
       <div class="vp-toggle" role="group" aria-label="Viewport orientation">
-        <button id="vp-mobile" class="active">📱 Mobile 9:16</button>
+        <button id="vp-mobile" class="active">📱 스마트폰 9:16</button>
         <button id="vp-desktop">🖥 PC 16:9</button>
       </div>
 
       <select id="theme-sel" class="top-select" title="1-Click Dialogue UI Theme">
-        <option value="sakura_otome" id="opt-th-sakura">🌸 Sakura</option>
-        <option value="cozy_cream" id="opt-th-cozy">🍵 Cozy Cream</option>
-        <option value="midnight_glass" id="opt-th-mid">🌙 Midnight</option>
+        <option value="sakura_otome">🌸 Sakura Otome</option>
+        <option value="cozy_cream">🍵 Cozy Cream</option>
+        <option value="midnight_glass">🌙 Midnight Glass</option>
       </select>
 
-      <span id="valid-pill" class="valid-pill ok">✓ Valid</span>
+      <button id="btn-undo" class="top-btn" disabled title="Ctrl+Z">↩ 실행 취소</button>
+      <span id="valid-pill" class="valid-pill ok">✓ 정상</span>
 
-      <button id="btn-save-json" class="top-btn">💾 Save .json</button>
+      <button id="btn-save-json" class="top-btn">💾 저장 (.json)</button>
       <label class="top-btn" style="display:inline-flex;align-items:center;">
-        <span id="lbl-load-json">📂 Load</span>
+        <span id="lbl-load-json">📂 불러오기</span>
         <input id="input-load-json" type="file" accept=".json,application/json" style="display:none" />
       </label>
-      <button id="btn-open-export" class="export-cta">🚀 Export</button>
+      <button id="btn-open-export" class="export-cta">🚀 출시 내보내기</button>
     </div>
   </header>
 
   <main class="workspace" id="workspace">
-    <!-- Left Navigation & Scene List -->
+    <!-- Left Navigation & Chapter/Scene Tree -->
     <aside class="left-col">
       <nav class="nav-tabs" id="left-tabs">
-        <button class="active" data-tab="scenes" id="tab-btn-scenes">🎬 Scenes</button>
-        <button data-tab="flow" id="tab-btn-flow">🗺️ Map</button>
-        <button data-tab="stats" id="tab-btn-stats">💖 Stats</button>
-        <button data-tab="endings" id="tab-btn-endings">🏆 Endings</button>
-        <button data-tab="ui" id="tab-btn-ui">🎛️ UI</button>
-        <button data-tab="assets" id="tab-btn-assets">🖼️ CG</button>
+        <button class="active" data-tab="scenes" id="tab-btn-scenes">🎬 대본·챕터</button>
+        <button data-tab="flow" id="tab-btn-flow">🗺️ 분기맵</button>
+        <button data-tab="stats" id="tab-btn-stats">🎒 가방·수치</button>
+        <button data-tab="endings" id="tab-btn-endings">🏆 엔딩</button>
+        <button data-tab="ui" id="tab-btn-ui">🎛️ 타이틀·UI</button>
+        <button data-tab="assets" id="tab-btn-assets">🎵 CG·사운드</button>
       </nav>
       <div class="left-body" id="left-body"></div>
     </aside>
@@ -298,37 +377,56 @@
     <!-- Center No-Code Inspector -->
     <section class="center-col" id="center-col"></section>
 
-    <!-- Right Live Interactive PC / Smartphone Preview & Variable Debugger -->
+    <!-- Right Live Interactive PC / Smartphone Preview & Variable/Bag Debugger -->
     <aside class="right-col">
       <div class="preview-toolbar">
-        <strong style="font-size:12.5px;" id="lbl-live-stage">▶ Live Playtest Stage</strong>
-        <div style="display:flex;gap:5px;">
-          <button id="btn-play-start">🏠 From Title</button>
-          <button id="btn-play-scene">▶ Test Current Scene</button>
+        <strong style="font-size:12px;" id="lbl-live-stage">▶ 실시간 플레이</strong>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button id="btn-play-start">🏠 타이틀</button>
+          <button id="btn-play-scene">▶ 현재 장면</button>
+          <button id="btn-play-omake" class="omake-btn">🌟 오마케(CG/BGM)</button>
         </div>
       </div>
 
       <div class="device-frame mobile" id="device-frame"></div>
 
       <div class="debug-box">
-        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-          <strong id="lbl-debugger-title">🧪 Live Variable &amp; Route Debugger</strong>
-          <span style="font-size:11px;color:#d6b8a5;" id="dbg-node-label">—</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+          <strong id="lbl-debugger-title">🧪 실시간 수치 · 가방 디버거</strong>
+          <span style="font-size:10.5px;color:#d6b8a5;" id="dbg-node-label">—</span>
         </div>
         <div id="debug-vars"></div>
       </div>
     </aside>
   </main>
 
+  <!-- Bulk Paste Playscript Modal -->
+  <div class="modal-backdrop" id="bulk-paste-modal">
+    <div class="modal-card" style="max-width:580px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="font-size:16.5px;" id="lbl-bulk-title">⚡ 여러 줄 대본 통째로 붙여넣기</h2>
+        <button class="btn" id="btn-close-bulk">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin:6px 0 10px;" id="lbl-bulk-desc">
+        <code>캐릭터이름: 대사</code> 형식으로 여러 줄을 붙여넣으면 캐릭터를 자동 매칭해 연속 대사로 한 번에 추가합니다!
+      </p>
+      <textarea id="bulk-paste-textarea" class="line-textarea" style="min-height:170px;" placeholder="모찌: 어서 와! 오늘 첫 손님이네!&#10;잉크: 따뜻한 별빛 홍차 준비해 두었어요.&#10;모찌: 딸기 쇼트케이크도 방금 구웠어!"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="btn" id="btn-cancel-bulk">취소</button>
+        <button class="btn btn-primary" id="btn-confirm-bulk">⚡ 대사 줄로 자동 추가</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Export & Publish Modal -->
   <div class="modal-backdrop" id="export-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="font-size:18px;" id="lbl-exp-title">🚀 Export &amp; Publish Your Visual Novel</h2>
-        <button class="btn" id="btn-close-export">✕ Close</button>
+        <h2 style="font-size:18px;" id="lbl-exp-title">🚀 비주얼 노벨 출시 &amp; 내보내기 (Web · 스마트폰 앱 · Ren'Py)</h2>
+        <button class="btn" id="btn-close-export">✕</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:4px;" id="lbl-exp-sub">
-        Single-source project exported cleanly to Web/itch.io, Smartphone App (PWA &amp; Android/iOS Capacitor), or Ren'Py 8.x!
+      <p style="font-size:12.5px;color:var(--muted);margin-top:4px;" id="lbl-exp-sub">
+        2인 이상 화자 포커스 연출, 가방 아이템, 공략별 CG 앨범, BGM 뮤직룸까지 모든 에셋을 하나의 ZIP으로 자동 패키징합니다!
       </p>
 
       <div id="export-validation-banner" style="margin-top:10px;"></div>
@@ -336,33 +434,33 @@
       <div class="export-grid">
         <div class="exp-box">
           <div>
-            <h3 id="lbl-exp-html-t">🌐 HTML5 + Mobile PWA ZIP</h3>
-            <p style="margin-top:6px;" id="lbl-exp-html-d">Instant browser play on itch.io + offline smartphone app.</p>
+            <h3 id="lbl-exp-html-t">🌐 HTML5 + 스마트폰 PWA (.zip)</h3>
+            <p style="margin-top:6px;" id="lbl-exp-html-d">itch.io 웹 즉시 플레이 및 스마트폰 홈 화면 오프라인 앱 설치 완벽 지원.</p>
           </div>
           <button class="btn btn-primary" id="btn-exp-html5">⬇ HTML5 + PWA (.zip)</button>
         </div>
 
         <div class="exp-box">
           <div>
-            <h3 id="lbl-exp-mob-t">📱 Android &amp; iOS App ZIP</h3>
-            <p style="margin-top:6px;" id="lbl-exp-mob-d">Capacitor v8 mobile project + GitHub Cloud APK Builder!</p>
+            <h3 id="lbl-exp-mob-t">📱 Android / iOS 앱 프로젝트 (.zip)</h3>
+            <p style="margin-top:6px;" id="lbl-exp-mob-d">Capacitor v8 모바일 앱 프로젝트 + 무설치 GitHub 클라우드 APK 자동 빌더 내장!</p>
           </div>
           <button class="btn btn-primary" id="btn-exp-mobile">⬇ Mobile App (.zip)</button>
         </div>
 
         <div class="exp-box">
           <div>
-            <h3 id="lbl-exp-rpy-t">🐍 Ren'Py (.rpy) Source ZIP</h3>
-            <p style="margin-top:6px;" id="lbl-exp-rpy-d">Clean game/script.rpy + asset folder.</p>
+            <h3 id="lbl-exp-rpy-t">🐍 Ren'Py 8.x 스크립트 (.zip)</h3>
+            <p style="margin-top:6px;" id="lbl-exp-rpy-d">3슬롯 스탠딩·화자 확대/페이드 transform·가방 dict·BGM/효과음이 변환된 game/script.rpy!</p>
           </div>
           <button class="btn btn-primary" id="btn-exp-renpy">⬇ Ren'Py (.zip)</button>
         </div>
       </div>
 
-      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:12.5px;">Live Generated Ren'Py (<code>script.rpy</code>) Preview:</strong>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong style="font-size:12.5px;">실시간 변환된 Ren'Py (<code>script.rpy</code>) 미리보기:</strong>
         <label style="font-size:12px;font-weight:700;cursor:pointer;">
-          <input type="checkbox" id="chk-pro-mode" /> Pro Edition Mode (Remove Title Watermark &amp; Unlock Unlimited Endings)
+          <input type="checkbox" id="chk-pro-mode" /> Pro 에디션 모드 (타이틀 워터마크 제거)
         </label>
       </div>
       <pre class="rpy-preview" id="rpy-preview"></pre>

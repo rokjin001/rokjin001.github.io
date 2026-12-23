@@ -1,6 +1,8 @@
 /**
- * CozyVN Studio v1.1 — Canonical Project Schema, Event CG Registry, Custom UI Skin Schema,
- * Static Graph Validator, & Localized Starter Templates (KO / JA / EN / ES).
+ * CozyVN Studio v2.0 — Hierarchical Chapter -> Scene -> Multi-Line Script Schema,
+ * 3-Slot Stage (Left/Center/Right) + 5 Speaker Focus Modes, Inventory Bag & Gifts,
+ * Custom Title Designer + Omake (Character-Tabbed CG Album + BGM Music Room + Bonus Scene),
+ * Audio Registry, Validator, and Lossless v1.x -> v2.0 Migrator.
  */
 
 export const STARTER_ASSETS = {
@@ -11,14 +13,17 @@ export const STARTER_ASSETS = {
     { id: "bg_starlight", name: "Starlight Lantern Park", path: "assets/backgrounds/bg_starlight_park_night.png" },
   ],
   cgs: [
-    { id: "cg_morning_latte", name: "Event CG 1: Bashful Heart-Latte Morning", path: "assets/cgs/cg_morning_latte.png" },
-    { id: "cg_starlight_letter", name: "Event CG 2: Starlight Park Love Letter", path: "assets/cgs/cg_starlight_letter.png" },
+    { id: "cg_mochi_sakura_letter", name: "Mochi CG 1: Sakura Love Letter", characterId: "mochi", path: "assets/cgs/cg_mochi_sakura_letter.png" },
+    { id: "cg_morning_latte", name: "Mochi CG 2: Bashful Heart-Latte Morning", characterId: "mochi", path: "assets/cgs/cg_morning_latte.png" },
+    { id: "cg_ink_starlight_tea", name: "Ink CG 1: Starlight Terrace Tea", characterId: "ink", path: "assets/cgs/cg_ink_starlight_tea.png" },
   ],
   characters: [
     {
       id: "mochi",
       name: "Mochi",
-      color: "#c95d75",
+      koName: "모찌",
+      jaName: "モチ",
+      color: "#ec4899",
       affectionVar: "affection_mochi",
       poses: {
         neutral: { label: "Neutral Smile", path: "assets/characters/mochi_01_neutral.png" },
@@ -29,7 +34,21 @@ export const STARTER_ASSETS = {
         angry_pout: { label: "Puffed Angry Pout", path: "assets/characters/mochi_07_angry_pout.png" },
         surprised: { label: "Surprised Paws", path: "assets/characters/mochi_09_surprised.png" },
         shy_blush: { label: "Bashful Blush", path: "assets/characters/mochi_14_shy_blush.png" },
-        wink_letter: { label: "Playful Wink + Heart Letter", path: "assets/characters/mochi_15_wink_letter.png" },
+        wink_letter: { label: "Playful Wink + Letter", path: "assets/characters/mochi_15_wink_letter.png" },
+      },
+    },
+    {
+      id: "ink",
+      name: "Ink",
+      koName: "잉크",
+      jaName: "インク",
+      color: "#8b5cf6",
+      affectionVar: "affection_ink",
+      poses: {
+        neutral: { label: "Calm Smile", path: "assets/characters/ink_01_neutral.png" },
+        happy_wave: { label: "Friendly Wave", path: "assets/characters/ink_02_happy_wave.png" },
+        shy_book: { label: "Bashful Recipe Book", path: "assets/characters/ink_03_shy_book.png" },
+        tea_smile: { label: "Starlight Tea Serve", path: "assets/characters/ink_04_tea_smile.png" },
       },
     },
   ],
@@ -40,6 +59,27 @@ export const STARTER_ASSETS = {
     { id: "prop_candy", name: "Star Candy Jar & Bell", path: "assets/props/prop_03_star_candy_and_bell.png" },
     { id: "prop_sign", name: "Cat-Ear Wood Signboard", path: "assets/props/prop_04_cat_ear_wood_sign.png" },
   ],
+  bgm: [
+    { id: "bgm_cafe", name: "Satie — Gymnopédie No. 1 (Cozy Café Grand Piano)", artist: "Erik Satie · Public Domain Acoustic Piano", path: "assets/audio/bgm_cafe_gymnopedie.mp3" },
+    { id: "bgm_starlight", name: "Debussy — Clair de Lune (Starlight Romance Piano)", artist: "Claude Debussy · Public Domain Grand Piano", path: "assets/audio/bgm_starlight_clair.mp3" },
+  ],
+  sfx: [
+    { id: "none", name: "(No SFX)", path: "" },
+    { id: "sfx_bell", name: "Café Door Chime", path: "assets/audio/sfx_cafe_bell.wav" },
+    { id: "sfx_heart", name: "Heart Affection Chime", path: "assets/audio/sfx_heart_chime.wav" },
+    { id: "sfx_gift", name: "Item / Gift Sparkle", path: "assets/audio/sfx_item_gift.wav" },
+    { id: "sfx_tap", name: "Warm Wood Tap", path: "assets/audio/sfx_wood_tap.wav" },
+  ],
+  itemIcons: [
+    { id: "ico_cake", name: "Strawberry Shortcake", path: "assets/items/06_strawberry_shortcake.png" },
+    { id: "ico_matcha", name: "Cat Matcha Teacup", path: "assets/items/05_cat_matcha_teacup.png" },
+    { id: "ico_book", name: "Lavender Recipe Book", path: "assets/items/29_lavender_spellbook.png" },
+    { id: "ico_potion", name: "Starlight Stamina Potion", path: "assets/items/02_mp_potion_star.png" },
+    { id: "ico_key", name: "Secret Heart Key", path: "assets/items/27_heart_key.png" },
+    { id: "ico_taiyaki", name: "Warm Taiyaki Pastry", path: "assets/items/10_taiyaki_fish.png" },
+    { id: "ico_honey", name: "Golden Honey Jar", path: "assets/items/07_honey_jar.png" },
+    { id: "ico_coin", name: "Cat Paw Gold Coin", path: "assets/items/22_cat_paw_coin.png" },
+  ],
 };
 
 export const UI_THEMES = {
@@ -47,10 +87,10 @@ export const UI_THEMES = {
     id: "cozy_cream",
     name: "Cozy Cream & Mint",
     boxHex: "#fffbf5",
-    boxAlpha: 95,
+    boxAlpha: 94,
     boxBorder: "#6e4e3d",
     borderWidth: 3,
-    borderRadius: 16,
+    borderRadius: 18,
     textColor: "#3e2b22",
     fontSize: 15,
     fontFamily: "sans",
@@ -66,7 +106,7 @@ export const UI_THEMES = {
     id: "sakura_otome",
     name: "Sakura Pastel Otome",
     boxHex: "#fff5f9",
-    boxAlpha: 95,
+    boxAlpha: 94,
     boxBorder: "#d47494",
     borderWidth: 3,
     borderRadius: 20,
@@ -88,7 +128,7 @@ export const UI_THEMES = {
     boxAlpha: 92,
     boxBorder: "#64748b",
     borderWidth: 2,
-    borderRadius: 12,
+    borderRadius: 14,
     textColor: "#f8fafc",
     fontSize: 15,
     fontFamily: "sans",
@@ -112,245 +152,400 @@ export function defaultUiCustomFromTheme(themeId = "sakura_otome") {
     borderRadius: t.borderRadius,
     textColor: t.textColor,
     fontSize: t.fontSize,
-    fontFamily: t.fontFamily, // "sans" | "serif" | "rounded"
+    fontFamily: t.fontFamily,
     nameBg: t.nameBg,
     nameText: t.nameText,
     accent: t.accent,
-    customFrameImage: "", // DataURL of custom Photoshop/CSP dialogue frame PNG
-    customLogoImage: "",  // DataURL of custom Title Screen logo PNG
+    customFrameImage: "",
+    customLogoImage: "",
   };
+}
+
+export function defaultTitleConfig() {
+  return {
+    bgId: "bg_cafe",
+    customBgImage: "",
+    layout: "center_card", // "center_card" | "bottom_bar" | "left_col" | "right_col"
+    particleFx: "sakura",  // "sakura" | "stars" | "snow" | "bokeh" | "none"
+    showContinue: true,
+    showSettings: true,
+    showExtra: true,
+    omakeBonusSceneId: "", // optional unlockable bonus episode scene
+  };
+}
+
+/**
+ * Flatten chapters -> scenes in authored order for runtime lookup & validation
+ */
+export function getAllScenes(proj) {
+  if (Array.isArray(proj.chapters) && proj.chapters.length) {
+    const out = [];
+    for (const ch of proj.chapters) {
+      for (const sc of ch.scenes || []) out.push(sc);
+    }
+    return out;
+  }
+  return proj.nodes || [];
+}
+
+/**
+ * Lossless v1.x -> v2.0 Migrator
+ */
+export function migrateProjectToV2(rawProj) {
+  const proj = JSON.parse(JSON.stringify(rawProj));
+  if (proj.schemaVersion >= 2 && Array.isArray(proj.chapters)) {
+    proj.speakerFocusMode = proj.speakerFocusMode || "zoom_dim";
+    proj.titleConfig = { ...defaultTitleConfig(), ...(proj.titleConfig || {}) };
+    proj.items = proj.items || [];
+    return proj;
+  }
+
+  const migratedScenes = (proj.nodes || []).map((n) => {
+    const stage = { left: null, center: null, right: null };
+    if (n.charId && n.charId !== "none") {
+      const slot = ["left", "center", "right"].includes(n.charPos) ? n.charPos : "center";
+      stage[slot] = { charId: n.charId, pose: n.pose || "neutral" };
+    }
+    const lines = n.type === "ending_check"
+      ? []
+      : [
+          {
+            id: "ln_" + n.id,
+            speakerId: n.charId && n.charId !== "none" ? n.charId : "",
+            speaker: n.speaker || "",
+            text: n.text || "",
+            poseChange: "",
+            sfxId: "none",
+          },
+        ];
+    return {
+      id: n.id,
+      title: n.title || n.id,
+      bg: n.bg || "bg_cafe",
+      bgmId: "",
+      cgId: n.cgId || "",
+      propId: n.propId || "none",
+      stage,
+      lines,
+      outcomeType: n.type === "dialogue" ? "next" : n.type, // "next" | "choice" | "schedule_day" | "ending_check"
+      next: n.next || "",
+      choices: n.choices || [],
+      actions: n.actions || [],
+      afterMaxDaysNext: n.afterMaxDaysNext || "",
+    };
+  });
+
+  proj.schemaVersion = 2;
+  proj.speakerFocusMode = "zoom_dim";
+  proj.titleConfig = defaultTitleConfig();
+  proj.items = proj.items || [];
+  proj.chapters = [
+    {
+      id: "ch_main",
+      title: "📁 Chapter 1 — Main Story",
+      color: "#f497b6",
+      collapsed: false,
+      scenes: migratedScenes,
+    },
+  ];
+  delete proj.nodes;
+  return proj;
 }
 
 export function createStarterTemplates(lang = "en") {
   const isKo = lang === "ko";
   const isJa = lang === "ja";
+  const mochiName = isKo ? "모찌" : isJa ? "モチ" : "Mochi";
+  const inkName = isKo ? "잉크" : isJa ? "インク" : "Ink";
 
   return {
     cozy_cafe_romance: {
-      schemaVersion: 1,
+      schemaVersion: 2,
       id: "cozy_cafe_romance",
       lang,
-      title: isKo ? "모찌의 코지 카페 로맨스" : isJa ? "モチのコージーカフェ・ロマンス" : "Mochi's Cozy Café Romance",
+      title: isKo ? "모찌 & 잉크의 별빛 카페 로맨스" : isJa ? "モチ＆インクの星光カフェロマンス" : "Mochi & Ink's Starlight Café",
       author: "Mochi & Ink Studio",
-      subtitle: isKo ? "호감도 + 이벤트 CG + 멀티엔딩 미연시" : isJa ? "好感度＋イベントCG＋マルチED恋愛SLG" : "Affection + Event CG + Multi-Ending Cozy Dating Sim",
+      subtitle: isKo ? "2인 스탠딩 · 화자 포커스 · 선물 가방 · 공략별 CG 미연시" : isJa ? "2人立ち絵・贈り物バッグ・キャラ別CG恋愛SLG" : "Dual-Character · Gift Bag · Character CG Dating Sim",
       defaultViewport: "mobile",
       theme: "sakura_otome",
+      speakerFocusMode: "zoom_dim", // "zoom_dim" | "fade_others" | "bounce_dim" | "dim_only" | "none"
       uiCustom: defaultUiCustomFromTheme("sakura_otome"),
+      titleConfig: {
+        ...defaultTitleConfig(),
+        bgId: "bg_cafe",
+        layout: "center_card",
+        particleFx: "sakura",
+        omakeBonusSceneId: "s_omake_party",
+      },
       proUnlocked: false,
-      calendar: { enabled: false, startDay: 1, maxDays: 7, labelPrefix: isKo ? "Day" : isJa ? "Day" : "Day" },
+      calendar: { enabled: false, startDay: 1, maxDays: 7, labelPrefix: "Day" },
       variables: [
-        { id: "affection_mochi", label: isKo ? "모찌 호감도 ♥" : isJa ? "モチ好感度 ♥" : "Mochi ♥", type: "affection", initial: 20, min: 0, max: 100, showInHud: true, color: "#ec4899" },
-        { id: "sweet_tooth", label: isKo ? "딸기케이크 주문" : isJa ? "苺ケーキ注文" : "Ordered Shortcake", type: "flag", initial: false, showInHud: false },
+        { id: "affection_mochi", label: isKo ? "모찌 ♥" : isJa ? "モチ ♥" : "Mochi ♥", type: "affection", initial: 25, min: 0, max: 100, showInHud: true, color: "#ec4899" },
+        { id: "affection_ink", label: isKo ? "잉크 ♥" : isJa ? "インク ♥" : "Ink ♥", type: "affection", initial: 25, min: 0, max: 100, showInHud: true, color: "#8b5cf6" },
       ],
-      entryNode: "s_welcome",
-      nodes: [
+      items: [
         {
-          id: "s_welcome",
-          type: "dialogue",
-          title: isKo ? "1. 모찌 카페의 아침 종소리" : isJa ? "1. モチカフェの朝のベル" : "1. Morning Bell at Mochi's Café",
-          bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "happy_wave",
-          charPos: "center",
-          propId: "prop_sign",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "딸랑~! 모찌의 코지 카페에 어서 오세요! 오늘 아침 첫 번째 손님이시네요!"
-            : isJa
-            ? "チリン♪ モチのコージーカフェへようこそ！今朝いちばんのお客様ですね！"
-            : "Ding-aling! Welcome to Mochi's Cozy Café! You're my very first guest this morning!",
-          next: "s_order_choice",
+          id: "item_shortcake",
+          name: isKo ? "딸기 쇼트케이크" : isJa ? "苺ショートケーキ" : "Strawberry Shortcake",
+          desc: isKo ? "모찌가 가장 좋아하는 달콤한 선물 (선물 시 호감도 +25)" : isJa ? "モチの大好物スイーツ (プレゼントで好感度+25)" : "Mochi's favorite sweet gift (+25 Affection)",
+          icon: "assets/items/06_strawberry_shortcake.png",
+          kind: "gift",
+          favCharId: "mochi",
+          giftBonus: 25,
+          initialCount: 1,
         },
         {
-          id: "s_order_choice",
-          type: "choice",
-          title: isKo ? "2. 아침 메뉴 주문 선택지" : isJa ? "2. モーニング注文の選択" : "2. Choose Your Morning Order",
-          bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "neutral",
-          charPos: "center",
-          propId: "prop_latte",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "방금 따끈한 민트 우유 거품이랑 신선한 딸기 케이크를 준비했어요! 어떤 걸로 드릴까요?"
-            : isJa
-            ? "ふわふわのミントミルクと摘みたて苺ケーキをご用意しました！今日はどれにしますか？"
-            : "I just steamed fresh mint milk and sliced strawberries! What sounds coziest today?",
-          choices: [
+          id: "item_recipe_book",
+          name: isKo ? "라벤더 시집 노트" : isJa ? "ラベンダー詩集ノート" : "Lavender Poetry Book",
+          desc: isKo ? "잉크가 아끼는 보랏빛 레시피 시집 (선물 시 호감도 +25)" : isJa ? "インクが喜ぶ紫の詩集ノート (プレゼントで好感度+25)" : "Ink's favorite lavender notebook (+25 Affection)",
+          icon: "assets/items/29_lavender_spellbook.png",
+          kind: "gift",
+          favCharId: "ink",
+          giftBonus: 25,
+          initialCount: 1,
+        },
+      ],
+      entryNode: "s_cafe_banter",
+      chapters: [
+        {
+          id: "ch_1_morning",
+          title: isKo ? "📁 1장. 아침 카페의 두 바리스타" : isJa ? "📁 第1章 朝のカフェのふたり" : "📁 Ch 1. Two Baristas at Dawn",
+          color: "#f497b6",
+          collapsed: false,
+          scenes: [
             {
-              id: "c_latte",
-              text: isKo
-                ? "하트 라떼아트를 칭찬하며 딸기 케이크 세트를 주문한다! (♥ +25)"
-                : isJa
-                ? "ハートのラテアートを褒めて苺ケーキセットを頼む！(♥ +25)"
-                : "Compliment Mochi's heart-latte art & order cake! (♥ +25)",
-              effects: [
-                { varId: "affection_mochi", op: "add", value: 25 },
-                { varId: "sweet_tooth", op: "set", value: true },
+              id: "s_cafe_banter",
+              title: isKo ? "1-1. 모찌와 잉크의 티키타카 인사" : isJa ? "1-1. モチとインクの掛け合い挨拶" : "1-1. Mochi & Ink Morning Banter",
+              bg: "bg_cafe",
+              bgmId: "bgm_cafe",
+              cgId: "",
+              propId: "prop_latte",
+              stage: {
+                left: { charId: "mochi", pose: "happy_wave" },
+                center: null,
+                right: { charId: "ink", pose: "neutral" },
+              },
+              lines: [
+                {
+                  id: "l1",
+                  speakerId: "mochi",
+                  speaker: mochiName,
+                  poseChange: "happy_wave",
+                  sfxId: "sfx_bell",
+                  text: isKo
+                    ? "딸랑~! 어서 오세요! 오늘 아침 첫 손님이시네요! 저기 오른쪽에 서 있는 친구는 오늘부터 같이 일하게 된 밤하늘 티 블렌더 '잉크'예요!"
+                    : isJa
+                    ? "チリン♪ いらっしゃいませ！今朝いちばんのお客様ですね！右にいるのは今日から一緒に働く紅茶ブレンダーの『インク』です！"
+                    : "Ding-aling! Welcome in! Meet my co-barista standing on the right — this is Ink, our starlight tea blender!",
+                },
+                {
+                  id: "l2",
+                  speakerId: "ink",
+                  speaker: inkName,
+                  poseChange: "happy_wave",
+                  sfxId: "none",
+                  text: isKo
+                    ? "반가워요. 모찌가 아침 내내 앞치마 리본을 고쳐 매면서 첫 손님이 언제 오시나 창밖만 보고 있었답니다. 상단의 '🎒 가방' 버튼을 눌러 선물을 건네주실 수도 있어요."
+                    : isJa
+                    ? "はじめまして、インクです。モチったら開店前からずっと窓の外ばかり見ていたんですよ。上の『🎒 持ち物』ボタンからプレゼントも渡せます。"
+                    : "Nice to meet you. Mochi spent all morning adjusting her apron bow waiting for you! Try opening your 🎒 Bag above to give either of us a gift!",
+                },
+                {
+                  id: "l3",
+                  speakerId: "mochi",
+                  speaker: mochiName,
+                  poseChange: "shy_blush",
+                  sfxId: "sfx_heart",
+                  text: isKo
+                    ? "이, 잉크!! 그건 비밀이랬잖아!! ...아무튼! 이 대사처럼 문장이 세 줄, 네 줄 이상 길어지더라도 대화창 밖으로 글자가 절대 넘치지 않고 자연스럽게 다음 페이지로 나뉘어 넘어가니까 마음껏 긴 이야기를 쓰셔도 괜찮아요!//자, 오늘 오후엔 누구와 함께 특별한 시간을 보내고 싶으신가요?"
+                    : isJa
+                    ? "イ、インク！！それは秘密って言ったのに！！…とにかく！こんなふうにセリフが長くなっても枠から溢れず自動で次のページに分割されるので安心してくださいね！//さあ、今日の午後はどちらと一緒に過ごしますか？"
+                    : "I-Ink!! That was supposed to be a secret!! Anyway — notice how long multi-sentence speeches automatically paginate cleanly into the next dialogue box without ever overflowing!//Now, who would you like to spend your afternoon break with?",
+                },
               ],
-              next: "s_blush_reply",
-            },
-            {
-              id: "c_rush",
-              text: isKo ? "바빠서 테이크아웃 커피 한 잔만 부탁한다. (♥ +5)" : isJa ? "急いでいるのでテイクアウトだけ頼む (♥ +5)" : "Just a quick takeaway cup, I'm in a hurry. (♥ +5)",
-              effects: [{ varId: "affection_mochi", op: "add", value: 5 }],
-              next: "s_gentle_reply",
-            },
-            {
-              id: "c_tease",
-              text: isKo ? "앞치마 하트 주머니가 살짝 삐뚤어졌다고 놀린다! (♥ -10)" : isJa ? "エプロンのポケットが少し曲がっているとからかう (♥ -10)" : "Tease her slightly crooked apron pocket! (♥ -10)",
-              effects: [{ varId: "affection_mochi", op: "add", value: -10 }],
-              next: "s_pout_reply",
-            },
-          ],
-        },
-        {
-          id: "s_blush_reply",
-          type: "dialogue",
-          title: isKo ? "3A. 수줍은 하트 라떼 (이벤트 CG 해금!)" : isJa ? "3A. 照れ笑いラテ (イベントCG解放!)" : "3A. Mochi's Bashful Blush (Event CG!)",
-          bg: "bg_cafe",
-          cgId: "cg_morning_latte",
-          charId: "mochi",
-          pose: "shy_blush",
-          charPos: "center",
-          propId: "prop_latte",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "에헤헤... 하트 거품 눈치채셨어요?! 손님 오시기 전에 열 번이나 연습했거든요!"
-            : isJa
-            ? "えへへ…ハートの泡、気づいてくれましたか？！開店前に10回も練習したんです！"
-            : "Ehehe... you noticed the little foam heart?! I practiced ten times before opening just for you!",
-          next: "s_evening_invite",
-        },
-        {
-          id: "s_gentle_reply",
-          type: "dialogue",
-          title: isKo ? "3B. 따끈한 테이크아웃 잔" : isJa ? "3B. 温かいテイクアウト" : "3B. Warm Takeaway Cup",
-          bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "tea_time",
-          charPos: "center",
-          propId: "none",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "네! 가시는 길에 손 시리지 않게 따뜻하게 감싸 쥐고 가세요!" : isJa ? "はい！帰り道で手が冷えないよう温かく持っていってくださいね！" : "Of course! Hold it carefully so your paws stay nice and toasty on the way!",
-          next: "s_evening_invite",
-        },
-        {
-          id: "s_pout_reply",
-          type: "dialogue",
-          title: isKo ? "3C. 볼 빵빵 삐짐" : isJa ? "3C. ぷっくり怒り顔" : "3C. Puffed-Cheek Pout",
-          bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "angry_pout",
-          charPos: "center",
-          propId: "none",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "흥! 발이 짧아서 등 뒤 리본을 똑바로 묶기 힘들단 말이에요!" : isJa ? "むーっ！お手々が短くて後ろのリボンをまっすぐ結べないんですー！" : "Hmph! My paws are too stubby to tie the back bow straight, okay?!",
-          next: "s_evening_invite",
-        },
-        {
-          id: "s_evening_invite",
-          type: "choice",
-          title: isKo ? "4. 마감 시간의 데이트 신청" : isJa ? "4. 閉店時間の約束" : "4. Closing Time Question",
-          bg: "bg_starlight",
-          cgId: "",
-          charId: "mochi",
-          pose: "wink_letter",
-          charPos: "center",
-          propId: "prop_candy",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "저기... 가시기 전에요! 오늘 해 질 녘에 가게 문 닫고 별빛 공원 등불 보러 갈 건데..."
-            : isJa
-            ? "あの…お帰りの前に！夕暮れにお店を閉めたあと、星光公園のランタンを見に行くのですが…"
-            : "Um... before you go! I'm closing the shop at sunset to watch the lanterns in Starlight Park...",
-          choices: [
-            {
-              id: "c_walk_together",
-              text: isKo ? "마감 정리를 도와주고 별빛 등불 아래를 함께 걷는다! (♥ +25)" : isJa ? "閉店を手伝って一緒にランタンの下を歩く！(♥ +25)" : "Offer to help close up & walk under the lanterns together! (♥ +25)",
-              effects: [{ varId: "affection_mochi", op: "add", value: 25 }],
-              next: "s_eval_endings",
-            },
-            {
-              id: "c_wave_bye",
-              text: isKo ? "손을 흔들며 다음 주에 다시 오겠다고 인사한다." : isJa ? "手を振ってまた来週来ると約束する" : "Wave goodbye and promise to visit next week.",
-              effects: [],
-              next: "s_eval_endings",
+              outcomeType: "choice",
+              choices: [
+                {
+                  id: "c_pick_mochi",
+                  text: isKo ? "🌸 모찌와 벚꽃 교정으로 피크닉 가기 (모찌 ♥ +30)" : isJa ? "🌸 モチと桜の中庭へ行く (モチ ♥ +30)" : "🌸 Picnic with Mochi under Sakura petals (Mochi ♥ +30)",
+                  requireItemId: "",
+                  grantItemId: "",
+                  effects: [{ varId: "affection_mochi", op: "add", value: 30 }],
+                  next: "s_mochi_cg_date",
+                },
+                {
+                  id: "c_pick_ink",
+                  text: isKo ? "🌙 잉크와 별빛 테라스에서 밤차 마시기 (잉크 ♥ +30)" : isJa ? "🌙 インクと星光テラスでお茶する (インク ♥ +30)" : "🌙 Sip Starlight Tea on the terrace with Ink (Ink ♥ +30)",
+                  requireItemId: "",
+                  grantItemId: "",
+                  effects: [{ varId: "affection_ink", op: "add", value: 30 }],
+                  next: "s_ink_cg_date",
+                },
+              ],
             },
           ],
         },
         {
-          id: "s_eval_endings",
-          type: "ending_check",
-          title: isKo ? "5. 멀티 엔딩 조건 자동 판정" : isJa ? "5. マルチエンディング判定" : "5. Evaluate Romance Ending",
+          id: "ch_2_routes",
+          title: isKo ? "📁 2장. 공략 캐릭터별 데이트 & 이벤트 CG" : isJa ? "📁 第2章 キャラ別デート＆イベントCG" : "📁 Ch 2. Character Routes & Event CGs",
+          color: "#a78bfa",
+          collapsed: false,
+          scenes: [
+            {
+              id: "s_mochi_cg_date",
+              title: isKo ? "2-A. [모찌 CG] 벚꽃 아래 하트 편지" : isJa ? "2-A. [モチCG] 桜の下のハートレター" : "2-A. [Mochi CG] Sakura Love Letter",
+              bg: "bg_courtyard",
+              bgmId: "bgm_starlight",
+              cgId: "cg_mochi_sakura_letter",
+              propId: "none",
+              stage: { left: null, center: { charId: "mochi", pose: "wink_letter" }, right: null },
+              lines: [
+                {
+                  id: "lm1",
+                  speakerId: "mochi",
+                  speaker: mochiName,
+                  sfxId: "sfx_heart",
+                  text: isKo
+                    ? "흩날리는 벚꽃잎 사이로 모찌가 두 손에 꼭 쥔 분홍 하트 편지를 내밉니다. \"내일 아침에도... 꼭 제 라떼 마시러 와주실 거죠?\""
+                    : isJa
+                    ? "舞い散る桜の花びらの中、モチが両手でピンクのハート封筒を差し出します。「明日の朝も…私のラテを飲みに来てくれますか？」"
+                    : "Under swirling sakura petals, Mochi shyly offers a pink heart-sealed envelope with both stubby paws.",
+                },
+              ],
+              outcomeType: "next",
+              next: "s_eval_romance",
+            },
+            {
+              id: "s_ink_cg_date",
+              title: isKo ? "2-B. [잉크 CG] 별빛 테라스의 밤차" : isJa ? "2-B. [インクCG] 星光テラスの夜茶" : "2-B. [Ink CG] Starlight Terrace Tea",
+              bg: "bg_starlight",
+              bgmId: "bgm_starlight",
+              cgId: "cg_ink_starlight_tea",
+              propId: "none",
+              stage: { left: null, center: { charId: "ink", pose: "tea_smile" }, right: null },
+              lines: [
+                {
+                  id: "li1",
+                  speakerId: "ink",
+                  speaker: inkName,
+                  sfxId: "sfx_heart",
+                  text: isKo
+                    ? "은은한 등불이 켜진 밤 테라스에서 잉크가 별빛이 일렁이는 찻잔을 건넵니다. \"당신과 함께 마시는 밤차는... 시집 속 문장보다 더 따뜻하네요.\""
+                    : isJa
+                    ? "ランタンが灯る夜のテラスで、インクが星明かりのティーカップを差し出します。「あなたと飲む夜のお茶は、どんな詩よりも温かいですね。」"
+                    : "On the lantern-lit twilight terrace, Ink gently offers you a warm teacup shimmering with starlight.",
+                },
+              ],
+              outcomeType: "next",
+              next: "s_eval_romance",
+            },
+            {
+              id: "s_eval_romance",
+              title: isKo ? "2-C. 멀티 엔딩 최종 판정" : isJa ? "2-C. マルチエンディング判定" : "2-C. Evaluate Route Ending",
+              bg: "bg_starlight",
+              bgmId: "",
+              cgId: "",
+              propId: "none",
+              stage: { left: null, center: null, right: null },
+              lines: [],
+              outcomeType: "ending_check",
+            },
+          ],
+        },
+        {
+          id: "ch_3_omake",
+          title: isKo ? "📁 3장. 클리어 특전 (오마케 보너스 씬)" : isJa ? "📁 第3章 クリア特典おまけエピソード" : "📁 Ch 3. Omake Bonus Episode",
+          color: "#fbbf24",
+          collapsed: false,
+          scenes: [
+            {
+              id: "s_omake_party",
+              title: isKo ? "특전: 마감 후의 비밀 디저트 파티!" : isJa ? "特典: 閉店後の秘密スイーツパーティー！" : "Bonus: After-Hours Secret Dessert Party!",
+              bg: "bg_cafe",
+              bgmId: "bgm_cafe",
+              cgId: "",
+              propId: "prop_candy",
+              stage: {
+                left: { charId: "mochi", pose: "joyful_laugh" },
+                center: null,
+                right: { charId: "ink", pose: "tea_smile" },
+              },
+              lines: [
+                {
+                  id: "lo1",
+                  speakerId: "mochi",
+                  speaker: mochiName,
+                  sfxId: "sfx_gift",
+                  text: isKo
+                    ? "와아~! 엔딩을 클리어해서 오마케(EXTRA) 비밀 에피소드를 찾아내셨군요!! 오늘 밤은 딸기 케이크 무제한 파티예요!"
+                    : isJa
+                    ? "わぁ〜！エンディングクリア特典のおまけエピソードへようこそ！！今夜は苺ケーキ食べ放題パーティーです！"
+                    : "Yay!! You unlocked the secret EXTRA Omake bonus episode! Unlimited strawberry shortcake tonight!",
+                },
+                {
+                  id: "lo2",
+                  speakerId: "ink",
+                  speaker: inkName,
+                  sfxId: "none",
+                  text: isKo
+                    ? "플레이해 주셔서 고맙습니다. 이제 에디터에서 나만의 미연시와 육성 시뮬레이션을 마음껏 만들어 보세요!"
+                    : isJa
+                    ? "遊んでくれてありがとうございます。ぜひあなただけの物語をCozyVN Studioで作ってみてくださいね！"
+                    : "Thank you for playing! Now enjoy crafting your very own visual novel in CozyVN Studio!",
+                },
+              ],
+              outcomeType: "ending_check",
+            },
+          ],
         },
       ],
       endings: [
         {
-          id: "end_true_letter",
-          title: isKo ? "TRUE ENDING — 별빛 아래 분홍 하트 편지" : isJa ? "TRUE ENDING — 星空のピンクハートレター" : "TRUE ENDING — Pink Heart Letter Under the Stars",
-          badge: "💖 True Romance",
-          bg: "bg_starlight",
-          cgId: "cg_starlight_letter",
+          id: "end_mochi_true",
+          title: isKo ? "MOCHI TRUE ENDING — 벚꽃과 분홍 하트 편지" : isJa ? "MOCHI TRUE ENDING — 桜とピンクハートレター" : "MOCHI TRUE ENDING — Sakura Heart Letter",
+          badge: "🌸 Mochi True Love",
+          bg: "bg_courtyard",
+          cgId: "cg_mochi_sakura_letter",
           charId: "mochi",
           pose: "wink_letter",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "반짝이는 공원 등불 아래, 모찌가 분홍 하트 편지를 두 손에 꼭 쥐여 줍니다. \"내일 아침에도 꼭 와주실 거죠... 약속?\""
-            : isJa
-            ? "輝く公園のランタンの下、モチがピンクのハート封筒をそっと手渡してくれます。「明日の朝も…絶対に来てくださいね？」"
-            : "Under the glowing park lanterns, Mochi presses a warm pink heart envelope into your hands. \"Come back every morning... promise?\"",
-          conditions: [
-            { varId: "affection_mochi", op: "gte", value: 65 },
-            { varId: "sweet_tooth", op: "eq", value: true },
-          ],
+          speaker: mochiName,
+          text: isKo ? "모찌의 진엔딩 달성! 오마케(EXTRA) 앨범에 모찌 전용 CG와 특전 보너스 스토리가 해금되었습니다!" : isJa ? "モチのトゥルーエンド達成！EXTRAに専用CGとおまけストーリーが解放されました！" : "Mochi True Ending reached! Check EXTRA for Mochi's CG Album & Bonus Omake Episode!",
+          conditions: [{ varId: "affection_mochi", op: "gte", value: 50 }],
         },
         {
-          id: "end_cozy_regular",
-          title: isKo ? "GOOD ENDING — 창가 자리 단골손님" : isJa ? "GOOD ENDING — 窓際席の常連さん" : "GOOD ENDING — Favorite Café Regular",
-          badge: "🍵 Sweet Regular",
+          id: "end_ink_true",
+          title: isKo ? "INK TRUE ENDING — 별빛 테라스의 약속" : isJa ? "INK TRUE ENDING — 星光テラスの約束" : "INK TRUE ENDING — Starlight Terrace Promise",
+          badge: "🌙 Ink True Love",
+          bg: "bg_starlight",
+          cgId: "cg_ink_starlight_tea",
+          charId: "ink",
+          pose: "tea_smile",
+          speaker: inkName,
+          text: isKo ? "잉크의 진엔딩 달성! 오마케(EXTRA) 앨범의 '잉크' 탭에 별빛 테라스 CG와 BGM이 해금되었습니다!" : isJa ? "インクのトゥルーエンド達成！EXTRAの『インク』タブにCGが解放されました！" : "Ink True Ending reached! Ink's Starlight CG is now unlocked in the EXTRA CG Album!",
+          conditions: [{ varId: "affection_ink", op: "gte", value: 50 }],
+        },
+        {
+          id: "end_cafe_friends",
+          title: isKo ? "COZY ENDING — 다정한 카페의 단골" : isJa ? "COZY ENDING — 仲良しカフェの常連さん" : "COZY ENDING — Beloved Café Regular",
+          badge: "🍵 Cozy Trio",
           bg: "bg_cafe",
           cgId: "",
           charId: "mochi",
-          pose: "joyful_laugh",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "모찌는 매주 햇살 드는 창가 자리를 비워 두고 가장 환한 두 발 인사로 맞아 줍니다!"
-            : isJa
-            ? "モチは毎週、日当たりのいい窓際席を空けて一番の笑顔で迎えてくれます！"
-            : "Mochi saves the sunny window seat for you every week, always greeting you with her happiest two-paw wave!",
-          conditions: [{ varId: "affection_mochi", op: "gte", value: 35 }],
-        },
-        {
-          id: "end_sleepy_raincheck",
-          title: isKo ? "NORMAL ENDING — 다음을 기약하는 찻잔" : isJa ? "NORMAL ENDING — また今度のティーカップ" : "NORMAL ENDING — Raincheck Cup",
-          badge: "🌙 Cozy Acquaintance",
-          bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "sad_droop",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "모찌는 카운터 너머로 가로등이 켜지는 걸 바라보며 다음번엔 조금 더 오래 머물러 주길 바라고 있습니다."
-            : isJa
-            ? "モチはカウンター越しに街灯が灯るのを見つめながら、次はもう少し長くいてほしいなと願っています。"
-            : "Mochi watches the streetlamps flicker on from behind the counter, hoping next time you'll stay a little longer.",
+          pose: "happy_wave",
+          speaker: mochiName,
+          text: isKo ? "모찌와 잉크 두 사람 모두와 포근한 우정을 쌓았습니다! 가방 속 선물을 건네면 특별한 진엔딩도 열 수 있어요!" : isJa ? "ふたりと温かい友情を育みました！バッグのプレゼントを渡すと特別なエンディングも見られますよ！" : "You became Mochi and Ink's favorite regular! Try gifting items from your Bag to unlock secret routes!",
           conditions: [],
         },
       ],
     },
 
-    seven_day_academy: {
+    seven_day_academy: migrateProjectToV2({
       schemaVersion: 1,
       id: "seven_day_academy",
       lang,
       title: isKo ? "별빛 학원 7일 육성 다이어리" : isJa ? "星光学園7日間育成ダイアリー" : "7-Day Starlight Academy",
       author: "Mochi & Ink Studio",
-      subtitle: isKo ? "7일 캘린더 & 매력·레시피 스탯 육성 시뮬레이션" : isJa ? "7日間カレンダー＆ステータス育成SLG" : "7-Day Calendar & Stat-Raising Dating Sim",
+      subtitle: isKo ? "7일 캘린더 · 스탯 육성 · 스태미나 포션 가방" : isJa ? "7日間カレンダー・ステータス育成・持ち物バッグ" : "7-Day Calendar · Stat-Raising · Inventory Bag",
       defaultViewport: "desktop",
       theme: "cozy_cream",
       uiCustom: defaultUiCustomFromTheme("cozy_cream"),
@@ -359,295 +554,184 @@ export function createStarterTemplates(lang = "en") {
       variables: [
         { id: "affection_mochi", label: isKo ? "모찌 ♥" : isJa ? "モチ ♥" : "Mochi ♥", type: "affection", initial: 15, min: 0, max: 100, showInHud: true, color: "#ec4899" },
         { id: "stat_charm", label: isKo ? "매력 ✨" : isJa ? "魅力 ✨" : "Charm ✨", type: "stat", initial: 10, min: 0, max: 100, showInHud: true, color: "#f59e0b" },
-        { id: "stat_knowledge", label: isKo ? "레시피 실력 📖" : isJa ? "レシピ技術 📖" : "Recipe Skill 📖", type: "stat", initial: 10, min: 0, max: 100, showInHud: true, color: "#3b82f6" },
+        { id: "stat_knowledge", label: isKo ? "레시피 📖" : isJa ? "レシピ 📖" : "Recipe 📖", type: "stat", initial: 10, min: 0, max: 100, showInHud: true, color: "#3b82f6" },
+      ],
+      items: [
+        {
+          id: "item_star_potion",
+          name: isKo ? "별빛 집중 포션" : isJa ? "星光の集中ポーション" : "Starlight Focus Potion",
+          desc: isKo ? "마시면 레시피 실력 +20 상승! (가방에서 사용)" : isJa ? "使うとレシピ+20アップ！" : "Drink from Bag for +20 Recipe Skill!",
+          icon: "assets/items/02_mp_potion_star.png",
+          kind: "consumable",
+          useVarId: "stat_knowledge",
+          useBonus: 20,
+          initialCount: 2,
+        },
       ],
       entryNode: "s_intro",
       nodes: [
         {
           id: "s_intro",
           type: "dialogue",
-          title: isKo ? "1. 벚꽃 축제까지 남은 7일" : isJa ? "1. 桜フェスティバルまで残り7日" : "1. 7 Days Until the Sakura Festival",
+          title: isKo ? "1. 축제까지 남은 7일" : isJa ? "1. 桜祭まで残り7日" : "1. 7 Days Until the Festival",
           bg: "bg_courtyard",
-          cgId: "",
           charId: "mochi",
           pose: "surprised",
           charPos: "center",
           propId: "prop_sign",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "별빛 디저트 축제까지 딱 7일 남았어요! 매일 행동을 골라 매력과 레시피 실력, 호감도를 키워 최고의 엔딩을 열어 보세요!"
-            : isJa
-            ? "星光スイーツ祭まであと7日！毎日の行動を選んで魅力・レシピ技術・好感度を育てましょう！"
-            : "Only 7 days left until the Starlight Pastry Festival! Train your Charm and Recipe Skill each day to unlock our grand finale!",
+          speaker: mochiName,
+          text: isKo ? "축제까지 7일 남았어요! 매일 일정을 고르고 가방(🎒)의 별빛 포션도 활용해 스탯을 키워 보세요!" : isJa ? "お祭りまであと7日！毎日の予定とバッグのポーションでパラメータを育てましょう！" : "7 days until the festival! Pick daily schedules and use Starlight Potions from your 🎒 Bag!",
           next: "s_daily_planner",
         },
         {
           id: "s_daily_planner",
           type: "schedule_day",
-          title: isKo ? "2. 하루 일정 선택 허브 (1~7일 반복)" : isJa ? "2. 1日の育成スケジュール (1〜7日目)" : "2. Daily Planner Hub (Days 1–7 Loop)",
+          title: isKo ? "2. 7일 육성 일정 허브" : isJa ? "2. 7日間育成スケジュール" : "2. Daily Planner Hub",
           bg: "bg_bedroom",
-          cgId: "",
           charId: "mochi",
           pose: "neutral",
           charPos: "center",
           propId: "none",
-          speaker: isKo ? "오늘의 일정" : isJa ? "今日の予定" : "Daily Schedule",
-          text: isKo ? "오늘 하루는 어떤 활동으로 보낼까요?" : isJa ? "今日はどの行動でパラメータを育てますか？" : "How will you spend today before evening falls?",
+          speaker: isKo ? "일정 선택" : isJa ? "スケジュール" : "Schedule",
+          text: isKo ? "오늘 하루는 어떤 훈련을 할까요?" : isJa ? "今日はどの行動を選びますか？" : "Choose today's activity:",
           afterMaxDaysNext: "s_festival_eval",
           actions: [
-            {
-              id: "act_cafe",
-              text: isKo ? "☕ 카페 아르바이트 돕기 (♥ +12, 매력 +10)" : isJa ? "☕ カフェの手伝い (♥ +12, 魅力 +10)" : "☕ Help Mochi at the Café (♥ +12, Charm +10)",
-              effects: [
-                { varId: "affection_mochi", op: "add", value: 12 },
-                { varId: "stat_charm", op: "add", value: 10 },
-              ],
-              eventText: isKo ? "모찌 옆에서 손님을 맞이하며 뺨이 발그레해졌습니다!" : isJa ? "モチの隣でお客様を迎えて仲が深まりました！" : "You greeted guests beside Mochi all afternoon! Her cheeks glowed rosy pink.",
-              eventBg: "bg_cafe",
-              eventPose: "happy_wave",
-            },
-            {
-              id: "act_study",
-              text: isKo ? "📖 창가 책상에서 레시피 연구 (레시피 +16, ♥ +4)" : isJa ? "📖 机でレシピ研究 (レシピ +16, ♥ +4)" : "📖 Practice Pastry Recipes at Desk (Recipe +16, ♥ +4)",
-              effects: [
-                { varId: "stat_knowledge", op: "add", value: 16 },
-                { varId: "affection_mochi", op: "add", value: 4 },
-              ],
-              eventText: isKo ? "햇살 드는 책상에서 파스텔 시럽 황금 비율을 완성했습니다!" : isJa ? "日当たりの良い机で特製レシピノートを完成させました！" : "You perfected your pastel potion glaze notes by the sunny bedroom window!",
-              eventBg: "bg_bedroom",
-              eventPose: "tea_time",
-            },
-            {
-              id: "act_stroll",
-              text: isKo ? "🌸 벚꽃 교정 산책하기 (매력 +15, ♥ +8)" : isJa ? "🌸 桜の中庭を散歩 (魅力 +15, ♥ +8)" : "🌸 Stroll Under Sakura Petals (Charm +15, ♥ +8)",
-              effects: [
-                { varId: "stat_charm", op: "add", value: 15 },
-                { varId: "affection_mochi", op: "add", value: 8 },
-              ],
-              eventText: isKo ? "모찌의 귀 위에 내려앉은 벚꽃잎을 털어 주며 웃음꽃을 피웠습니다!" : isJa ? "桜の花びらが舞う中庭で楽しいひとときを過ごしました！" : "Cherry blossom petals drifted onto Mochi's ears as you practiced festival greetings!",
-              eventBg: "bg_courtyard",
-              eventPose: "joyful_laugh",
-            },
+            { id: "act_cafe", text: isKo ? "☕ 카페 실습 (♥ +12, 매력 +10)" : isJa ? "☕ カフェ実習 (♥ +12, 魅力 +10)" : "☕ Café Shift (♥ +12, Charm +10)", effects: [{ varId: "affection_mochi", op: "add", value: 12 }, { varId: "stat_charm", op: "add", value: 10 }], eventText: isKo ? "즐겁게 카페 손님을 맞이했습니다!" : "Great café shift!", eventBg: "bg_cafe", eventPose: "happy_wave" },
+            { id: "act_study", text: isKo ? "📖 레시피 연구 (레시피 +16, ♥ +4)" : isJa ? "📖 レシピ研究 (レシピ +16, ♥ +4)" : "📖 Recipe Study (Recipe +16, ♥ +4)", effects: [{ varId: "stat_knowledge", op: "add", value: 16 }, { varId: "affection_mochi", op: "add", value: 4 }], eventText: isKo ? "달콤한 신메뉴 노트를 완성했습니다!" : "Perfected your recipe notes!", eventBg: "bg_bedroom", eventPose: "tea_time" },
           ],
         },
-        {
-          id: "s_festival_eval",
-          type: "ending_check",
-          title: isKo ? "3. 7일차 축제 엔딩 판정" : isJa ? "3. 7日目フェスティバルED判定" : "3. Day 7 Festival Ending Check",
-        },
+        { id: "s_festival_eval", type: "ending_check", title: isKo ? "3. 축제 엔딩 판정" : "3. Ending Evaluation" },
       ],
       endings: [
-        {
-          id: "end_royal_pastry",
-          title: isKo ? "FESTIVAL CROWN — 별빛 축제 우승 & 사랑 고백!" : isJa ? "FESTIVAL CROWN — 星光祭グランプリ＆告白！" : "FESTIVAL CROWN — Starlight Duo Champions!",
-          badge: "👑 Perfect Stat & Love",
-          bg: "bg_starlight",
-          cgId: "cg_starlight_letter",
-          charId: "mochi",
-          pose: "wink_letter",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo
-            ? "매력과 레시피, 호감도까지 모두 완벽! 별빛 등불 아래에서 우승 트로피와 모찌의 하트 편지를 동시에 받았습니다!"
-            : isJa
-            ? "魅力もレシピも好感度も満点！ランタンの星空の下、優勝トロフィーとハートの手紙を受け取りました！"
-            : "With dazzling Charm, master recipes, and overflowing affection, your booth wins 1st Prize under the lantern sky!",
-          conditions: [
-            { varId: "affection_mochi", op: "gte", value: 60 },
-            { varId: "stat_charm", op: "gte", value: 45 },
-            { varId: "stat_knowledge", op: "gte", value: 40 },
-          ],
-        },
-        {
-          id: "end_master_baker",
-          title: isKo ? "MASTER BAKER — 전설의 파티시에 엔딩" : isJa ? "MASTER BAKER — 伝説のパティシエED" : "SCHOLAR ENDING — Legendary Recipe Artisan",
-          badge: "📖 Master Baker",
-          bg: "bg_cafe",
-          cgId: "cg_morning_latte",
-          charId: "mochi",
-          pose: "tea_time",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "10분 만에 모든 딸기 케이크와 포션 티가 완판! 학원 최고의 파티시에로 이름을 날렸습니다!" : isJa ? "開始10分でケーキが完売！学園一のパティシエとして名を馳せました！" : "Your strawberry shortcake and pastel potions sold out in ten minutes!",
-          conditions: [{ varId: "stat_knowledge", op: "gte", value: 65 }],
-        },
-        {
-          id: "end_festival_stroll",
-          title: isKo ? "COZY ENDING — 포근한 벚꽃 축제의 추억" : isJa ? "COZY ENDING — 桜祭りの思い出" : "COZY ENDING — Sweet Sakura Memories",
-          badge: "🌸 Festival Evening",
-          bg: "bg_courtyard",
-          cgId: "",
-          charId: "mochi",
-          pose: "happy_wave",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "우승 트로피는 놓쳤지만 모찌와 별사탕을 나누어 먹은 7일은 잊지 못할 추억이 되었습니다." : isJa ? "トロフィーは逃したけれど、モチと星キャンディを分け合った7日間は宝物になりました。" : "Even without the grand trophy, sharing star candies with Mochi made these 7 days unforgettable.",
-          conditions: [],
-        },
+        { id: "end_crown", title: isKo ? "FESTIVAL CROWN — 축제 우승!" : "FESTIVAL CROWN — Grand Champions!", badge: "👑 Grand Prize", bg: "bg_starlight", cgId: "cg_mochi_sakura_letter", charId: "mochi", pose: "wink_letter", speaker: mochiName, text: isKo ? "모든 스탯과 호감도를 달성해 별빛 축제 우승을 차지했습니다!" : "Your stats and affection won 1st Prize!", conditions: [{ varId: "affection_mochi", op: "gte", value: 45 }, { varId: "stat_knowledge", op: "gte", value: 45 }] },
+        { id: "end_normal", title: isKo ? "COZY ENDING — 벚꽃 축제의 추억" : "COZY ENDING — Sweet Memories", badge: "🌸 Cozy Finish", bg: "bg_courtyard", cgId: "", charId: "mochi", pose: "happy_wave", speaker: mochiName, text: isKo ? "포근하고 즐거운 7일간의 학원 축제를 마쳤습니다!" : "What an unforgettable 7 days!", conditions: [] },
       ],
-    },
+    }),
 
-    moonlit_teahouse: {
+    moonlit_teahouse: migrateProjectToV2({
       schemaVersion: 1,
       id: "moonlit_teahouse",
       lang,
-      title: isKo ? "파스텔 포션의 비밀" : isJa ? "パステルポーションの秘密" : "Secret of the Pastel Potion",
+      title: isKo ? "파스텔 포션과 비밀 열쇠" : isJa ? "パステルポーションと秘密の鍵" : "Secret of the Heart Key",
       author: "Mochi & Ink Studio",
-      subtitle: isKo ? "단서 플래그 & 분기 추리 단편 노벨" : isJa ? "手がかりフラグ＆分岐推理ショートVN" : "Clue Flag & Branching Mystery Short VN",
+      subtitle: isKo ? "핵심 단서 아이템 획득 & 가방 조건 분기 추리" : isJa ? "証拠アイテム獲得＆分岐推理ノベル" : "Key Item Bag Condition Mystery VN",
       defaultViewport: "desktop",
       theme: "midnight_glass",
       uiCustom: defaultUiCustomFromTheme("midnight_glass"),
       proUnlocked: false,
       calendar: { enabled: false, startDay: 1, maxDays: 3, labelPrefix: "Night" },
-      variables: [
-        { id: "affection_mochi", label: isKo ? "신뢰도 ♥" : isJa ? "信頼度 ♥" : "Trust ♥", type: "affection", initial: 30, min: 0, max: 100, showInHud: true, color: "#38bdf8" },
-        { id: "found_star_key", label: isKo ? "별사탕 병 단서 발견" : isJa ? "星キャンディ瓶の手がかり" : "Found Star Jar Clue", type: "flag", initial: false, showInHud: true },
+      variables: [{ id: "affection_ink", label: isKo ? "잉크 신뢰도 ♥" : "Ink Trust ♥", type: "affection", initial: 30, min: 0, max: 100, showInHud: true, color: "#38bdf8" }],
+      items: [
+        {
+          id: "item_heart_key",
+          name: isKo ? "하트 비밀 열쇠" : isJa ? "ハートの秘密鍵" : "Secret Heart Key",
+          desc: isKo ? "별사탕 병 밑에서 찾은 황금 열쇠 (진엔딩 해금 단서)" : "Golden key unlocking the secret recipe drawer",
+          icon: "assets/items/27_heart_key.png",
+          kind: "key",
+          initialCount: 0,
+        },
       ],
       entryNode: "s_night_bell",
       nodes: [
         {
           id: "s_night_bell",
           type: "choice",
-          title: isKo ? "1. 한밤중 뒤바뀐 포션 라벨" : isJa ? "1. 真夜中に入れ替わったラベル" : "1. Midnight Counter Mystery",
+          title: isKo ? "1. 잠긴 레시피 서랍 조사" : "1. Locked Recipe Drawer",
           bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "surprised",
+          charId: "ink",
+          pose: "neutral",
           charPos: "center",
           propId: "prop_potions",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "큰일이에요! 세 가지 밤차 포션 병의 라벨이 뒤바뀌었어요! 어디부터 조사해 볼까요?" : isJa ? "大変です！3つの夜茶ポーションのラベルが入れ替わっています！どこから調べますか？" : "Oh! Someone swapped the labels on our three glowing evening tea potions! Where should we check first?",
+          speaker: inkName,
+          text: isKo ? "한밤중 티하우스 서랍이 잠겨 있어요. 어디를 먼저 조사해 볼까요?" : "The midnight recipe drawer is locked. Where should we search?",
           choices: [
-            {
-              id: "c_inspect_jar",
-              text: isKo ? "황동 종 옆의 별사탕 유리병 밑을 자세히 조사한다 🔍" : isJa ? "ベルの隣にある星キャンディ瓶の下を調べる 🔍" : "Inspect the smiley star candy jar beside the brass bell 🔍",
-              effects: [
-                { varId: "found_star_key", op: "set", value: true },
-                { varId: "affection_mochi", op: "add", value: 30 },
-              ],
-              next: "s_clue_found",
-            },
-            {
-              id: "c_guess_pink",
-              text: isKo ? "감으로 분홍색 병을 바로 고른다!" : isJa ? "勘でピンクの瓶をすぐ選ぶ！" : "Just guess the pink bottle right away!",
-              effects: [{ varId: "affection_mochi", op: "add", value: -5 }],
-              next: "s_eval_mystery",
-            },
+            { id: "c_find_key", text: isKo ? "🔍 별사탕 유리병 아래를 조사한다 (하트 열쇠 획득!)" : "🔍 Search under the star candy jar (Obtain Heart Key!)", grantItemId: "item_heart_key", effects: [{ varId: "affection_ink", op: "add", value: 25 }], next: "s_drawer_choice" },
+            { id: "c_skip_search", text: isKo ? "그냥 서랍 손잡이를 당겨 본다" : "Try pulling the drawer handle directly", effects: [], next: "s_drawer_choice" },
           ],
         },
         {
-          id: "s_clue_found",
-          type: "dialogue",
-          title: isKo ? "2. 숨겨진 리본 암호 메모" : isJa ? "2. 隠されたリボン暗号メモ" : "2. Hidden Recipe Ribbon",
+          id: "s_drawer_choice",
+          type: "choice",
+          title: isKo ? "2. 비밀 서랍 열기 (아이템 조건 선택지)" : "2. Open the Secret Drawer",
           bg: "bg_starlight",
-          cgId: "",
-          charId: "mochi",
-          pose: "joyful_laugh",
+          charId: "ink",
+          pose: "shy_book",
           charPos: "center",
           propId: "prop_candy",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "찾았어요!! 종 아래에 제가 적어 둔 색상표 메모가 있었어요! 별표 = 달콤 드림베리 차!" : isJa ? "見つけました！！ベルの下に色分けメモがありました！星マーク＝ドリームベリー茶です！" : "Aha!! Tucked under the brass bell was my color-coded ribbon note! Star = Sweet Dream Berry!",
-          next: "s_eval_mystery",
+          speaker: inkName,
+          text: isKo ? "하트 모양 열쇠구멍이 보입니다!" : "There's a heart-shaped keyhole on the drawer!",
+          choices: [
+            { id: "c_use_key", text: isKo ? "🔑 [하트 비밀 열쇠 필요] 열쇠로 서랍을 연다!" : "🔑 [Requires Heart Key] Unlock with Secret Heart Key!", requireItemId: "item_heart_key", effects: [{ varId: "affection_ink", op: "add", value: 30 }], next: "s_eval_mystery" },
+            { id: "c_give_up", text: isKo ? "내일 아침에 다시 열어 본다" : "Wait until tomorrow morning", effects: [], next: "s_eval_mystery" },
+          ],
         },
-        {
-          id: "s_eval_mystery",
-          type: "ending_check",
-          title: isKo ? "3. 추리 결과 엔딩 판정" : isJa ? "3. 推理エンディング判定" : "3. Mystery Resolution",
-        },
+        { id: "s_eval_mystery", type: "ending_check", title: isKo ? "3. 추리 엔딩 판정" : "3. Mystery Resolution" },
       ],
       endings: [
-        {
-          id: "end_detective",
-          title: isKo ? "TRUE DETECTIVE — 별빛 티하우스 사건 해결!" : isJa ? "TRUE DETECTIVE — 星光ティーハウスの名推理！" : "TRUE DETECTIVE — The Starlight Brew Solved!",
-          badge: "🔍 True Mystery Clear",
-          bg: "bg_starlight",
-          cgId: "cg_starlight_letter",
-          charId: "mochi",
-          pose: "wink_letter",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "예리한 관찰력 덕분에 손님들에게 정확한 드림베리 티를 대접하고 별 다섯 개 호평을 받았습니다!" : isJa ? "鋭い観察眼のおかげで正しいドリームベリー茶をお出しでき、五つ星の大好評を得ました！" : "Thanks to your sharp eye, the midnight guests sip the exact Dream Berry elixir!",
-          conditions: [{ varId: "found_star_key", op: "eq", value: true }],
-        },
-        {
-          id: "end_fizzy_oops",
-          title: isKo ? "COMEDY ENDING — 톡톡 터지는 탄산 해프닝!" : isJa ? "COMEDY ENDING — シュワシュワ炭酸ハプニング！" : "COMEDY ENDING — Fizzy Pink Sparkles!",
-          badge: "✨ Oopsie Potion",
-          bg: "bg_cafe",
-          cgId: "",
-          charId: "mochi",
-          pose: "shy_blush",
-          speaker: isKo ? "모찌" : isJa ? "モチ" : "Mochi",
-          text: isKo ? "펑! 그 병은 웃음이 멈추지 않는 톡톡 스파클링 소다였어요! 모찌가 입을 가리고 까르르 웃습니다!" : isJa ? "ポンッ！その瓶は笑いが止まらないスパークリングソーダでした！" : "Poof! That bottle was extra-fizzy giggling soda! Mochi can't stop laughing behind her paws!",
-          conditions: [],
-        },
+        { id: "end_key_true", title: isKo ? "TRUE DETECTIVE — 비밀의 별빛 차 해금!" : "TRUE DETECTIVE — Starlight Elixir Unlocked!", badge: "🔑 True Mystery", bg: "bg_starlight", cgId: "cg_ink_starlight_tea", charId: "ink", pose: "tea_smile", speaker: inkName, text: isKo ? "가방 속 하트 열쇠로 비밀 레시피를 찾아냈습니다!" : "Your Secret Heart Key unlocked the legendary Starlight Tea!", conditions: [], requireItemId: "item_heart_key" },
+        { id: "end_sleepy", title: isKo ? "NORMAL ENDING — 잠긴 서랍의 수수께끼" : "NORMAL ENDING — Unsolved Drawer", badge: "🌙 Cozy Mystery", bg: "bg_cafe", cgId: "", charId: "ink", pose: "neutral", speaker: inkName, text: isKo ? "열쇠를 찾지 못해 다음 날을 기약했습니다. 다시 도전해 별사탕 병 밑을 조사해 보세요!" : "Try searching under the star candy jar next time!", conditions: [] },
       ],
-    },
+    }),
   };
 }
 
-export function validateProject(proj) {
+export function validateProject(rawProj) {
+  const proj = migrateProjectToV2(rawProj);
   const issues = [];
-  const nodeMap = new Map((proj.nodes || []).map((n) => [n.id, n]));
+  const scenes = getAllScenes(proj);
+  const sceneMap = new Map(scenes.map((s) => [s.id, s]));
 
-  if (!proj.entryNode || !nodeMap.has(proj.entryNode)) {
-    issues.push({ level: "error", msg: `Entry scene "${proj.entryNode || "(empty)"}" does not exist.` });
+  if (!proj.entryNode || !sceneMap.has(proj.entryNode)) {
+    issues.push({ level: "error", msg: `Start scene "${proj.entryNode || "(empty)"}" does not exist.` });
   }
 
   const visited = new Set();
-  const q = proj.entryNode && nodeMap.has(proj.entryNode) ? [proj.entryNode] : [];
+  const bonusId = proj.titleConfig?.omakeBonusSceneId;
+  const q = [];
+  if (proj.entryNode && sceneMap.has(proj.entryNode)) q.push(proj.entryNode);
+  if (bonusId && sceneMap.has(bonusId)) q.push(bonusId);
+
   while (q.length) {
     const cur = q.shift();
     if (visited.has(cur)) continue;
     visited.add(cur);
-    const node = nodeMap.get(cur);
-    if (!node) continue;
-    if (node.type === "dialogue" && node.next) {
-      if (!nodeMap.has(node.next)) issues.push({ level: "error", msg: `Scene "${node.title}" points to missing scene "${node.next}".` });
-      else q.push(node.next);
-    } else if (node.type === "choice") {
-      for (const ch of node.choices || []) {
-        if (!ch.next || !nodeMap.has(ch.next)) {
-          issues.push({ level: "error", msg: `Choice "${ch.text.slice(0, 26)}..." in "${node.title}" has an invalid target scene.` });
-        } else {
-          q.push(ch.next);
-        }
+    const sc = sceneMap.get(cur);
+    if (!sc) continue;
+    if (sc.outcomeType === "next" && sc.next) {
+      if (!sceneMap.has(sc.next)) issues.push({ level: "error", msg: `Scene "${sc.title}" points to missing scene "${sc.next}".` });
+      else q.push(sc.next);
+    } else if (sc.outcomeType === "choice") {
+      for (const ch of sc.choices || []) {
+        if (!ch.next || !sceneMap.has(ch.next)) {
+          issues.push({ level: "error", msg: `Choice "${(ch.text || "").slice(0, 24)}" in "${sc.title}" has invalid target.` });
+        } else q.push(ch.next);
       }
-    } else if (node.type === "schedule_day" && node.afterMaxDaysNext) {
-      if (!nodeMap.has(node.afterMaxDaysNext)) {
-        issues.push({ level: "error", msg: `Schedule hub "${node.title}" has an invalid final-day scene "${node.afterMaxDaysNext}".` });
-      } else {
-        q.push(node.afterMaxDaysNext);
-      }
+    } else if (sc.outcomeType === "schedule_day" && sc.afterMaxDaysNext) {
+      if (!sceneMap.has(sc.afterMaxDaysNext)) {
+        issues.push({ level: "error", msg: `Schedule "${sc.title}" has invalid final-day scene.` });
+      } else q.push(sc.afterMaxDaysNext);
     }
   }
 
-  for (const n of proj.nodes || []) {
-    if (!visited.has(n.id)) {
-      issues.push({ level: "warn", msg: `Unreachable scene: "${n.title}" is never connected from the start.` });
+  for (const sc of scenes) {
+    if (!visited.has(sc.id)) {
+      issues.push({ level: "warn", msg: `Unreachable scene: "${sc.title}" is not linked from Start.` });
     }
   }
 
   const endings = proj.endings || [];
-  if (endings.length === 0) {
-    issues.push({ level: "error", msg: "At least 1 ending is required in Ending Manager." });
+  if (!endings.length) {
+    issues.push({ level: "error", msg: "At least 1 ending is required." });
   } else {
-    let unconditionalIdx = -1;
-    endings.forEach((end, idx) => {
-      const conds = end.conditions || [];
-      if (conds.length === 0 && unconditionalIdx === -1) {
-        unconditionalIdx = idx;
-      } else if (unconditionalIdx !== -1 && idx > unconditionalIdx) {
-        issues.push({
-          level: "warn",
-          msg: `Unreachable Ending: "${end.title}" sits below fallback ending "${endings[unconditionalIdx].title}". Move it higher!`,
-        });
-      }
-      for (const c of conds) {
-        const v = (proj.variables || []).find((x) => x.id === c.varId);
-        if (!v) issues.push({ level: "error", msg: `Ending "${end.title}" references deleted variable "${c.varId}".` });
+    let fallbackIdx = -1;
+    endings.forEach((e, idx) => {
+      const hasCond = (e.conditions && e.conditions.length > 0) || Boolean(e.requireItemId);
+      if (!hasCond && fallbackIdx === -1) fallbackIdx = idx;
+      else if (fallbackIdx !== -1 && idx > fallbackIdx) {
+        issues.push({ level: "warn", msg: `Unreachable Ending: "${e.title}" is below fallback ending "${endings[fallbackIdx].title}".` });
       }
     });
-    if (unconditionalIdx === -1) {
-      issues.push({ level: "warn", msg: "Tip: Add a 0-condition Fallback Ending at the bottom." });
-    }
   }
 
-  return { valid: !issues.some((i) => i.level === "error"), issues, reachableCount: visited.size };
+  return { valid: !issues.some((i) => i.level === "error"), issues, sceneCount: scenes.length };
 }
