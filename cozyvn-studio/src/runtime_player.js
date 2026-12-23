@@ -1,7 +1,33 @@
 /**
- * CozyVN Studio — Universal Responsive VN & Dating-Sim Runtime Player (PC 16:9 + Mobile Portrait 9:16)
- * Used BOTH inside the Studio live preview stage AND bundled standalone inside exported HTML5 / PWA / Capacitor games.
+ * CozyVN Studio v1.1 — Universal Responsive VN & Dating-Sim Runtime Player
+ * Supports:
+ *   - PC (16:9) & Smartphone Portrait (9:16)
+ *   - Event CG Full-Screen Cutscenes + Unlockable Title 'CG Gallery' Album & Lightbox!
+ *   - Full Custom UI Skin Engine (colors, opacity, radius, border, font family/size, custom frame PNG & title logo PNG!)
+ *   - 4-Language Player Controls (KO / JA / EN / ES)
  */
+
+const RT_LABELS = {
+  ko: { start: "▶ 게임 시작", load: "📂 불러오기", endings: "🏆 엔딩 도감", cgs: "🖼️ CG 갤러리", again: "↺ 다른 루트 플레이", tap: "▼ 탭 / 클릭" },
+  ja: { start: "▶ はじめから", load: "📂 つづきから", endings: "🏆 EDリスト", cgs: "🖼️ CGギャラリー", again: "↺ 別ルートを遊ぶ", tap: "▼ タップ / クリック" },
+  es: { start: "▶ Iniciar", load: "📂 Cargar", endings: "🏆 Finales", cgs: "🖼️ Galería CG", again: "↺ Otra Ruta", tap: "▼ Tocar / Clic" },
+  en: { start: "▶ Start Story", load: "📂 Load Save", endings: "🏆 Endings", cgs: "🖼️ CG Gallery", again: "↺ Play Another Route", tap: "▼ Tap / Click" },
+};
+
+function hexToRgba(hex, alphaPct = 95) {
+  const h = String(hex || "#ffffff").replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.padEnd(6, "f");
+  const r = parseInt(full.slice(0, 2), 16) || 255;
+  const g = parseInt(full.slice(2, 4), 16) || 255;
+  const b = parseInt(full.slice(4, 6), 16) || 255;
+  return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(100, Number(alphaPct))) / 100})`;
+}
+
+function fontStack(kind) {
+  if (kind === "serif") return `"Georgia", "Batang", "Yu Mincho", "Hiragino Mincho ProN", serif`;
+  if (kind === "rounded") return `"Trebuchet MS", "Malgun Gothic", "Hiragino Maru Gothic ProN", "Segoe UI", sans-serif`;
+  return `-apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Hiragino Sans", sans-serif`;
+}
 
 export function evaluateCondition(cond, stateVars) {
   const cur = stateVars[cond.varId];
@@ -58,18 +84,20 @@ export class CozyVNRuntime {
     this.onStateChange = onStateChange || (() => {});
     this.showWatermark = showWatermark && !project.proUnlocked;
 
-    this.saveKeyPrefix = `cozyvn_save_${project.id || "game"}_`;
-    this.galleryKey = `cozyvn_endings_${project.id || "game"}`;
-    this.readKey = `cozyvn_read_${project.id || "game"}`;
-
     this.autoTimer = null;
     this.autoMode = false;
     this.skipMode = false;
-    this.modalMode = null; // null | "save" | "backlog" | "gallery"
-    this.tempEvent = null; // used after choosing a daily schedule action
+    this.modalMode = null; // null | "save" | "load" | "backlog" | "gallery" | "cgs"
+    this.zoomedCgUrl = "";
+    this.tempEvent = null;
 
     this.resetToTitle();
   }
+
+  get saveKeyPrefix() { return `cozyvn_save_${this.project.id || "game"}_`; }
+  get galleryKey() { return `cozyvn_endings_${this.project.id || "game"}`; }
+  get cgKey() { return `cozyvn_cgs_${this.project.id || "game"}`; }
+  get readKey() { return `cozyvn_read_${this.project.id || "game"}`; }
 
   updateProject(project, keepCurrentNode = false) {
     const prevNode = this.state?.nodeId;
@@ -93,9 +121,10 @@ export class CozyVNRuntime {
   resetToTitle() {
     this.stopAuto();
     this.modalMode = null;
+    this.zoomedCgUrl = "";
     this.tempEvent = null;
     this.state = {
-      screen: "title", // "title" | "play" | "ending"
+      screen: "title",
       nodeId: this.project.entryNode,
       day: Number(this.project.calendar?.startDay || 1),
       vars: this.initFreshVars(),
@@ -109,6 +138,7 @@ export class CozyVNRuntime {
   startFromNode(nodeId) {
     this.stopAuto();
     this.modalMode = null;
+    this.zoomedCgUrl = "";
     this.tempEvent = null;
     this.state = {
       screen: "play",
@@ -130,59 +160,31 @@ export class CozyVNRuntime {
     }
   }
 
-  notify() {
-    this.onStateChange(this.state);
-  }
+  notify() { this.onStateChange(this.state); }
+  getNode(id) { return (this.project.nodes || []).find((n) => n.id === id) || null; }
 
-  getNode(id) {
-    return (this.project.nodes || []).find((n) => n.id === id) || null;
+  getUnlockedSet(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
   }
-
-  getUnlockedEndings() {
+  markUnlocked(key, id) {
+    if (!id) return;
     try {
-      return JSON.parse(localStorage.getItem(this.galleryKey) || "[]");
-    } catch {
-      return [];
-    }
-  }
-
-  markEndingUnlocked(endId) {
-    try {
-      const s = new Set(this.getUnlockedEndings());
-      s.add(endId);
-      localStorage.setItem(this.galleryKey, JSON.stringify([...s]));
+      const s = new Set(this.getUnlockedSet(key));
+      s.add(id);
+      localStorage.setItem(key, JSON.stringify([...s]));
     } catch {}
   }
 
-  markNodeRead(nodeId) {
-    try {
-      const s = new Set(JSON.parse(localStorage.getItem(this.readKey) || "[]"));
-      s.add(nodeId);
-      localStorage.setItem(this.readKey, JSON.stringify([...s]));
-    } catch {}
-  }
-
-  isNodeRead(nodeId) {
-    try {
-      const arr = JSON.parse(localStorage.getItem(this.readKey) || "[]");
-      return arr.includes(nodeId);
-    } catch {
-      return false;
-    }
+  allCgsList() {
+    return [...(this.project.customCgs || []), ...(this.project._starterCgs || [])];
   }
 
   stepIntoCurrentNode() {
     const node = this.getNode(this.state.nodeId);
-    if (!node) {
+    if (!node || node.type === "ending_check") {
       this.triggerEndingCheck();
       return;
     }
-
-    if (node.type === "ending_check") {
-      this.triggerEndingCheck();
-      return;
-    }
-
     if (node.type === "schedule_day") {
       const maxD = Number(this.project.calendar?.maxDays || 7);
       if (this.state.day > maxD) {
@@ -191,20 +193,14 @@ export class CozyVNRuntime {
         return;
       }
     }
-
+    if (node.cgId) this.markUnlocked(this.cgKey, node.cgId);
     if (node.text) {
       const last = this.state.backlog[this.state.backlog.length - 1];
       if (!last || last.nodeId !== node.id || last.day !== this.state.day) {
-        this.state.backlog.push({
-          nodeId: node.id,
-          day: this.state.day,
-          speaker: node.speaker || "",
-          text: node.text,
-        });
+        this.state.backlog.push({ nodeId: node.id, day: this.state.day, speaker: node.speaker || "", text: node.text });
       }
-      this.markNodeRead(node.id);
+      this.markUnlocked(this.readKey, node.id);
     }
-
     this.notify();
     this.render();
     this.scheduleAutoIfActive();
@@ -215,7 +211,8 @@ export class CozyVNRuntime {
     const end = resolveEnding(this.project, this.state.vars);
     this.state.screen = "ending";
     this.state.ending = end;
-    if (end?.id) this.markEndingUnlocked(end.id);
+    if (end?.id) this.markUnlocked(this.galleryKey, end.id);
+    if (end?.cgId) this.markUnlocked(this.cgKey, end.cgId);
     this.notify();
     this.render();
   }
@@ -241,11 +238,10 @@ export class CozyVNRuntime {
   pickChoice(choiceIdx) {
     this.stopAuto();
     const node = this.getNode(this.state.nodeId);
-    if (!node || node.type !== "choice") return;
-    const ch = (node.choices || [])[choiceIdx];
+    const ch = (node?.choices || [])[choiceIdx];
     if (!ch) return;
     applyEffects(ch.effects, this.state.vars, this.project.variables);
-    this.state.backlog.push({ nodeId: node.id + "_c", day: this.state.day, speaker: "▶ Choice", text: ch.text });
+    this.state.backlog.push({ nodeId: node.id + "_c", day: this.state.day, speaker: "▶", text: ch.text });
     this.state.nodeId = ch.next;
     this.stepIntoCurrentNode();
   }
@@ -253,8 +249,7 @@ export class CozyVNRuntime {
   pickScheduleAction(actIdx) {
     this.stopAuto();
     const node = this.getNode(this.state.nodeId);
-    if (!node || node.type !== "schedule_day") return;
-    const act = (node.actions || [])[actIdx];
+    const act = (node?.actions || [])[actIdx];
     if (!act) return;
     applyEffects(act.effects, this.state.vars, this.project.variables);
     const completedDay = this.state.day;
@@ -269,8 +264,8 @@ export class CozyVNRuntime {
       bg: act.eventBg || node.bg,
       charId: node.charId || "mochi",
       pose: act.eventPose || "happy_wave",
-      speaker: `${this.project.calendar?.labelPrefix || "Day"} ${completedDay} Result`,
-      text: act.eventText || "You completed today's schedule!",
+      speaker: `${this.project.calendar?.labelPrefix || "Day"} ${completedDay}`,
+      text: act.eventText || "Schedule complete!",
       returnNodeId: node.id,
     };
     this.notify();
@@ -285,7 +280,8 @@ export class CozyVNRuntime {
       this.stopAuto();
       return;
     }
-    if (this.skipMode && node && this.isNodeRead(node.id)) {
+    const isRead = node && this.getUnlockedSet(this.readKey).includes(node.id);
+    if (this.skipMode && isRead) {
       this.autoTimer = setTimeout(() => this.advanceDialogue(), 140);
     } else if (this.autoMode) {
       this.autoTimer = setTimeout(() => this.advanceDialogue(), 1900);
@@ -293,12 +289,10 @@ export class CozyVNRuntime {
   }
 
   saveSlot(slot) {
-    const payload = {
-      savedAt: new Date().toLocaleString(),
-      state: JSON.parse(JSON.stringify(this.state)),
-      tempEvent: this.tempEvent,
-    };
-    localStorage.setItem(this.saveKeyPrefix + slot, JSON.stringify(payload));
+    localStorage.setItem(
+      this.saveKeyPrefix + slot,
+      JSON.stringify({ savedAt: new Date().toLocaleString(), state: JSON.parse(JSON.stringify(this.state)), tempEvent: this.tempEvent })
+    );
     this.render();
   }
 
@@ -322,6 +316,12 @@ export class CozyVNRuntime {
     return found ? this.resolveAsset(found.path) : "";
   }
 
+  lookupCgPath(cgId) {
+    if (!cgId) return "";
+    const found = this.allCgsList().find((c) => c.id === cgId);
+    return found ? this.resolveAsset(found.path) : "";
+  }
+
   lookupCharPath(charId, poseId) {
     const allChars = [...(this.project.customCharacters || []), ...(this.project._starterChars || [])];
     const ch = allChars.find((c) => c.id === charId) || allChars[0];
@@ -337,48 +337,77 @@ export class CozyVNRuntime {
     return pr && pr.path ? this.resolveAsset(pr.path) : "";
   }
 
+  effectiveUiStyle() {
+    const base = this.themes[this.project.theme] || Object.values(this.themes)[0];
+    const ui = { ...base, ...(this.project.uiCustom || {}) };
+    const boxBg = hexToRgba(ui.boxHex || base.boxHex || "#fff5f9", ui.boxAlpha ?? 95);
+    const frameSkin = ui.customFrameImage
+      ? `background-image:url('${this.resolveAsset(ui.customFrameImage)}');background-size:100% 100%;`
+      : "";
+    const boxStyle =
+      `background-color:${boxBg};border:${Number(ui.borderWidth ?? 3)}px solid ${ui.boxBorder};` +
+      `border-radius:${Number(ui.borderRadius ?? 18)}px;color:${ui.textColor};` +
+      `font-family:${fontStack(ui.fontFamily)};${frameSkin}`;
+    return { ui, boxStyle, fontCss: `font-family:${fontStack(ui.fontFamily)};` };
+  }
+
   render() {
-    const theme = this.themes[this.project.theme] || Object.values(this.themes)[0];
+    const { ui, boxStyle, fontCss } = this.effectiveUiStyle();
+    const lbl = RT_LABELS[this.project.lang] || RT_LABELS.en;
     const s = this.state;
 
     let bgUrl = "";
+    let cgUrl = "";
     let charUrl = "";
     let propUrl = "";
+
     if (s.screen === "title") {
       const first = this.getNode(this.project.entryNode) || this.project.nodes?.[0];
       bgUrl = this.lookupBgPath(first?.bg || "bg_cafe");
       charUrl = this.lookupCharPath("mochi", "happy_wave");
     } else if (s.screen === "ending" && s.ending) {
-      bgUrl = this.lookupBgPath(s.ending.bg || "bg_starlight");
-      charUrl = this.lookupCharPath(s.ending.charId || "mochi", s.ending.pose || "wink_letter");
+      cgUrl = this.lookupCgPath(s.ending.cgId);
+      bgUrl = cgUrl || this.lookupBgPath(s.ending.bg || "bg_starlight");
+      if (!cgUrl) charUrl = this.lookupCharPath(s.ending.charId || "mochi", s.ending.pose || "wink_letter");
     } else if (this.tempEvent) {
       bgUrl = this.lookupBgPath(this.tempEvent.bg);
       charUrl = this.lookupCharPath(this.tempEvent.charId, this.tempEvent.pose);
     } else {
       const node = this.getNode(s.nodeId);
-      bgUrl = this.lookupBgPath(node?.bg || "bg_cafe");
-      if (node?.charId && node.charId !== "none") {
-        charUrl = this.lookupCharPath(node.charId, node.pose || "neutral");
+      cgUrl = this.lookupCgPath(node?.cgId);
+      bgUrl = cgUrl || this.lookupBgPath(node?.bg || "bg_cafe");
+      if (!cgUrl) {
+        if (node?.charId && node.charId !== "none") {
+          charUrl = this.lookupCharPath(node.charId, node.pose || "neutral");
+        }
+        propUrl = this.lookupPropPath(node?.propId);
       }
-      propUrl = this.lookupPropPath(node?.propId);
     }
 
     const hudVars = (this.project.variables || []).filter((v) => v.showInHud);
     const cal = this.project.calendar;
-    const unlocked = this.getUnlockedEndings();
+    const unlockedEnds = this.getUnlockedSet(this.galleryKey);
+    const allCgs = this.allCgsList();
+    const unlockedCgs = this.getUnlockedSet(this.cgKey).filter((id) => allCgs.some((c) => c.id === id));
 
     let inner = "";
     if (s.screen === "title") {
+      const logoImg = ui.customLogoImage
+        ? `<img src="${this.resolveAsset(ui.customLogoImage)}" alt="Logo" style="max-width:220px;max-height:82px;object-fit:contain;margin:0 auto 8px;display:block;" />`
+        : `<h1 class="cvn-game-title">${escapeHtml(this.project.title || "Untitled Cozy VN")}</h1>`;
       inner = `
-        <div class="cvn-title-overlay">
-          <div class="cvn-title-card" style="background:${theme.boxBg};border-color:${theme.boxBorder};color:${theme.textColor}">
-            <div class="cvn-subtitle" style="color:${theme.accent}">${escapeHtml(this.project.subtitle || "Visual Novel & Dating Sim")}</div>
-            <h1 class="cvn-game-title">${escapeHtml(this.project.title || "Untitled Cozy VN")}</h1>
+        <div class="cvn-title-overlay" style="${fontCss}">
+          <div class="cvn-title-card" style="${boxStyle}">
+            <div class="cvn-subtitle" style="color:${ui.accent}">${escapeHtml(this.project.subtitle || "Visual Novel & Dating Sim")}</div>
+            ${logoImg}
             <div class="cvn-author">by ${escapeHtml(this.project.author || "Creator")}</div>
             <div class="cvn-title-btns">
-              <button class="cvn-primary-btn" style="background:${theme.accent}" data-act="start">▶ Start Story</button>
-              <button class="cvn-sec-btn" style="background:${theme.choiceBg};border-color:${theme.choiceBorder};color:${theme.textColor}" data-act="open-load">📂 Load Save</button>
-              <button class="cvn-sec-btn" style="background:${theme.choiceBg};border-color:${theme.choiceBorder};color:${theme.textColor}" data-act="open-gallery">🏆 Endings (${unlocked.length}/${(this.project.endings || []).length})</button>
+              <button class="cvn-primary-btn" style="background:${ui.accent}" data-act="start">${lbl.start}</button>
+              <button class="cvn-sec-btn" style="background:${ui.choiceBg};border-color:${ui.choiceBorder};color:${ui.textColor}" data-act="open-load">${lbl.load}</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button class="cvn-sec-btn" style="background:${ui.choiceBg};border-color:${ui.choiceBorder};color:${ui.textColor};font-size:12px;" data-act="open-cgs">${lbl.cgs} (${unlockedCgs.length}/${allCgs.length})</button>
+                <button class="cvn-sec-btn" style="background:${ui.choiceBg};border-color:${ui.choiceBorder};color:${ui.textColor};font-size:12px;" data-act="open-gallery">${lbl.endings} (${unlockedEnds.length}/${(this.project.endings || []).length})</button>
+              </div>
             </div>
             ${this.showWatermark ? `<div class="cvn-wm">Made with CozyVN Studio</div>` : ""}
           </div>
@@ -387,20 +416,19 @@ export class CozyVNRuntime {
     } else if (s.screen === "ending") {
       const end = s.ending || { title: "The End", badge: "✨ Fin", text: "Thank you for playing!" };
       inner = `
-        <div class="cvn-dialogue-wrap">
-          <div class="cvn-ending-banner" style="background:${theme.accent}">🏆 ${escapeHtml(end.badge || "Ending Unlocked")}</div>
-          <div class="cvn-box" style="background:${theme.boxBg};border-color:${theme.boxBorder};color:${theme.textColor}">
+        <div class="cvn-dialogue-wrap" style="${fontCss}">
+          <div class="cvn-ending-banner" style="background:${ui.accent}">🏆 ${escapeHtml(end.badge || "Ending Unlocked")} ${cgUrl ? "· 🖼️ CG" : ""}</div>
+          <div class="cvn-box" style="${boxStyle}">
             <div class="cvn-ending-title">${escapeHtml(end.title)}</div>
-            <p class="cvn-text">${escapeHtml(end.text)}</p>
+            <p class="cvn-text" style="font-size:${Number(ui.fontSize || 15)}px">${escapeHtml(end.text)}</p>
             <div class="cvn-end-actions">
-              <button class="cvn-primary-btn" style="background:${theme.accent}" data-act="title">↺ Play Another Route</button>
-              <button class="cvn-sec-btn" style="background:${theme.choiceBg};border-color:${theme.choiceBorder};color:${theme.textColor}" data-act="open-gallery">🏆 Endings (${this.getUnlockedEndings().length}/${(this.project.endings || []).length})</button>
+              <button class="cvn-primary-btn" style="background:${ui.accent}" data-act="title">${lbl.again}</button>
+              <button class="cvn-sec-btn" style="background:${ui.choiceBg};border-color:${ui.choiceBorder};color:${ui.textColor}" data-act="open-cgs">${lbl.cgs} (${unlockedCgs.length}/${allCgs.length})</button>
             </div>
           </div>
         </div>
       `;
     } else {
-      // Active Play Screen
       const node = this.getNode(s.nodeId);
       const speaker = this.tempEvent ? this.tempEvent.speaker : node?.speaker || "";
       const text = this.tempEvent ? this.tempEvent.text : node?.text || "";
@@ -409,33 +437,32 @@ export class CozyVNRuntime {
 
       let choicesHtml = "";
       if (isChoice) {
-        choicesHtml = `<div class="cvn-choices">` + (node.choices || []).map((c, idx) => `
-          <button class="cvn-choice-btn" style="background:${theme.choiceBg};border-color:${theme.choiceBorder};color:${theme.textColor}" data-choice="${idx}">
+        choicesHtml = `<div class="cvn-choices" style="${fontCss}">` + (node.choices || []).map((c, idx) => `
+          <button class="cvn-choice-btn" style="background:${ui.choiceBg};border-color:${ui.choiceBorder};color:${ui.textColor};border-radius:${Math.min(16, Number(ui.borderRadius ?? 12))}px" data-choice="${idx}">
             ${escapeHtml(c.text)}
           </button>
         `).join("") + `</div>`;
       } else if (isSched) {
-        choicesHtml = `<div class="cvn-choices">` + (node.actions || []).map((a, idx) => `
-          <button class="cvn-choice-btn" style="background:${theme.choiceBg};border-color:${theme.choiceBorder};color:${theme.textColor}" data-sched="${idx}">
+        choicesHtml = `<div class="cvn-choices" style="${fontCss}">` + (node.actions || []).map((a, idx) => `
+          <button class="cvn-choice-btn" style="background:${ui.choiceBg};border-color:${ui.choiceBorder};color:${ui.textColor};border-radius:${Math.min(16, Number(ui.borderRadius ?? 12))}px" data-sched="${idx}">
             ${escapeHtml(a.text)}
           </button>
         `).join("") + `</div>`;
       }
 
       inner = `
-        <div class="cvn-top-stack">
-          <div class="cvn-hud" style="background:${theme.hudBg};color:${theme.hudText}">
-            ${cal?.enabled ? `<span class="cvn-cal-pill" style="background:${theme.accent}">📅 ${escapeHtml(cal.labelPrefix || "Day")} ${Math.min(s.day, cal.maxDays)} / ${cal.maxDays}</span>` : ""}
+        <div class="cvn-top-stack" style="${fontCss}">
+          <div class="cvn-hud" style="background:${ui.hudBg};color:${ui.hudText}">
+            ${cal?.enabled ? `<span class="cvn-cal-pill" style="background:${ui.accent}">📅 ${escapeHtml(cal.labelPrefix || "Day")} ${Math.min(s.day, cal.maxDays)} / ${cal.maxDays}</span>` : ""}
+            ${cgUrl ? `<span class="cvn-cal-pill" style="background:#8b5cf6">🖼️ EVENT CG</span>` : ""}
             ${hudVars.map((v) => {
               const val = s.vars[v.id];
-              if (v.type === "flag") {
-                return `<span class="cvn-stat-chip">${escapeHtml(v.label)}: ${val ? "✓" : "—"}</span>`;
-              }
+              if (v.type === "flag") return `<span class="cvn-stat-chip">${escapeHtml(v.label)}: ${val ? "✓" : "—"}</span>`;
               const pct = Math.max(0, Math.min(100, Math.round(((Number(val) - (v.min || 0)) / Math.max(1, (v.max || 100) - (v.min || 0))) * 100)));
               return `
                 <div class="cvn-meter">
                   <span>${escapeHtml(v.label)} <b>${val}</b></span>
-                  <div class="cvn-bar"><div style="width:${pct}%;background:${v.color || theme.accent}"></div></div>
+                  <div class="cvn-bar"><div style="width:${pct}%;background:${v.color || ui.accent}"></div></div>
                 </div>
               `;
             }).join("")}
@@ -444,26 +471,55 @@ export class CozyVNRuntime {
           <div class="cvn-qol-bar">
             <button data-act="open-save">💾 Save</button>
             <button data-act="open-backlog">📜 Log</button>
+            <button data-act="open-cgs">🖼️ CG</button>
             <button data-act="toggle-auto" class="${this.autoMode ? "on" : ""}">▶ Auto</button>
             <button data-act="toggle-skip" class="${this.skipMode ? "on" : ""}">⏩ Skip</button>
-            <button data-act="title">🏠 Title</button>
+            <button data-act="title">🏠</button>
           </div>
         </div>
 
         ${choicesHtml}
 
-        <div class="cvn-dialogue-wrap" data-act="${!isChoice && !isSched ? "advance" : ""}">
-          <div class="cvn-box ${!isChoice && !isSched ? "clickable" : ""}" style="background:${theme.boxBg};border-color:${theme.boxBorder};color:${theme.textColor}">
-            ${speaker ? `<div class="cvn-speaker" style="background:${theme.nameBg};color:${theme.nameText};border-color:${theme.boxBorder}">${escapeHtml(speaker)}</div>` : ""}
-            <p class="cvn-text">${escapeHtml(text)}</p>
-            ${!isChoice && !isSched ? `<div class="cvn-next-arrow" style="color:${theme.accent}">▼ Tap / Click</div>` : ""}
+        <div class="cvn-dialogue-wrap" style="${fontCss}" data-act="${!isChoice && !isSched ? "advance" : ""}">
+          <div class="cvn-box ${!isChoice && !isSched ? "clickable" : ""}" style="${boxStyle}">
+            ${speaker ? `<div class="cvn-speaker" style="background:${ui.nameBg};color:${ui.nameText};border-color:${ui.boxBorder}">${escapeHtml(speaker)}</div>` : ""}
+            <p class="cvn-text" style="font-size:${Number(ui.fontSize || 15)}px">${escapeHtml(text)}</p>
+            ${!isChoice && !isSched ? `<div class="cvn-next-arrow" style="color:${ui.accent}">${lbl.tap}</div>` : ""}
           </div>
         </div>
       `;
     }
 
     let modalHtml = "";
-    if (this.modalMode === "save" || this.modalMode === "load") {
+    if (this.zoomedCgUrl) {
+      modalHtml = `
+        <div class="cvn-modal-bg" data-act="close-zoom-cg" style="cursor:zoom-out;padding:10px;">
+          <img src="${this.zoomedCgUrl}" alt="Event CG Fullscreen" style="max-width:100%;max-height:94%;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,0.6);" />
+        </div>
+      `;
+    } else if (this.modalMode === "cgs") {
+      const un = new Set(unlockedCgs);
+      const grid = allCgs.map((cg, idx) => {
+        const ok = un.has(cg.id);
+        const url = this.resolveAsset(cg.path);
+        return `
+          <div style="border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f8fafc;cursor:${ok ? "pointer" : "default"}" ${ok ? `data-zoom-cg="${url}"` : ""}>
+            ${ok
+              ? `<img src="${url}" alt="${escapeHtml(cg.name)}" style="width:100%;height:88px;object-fit:cover;display:block;" />`
+              : `<div style="height:88px;display:flex;align-items:center;justify-content:center;background:#1e293b;color:#94a3b8;font-size:20px;">🔒</div>`}
+            <div style="padding:6px 8px;font-size:11px;font-weight:700;">#${idx + 1} ${ok ? escapeHtml(cg.name) : "??? (Locked CG)"}</div>
+          </div>
+        `;
+      }).join("") || `<div style="opacity:.7">No Event CGs added yet.</div>`;
+      modalHtml = `
+        <div class="cvn-modal-bg">
+          <div class="cvn-modal">
+            <div class="cvn-modal-head"><strong>🖼️ ${lbl.cgs} (${un.size}/${allCgs.length})</strong><button data-act="close-modal">✕</button></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${grid}</div>
+          </div>
+        </div>
+      `;
+    } else if (this.modalMode === "save" || this.modalMode === "load") {
       const slots = [1, 2, 3].map((n) => {
         let info = "Empty Slot";
         try {
@@ -486,14 +542,14 @@ export class CozyVNRuntime {
       modalHtml = `
         <div class="cvn-modal-bg">
           <div class="cvn-modal">
-            <div class="cvn-modal-head"><strong>💾 Save / Load Game</strong><button data-act="close-modal">✕</button></div>
+            <div class="cvn-modal-head"><strong>💾 Save / Load</strong><button data-act="close-modal">✕</button></div>
             ${slots}
           </div>
         </div>
       `;
     } else if (this.modalMode === "backlog") {
       const lines = (s.backlog || []).slice(-30).map((b) =>
-        `<div class="cvn-log-item"><b>${escapeHtml(b.speaker || "Narration")}:</b> ${escapeHtml(b.text)}</div>`
+        `<div class="cvn-log-item"><b>${escapeHtml(b.speaker || "•")}:</b> ${escapeHtml(b.text)}</div>`
       ).join("") || `<div style="opacity:.7">No dialogue history yet.</div>`;
       modalHtml = `
         <div class="cvn-modal-bg">
@@ -504,14 +560,14 @@ export class CozyVNRuntime {
         </div>
       `;
     } else if (this.modalMode === "gallery") {
-      const un = new Set(this.getUnlockedEndings());
+      const un = new Set(unlockedEnds);
       const cards = (this.project.endings || []).map((e, i) => {
         const ok = un.has(e.id);
         return `
           <div class="cvn-slot-row">
             <div>
               <strong>#${i + 1} ${ok ? escapeHtml(e.title) : "??? (Locked Ending)"}</strong>
-              <div style="font-size:11px;opacity:.8">${ok ? escapeHtml(e.badge || "Unlocked!") : "Keep playing to discover this route!"}</div>
+              <div style="font-size:11px;opacity:.8">${ok ? escapeHtml(e.badge || "Unlocked!") : "Play another route to unlock!"}</div>
             </div>
             <span>${ok ? "🏆" : "🔒"}</span>
           </div>
@@ -520,7 +576,7 @@ export class CozyVNRuntime {
       modalHtml = `
         <div class="cvn-modal-bg">
           <div class="cvn-modal">
-            <div class="cvn-modal-head"><strong>🏆 Ending Collection (${un.size}/${(this.project.endings || []).length})</strong><button data-act="close-modal">✕</button></div>
+            <div class="cvn-modal-head"><strong>${lbl.endings} (${un.size}/${(this.project.endings || []).length})</strong><button data-act="close-modal">✕</button></div>
             ${cards}
           </div>
         </div>
@@ -529,7 +585,7 @@ export class CozyVNRuntime {
 
     this.root.innerHTML = `
       <div class="cvn-stage" style="background-image:url('${bgUrl}')">
-        <div class="cvn-bg-scrim"></div>
+        <div class="cvn-bg-scrim" style="${cgUrl ? "background:linear-gradient(180deg,rgba(0,0,0,0.02) 0%,rgba(0,0,0,0.22) 100%)" : ""}"></div>
         ${charUrl ? `<img class="cvn-char" src="${charUrl}" alt="Character" />` : ""}
         ${propUrl ? `<img class="cvn-prop" src="${propUrl}" alt="Prop" />` : ""}
         ${inner}
@@ -553,23 +609,24 @@ export class CozyVNRuntime {
         else if (act === "open-load") { this.stopAuto(); this.modalMode = "load"; this.render(); }
         else if (act === "open-backlog") { this.stopAuto(); this.modalMode = "backlog"; this.render(); }
         else if (act === "open-gallery") { this.stopAuto(); this.modalMode = "gallery"; this.render(); }
+        else if (act === "open-cgs") { this.stopAuto(); this.modalMode = "cgs"; this.render(); }
         else if (act === "close-modal") { this.modalMode = null; this.render(); }
+        else if (act === "close-zoom-cg") { this.zoomedCgUrl = ""; this.render(); }
         else if (act === "toggle-auto") { this.autoMode = !this.autoMode; this.skipMode = false; this.render(); this.scheduleAutoIfActive(); }
         else if (act === "toggle-skip") { this.skipMode = !this.skipMode; this.autoMode = false; this.render(); this.scheduleAutoIfActive(); }
       });
     });
-
-    this.root.querySelectorAll("[data-choice]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.pickChoice(Number(btn.getAttribute("data-choice")));
+    this.root.querySelectorAll("[data-zoom-cg]").forEach((el) => {
+      el.addEventListener("click", () => {
+        this.zoomedCgUrl = el.getAttribute("data-zoom-cg");
+        this.render();
       });
     });
+    this.root.querySelectorAll("[data-choice]").forEach((btn) => {
+      btn.addEventListener("click", (e) => { e.stopPropagation(); this.pickChoice(Number(btn.getAttribute("data-choice"))); });
+    });
     this.root.querySelectorAll("[data-sched]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.pickScheduleAction(Number(btn.getAttribute("data-sched")));
-      });
+      btn.addEventListener("click", (e) => { e.stopPropagation(); this.pickScheduleAction(Number(btn.getAttribute("data-sched"))); });
     });
     this.root.querySelectorAll("[data-save]").forEach((btn) => {
       btn.addEventListener("click", () => this.saveSlot(btn.getAttribute("data-save")));
@@ -584,7 +641,6 @@ export const RUNTIME_CSS = `
 .cvn-stage {
   position: relative; width: 100%; height: 100%; background-size: cover; background-position: center;
   overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .cvn-bg-scrim {
@@ -609,19 +665,15 @@ export const RUNTIME_CSS = `
   pointer-events: auto; border-radius: 12px; padding: 7px 11px; display: flex; flex-wrap: wrap;
   align-items: center; gap: 6px 12px; font-size: 11.5px; backdrop-filter: blur(8px);
 }
-.cvn-cal-pill {
-  color: #fff; font-weight: 800; padding: 2px 9px; border-radius: 999px; font-size: 11px;
-}
+.cvn-cal-pill { color: #fff; font-weight: 800; padding: 2px 9px; border-radius: 999px; font-size: 11px; }
 .cvn-meter { display: flex; align-items: center; gap: 6px; }
 .cvn-bar { width: 54px; height: 7px; background: rgba(255,255,255,0.26); border-radius: 99px; overflow: hidden; }
 .cvn-bar > div { height: 100%; border-radius: 99px; transition: width .25s ease; }
 .cvn-stat-chip { background: rgba(255,255,255,0.16); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
-.cvn-qol-bar {
-  pointer-events: auto; align-self: flex-end; display: flex; gap: 4px; flex-wrap: wrap;
-}
+.cvn-qol-bar { pointer-events: auto; align-self: flex-end; display: flex; gap: 4px; flex-wrap: wrap; }
 .cvn-qol-bar button {
-  background: rgba(15,23,42,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-  border-radius: 7px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  background: rgba(15,23,42,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 7px; padding: 4px 7px; font-size: 10.5px; font-weight: 700; cursor: pointer;
 }
 .cvn-qol-bar button.on { background: #e11d48; border-color: #fda4af; }
 .cvn-choices {
@@ -629,7 +681,7 @@ export const RUNTIME_CSS = `
   padding: 0 14px; margin-bottom: 10px; max-width: 560px; width: 100%; align-self: center;
 }
 .cvn-choice-btn {
-  min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 2px solid;
+  min-height: 44px; padding: 10px 14px; border: 2px solid;
   font-size: 13.5px; font-weight: 700; cursor: pointer; text-align: left;
   box-shadow: 0 6px 16px rgba(0,0,0,0.16); transition: transform .1s;
 }
@@ -639,54 +691,53 @@ export const RUNTIME_CSS = `
   width: 100%; max-width: 780px; align-self: center;
 }
 .cvn-box {
-  position: relative; border: 3px solid; border-radius: 16px; padding: 16px 16px 14px;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+  position: relative; padding: 16px 16px 14px; box-shadow: 0 10px 26px rgba(0,0,0,0.22);
 }
 .cvn-box.clickable { cursor: pointer; }
 .cvn-speaker {
   position: absolute; top: -15px; left: 16px; padding: 2px 13px; border-radius: 999px;
   border: 2.5px solid; font-weight: 800; font-size: 12.5px;
 }
-.cvn-text { font-size: 14.5px; font-weight: 600; line-height: 1.48; min-height: 42px; margin-top: 2px; }
-.cvn-next-arrow { text-align: right; font-size: 11px; font-weight: 800; margin-top: 4px; opacity: .85; }
+.cvn-text { font-weight: 600; line-height: 1.48; min-height: 42px; margin-top: 2px; }
+.cvn-next-arrow { text-align: right; font-size: 11px; font-weight: 800; margin-top: 4px; opacity: .88; }
 .cvn-title-overlay {
   position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 18px;
 }
 .cvn-title-card {
-  width: 100%; max-width: 380px; border: 3px solid; border-radius: 20px; padding: 22px 20px;
+  width: 100%; max-width: 390px; padding: 22px 20px;
   text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.28); backdrop-filter: blur(8px);
 }
-.cvn-subtitle { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
-.cvn-game-title { font-size: 22px; font-weight: 900; margin: 6px 0 4px; line-height: 1.2; }
-.cvn-author { font-size: 12.5px; opacity: .78; margin-bottom: 16px; }
+.cvn-subtitle { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.cvn-game-title { font-size: 21px; font-weight: 900; margin: 6px 0 4px; line-height: 1.25; }
+.cvn-author { font-size: 12px; opacity: .78; margin-bottom: 14px; }
 .cvn-title-btns { display: flex; flex-direction: column; gap: 8px; }
 .cvn-primary-btn {
   min-height: 44px; border: none; border-radius: 11px; color: #fff; font-weight: 800;
   font-size: 14px; cursor: pointer; padding: 10px 16px;
 }
 .cvn-sec-btn {
-  min-height: 40px; border: 2px solid; border-radius: 11px; font-weight: 700;
-  font-size: 13px; cursor: pointer; padding: 8px 14px;
+  min-height: 38px; border: 2px solid; border-radius: 11px; font-weight: 700;
+  font-size: 13px; cursor: pointer; padding: 7px 12px;
 }
-.cvn-wm { margin-top: 12px; font-size: 10.5px; opacity: .68; font-weight: 700; }
+.cvn-wm { margin-top: 10px; font-size: 10.5px; opacity: .68; font-weight: 700; }
 .cvn-ending-banner {
   display: inline-block; color: #fff; font-weight: 800; font-size: 12px;
   padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
 }
-.cvn-ending-title { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+.cvn-ending-title { font-size: 16.5px; font-weight: 900; margin-bottom: 6px; }
 .cvn-end-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .cvn-modal-bg {
-  position: absolute; inset: 0; z-index: 20; background: rgba(15,23,42,0.72);
-  display: flex; align-items: center; justify-content: center; padding: 16px;
+  position: absolute; inset: 0; z-index: 20; background: rgba(15,23,42,0.76);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
 }
 .cvn-modal {
-  background: #ffffff; color: #1e293b; width: 100%; max-width: 380px; max-height: 82%;
-  overflow: auto; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  background: #ffffff; color: #1e293b; width: 100%; max-width: 390px; max-height: 84%;
+  overflow: auto; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 10px;
 }
 .cvn-modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
 .cvn-modal-head button { background: none; border: none; font-size: 16px; cursor: pointer; font-weight: 800; }
 .cvn-slot-row {
-  display: flex; justify-content: space-between; align-items: center; padding: 10px;
+  display: flex; justify-content: space-between; align-items: center; padding: 9px 10px;
   border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;
 }
 .cvn-mini-btn {

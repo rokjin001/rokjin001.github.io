@@ -59,10 +59,16 @@ async function collectReferencedAssets(project, fetchAssetBytes) {
   };
 
   const clone = JSON.parse(JSON.stringify(project));
-  for (const listKey of ["_starterBgs", "customBackgrounds", "_starterProps", "customProps"]) {
+  for (const listKey of ["_starterBgs", "customBackgrounds", "_starterCgs", "customCgs", "_starterProps", "customProps"]) {
     for (const item of clone[listKey] || []) {
       if (item.path) item.path = await rewritePath(item.path, item.id);
     }
+  }
+  if (clone.uiCustom?.customFrameImage) {
+    clone.uiCustom.customFrameImage = await rewritePath(clone.uiCustom.customFrameImage, "ui_dialogue_frame");
+  }
+  if (clone.uiCustom?.customLogoImage) {
+    clone.uiCustom.customLogoImage = await rewritePath(clone.uiCustom.customLogoImage, "ui_title_logo");
   }
   for (const listKey of ["_starterChars", "customCharacters"]) {
     for (const ch of clone[listKey] || []) {
@@ -298,10 +304,14 @@ export function generateRenpyScript(project) {
   }
   lines.push("");
 
-  // Image declarations for backgrounds, character poses, and props
+  // Image declarations for backgrounds, Event CGs, character poses, and props
   const allBgs = [...(project.customBackgrounds || []), ...(project._starterBgs || [])];
   for (const bg of allBgs) {
     if (bg.path) lines.push(`image ${safeRenpyId(bg.id, "bg")} = "${bg.path}"`);
+  }
+  const allCgs = [...(project.customCgs || []), ...(project._starterCgs || [])];
+  for (const cg of allCgs) {
+    if (cg.path) lines.push(`image ${safeRenpyId(cg.id, "cg")} = "${cg.path}"`);
   }
   const allChars = [...(project.customCharacters || []), ...(project._starterChars || [])];
   for (const ch of allChars) {
@@ -360,9 +370,13 @@ export function generateRenpyScript(project) {
       continue;
     }
 
-    if (node.bg) lines.push(`    scene ${safeRenpyId(node.bg, "bg")}`);
-    if (node.charId && node.charId !== "none") {
-      lines.push(`    show ${safeRenpyId(node.charId + "_" + (node.pose || "neutral"), "ch")} at center`);
+    if (node.cgId) {
+      lines.push(`    scene ${safeRenpyId(node.cgId, "cg")}`);
+    } else {
+      if (node.bg) lines.push(`    scene ${safeRenpyId(node.bg, "bg")}`);
+      if (node.charId && node.charId !== "none") {
+        lines.push(`    show ${safeRenpyId(node.charId + "_" + (node.pose || "neutral"), "ch")} at center`);
+      }
     }
 
     if (node.type === "dialogue") {
@@ -408,8 +422,12 @@ export function generateRenpyScript(project) {
   endings.forEach((end, idx) => {
     const kw = idx === 0 ? "if" : "elif";
     lines.push(`    ${kw} ${condToPy(end.conditions)}:`);
-    if (end.bg) lines.push(`        scene ${safeRenpyId(end.bg, "bg")}`);
-    if (end.charId) lines.push(`        show ${safeRenpyId(end.charId + "_" + (end.pose || "wink_letter"), "ch")} at center`);
+    if (end.cgId) {
+      lines.push(`        scene ${safeRenpyId(end.cgId, "cg")}`);
+    } else {
+      if (end.bg) lines.push(`        scene ${safeRenpyId(end.bg, "bg")}`);
+      if (end.charId) lines.push(`        show ${safeRenpyId(end.charId + "_" + (end.pose || "wink_letter"), "ch")} at center`);
+    }
     lines.push(`        "${escapeRenpyText(end.title)}" "${escapeRenpyText(end.text)}"`);
     lines.push(`        return`);
   });

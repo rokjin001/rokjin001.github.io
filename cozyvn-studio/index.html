@@ -97,12 +97,12 @@
     }
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       border-bottom: 1.5px solid var(--border);
       background: var(--panel-alt);
     }
     .nav-tabs button {
-      background: none; border: none; padding: 10px 4px; font-size: 11.5px;
+      background: none; border: none; padding: 9px 2px; font-size: 10.5px;
       font-weight: 800; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent;
     }
     .nav-tabs button.active {
@@ -241,15 +241,22 @@
       <div class="logo-pill">COZYVN</div>
       <div>
         <span class="brand-title">CozyVN Studio</span>
-        <span class="brand-sub">No-Code Dating Sim &amp; Visual Novel Maker · PC 16:9 + Mobile 9:16</span>
+        <span class="brand-sub" id="lbl-brand-sub">노코드 미연시·비주얼노벨 제작툴 · PC 16:9 + 스마트폰 9:16</span>
       </div>
     </div>
 
     <div class="top-controls">
+      <select id="lang-sel" class="top-select" title="Interface Language">
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+
       <select id="template-sel" class="top-select" title="Load a Starter Game Template">
-        <option value="cozy_cafe_romance">🍡 Template 1: Mochi's Cozy Café Romance (Affection + Endings)</option>
-        <option value="seven_day_academy">📅 Template 2: 7-Day Starlight Academy (Calendar + Stat Raising)</option>
-        <option value="moonlit_teahouse">🔍 Template 3: Secret of the Pastel Potion (Clue Flag Mystery)</option>
+        <option value="cozy_cafe_romance" id="opt-tpl1">🍡 Template 1</option>
+        <option value="seven_day_academy" id="opt-tpl2">📅 Template 2</option>
+        <option value="moonlit_teahouse" id="opt-tpl3">🔍 Template 3</option>
       </select>
 
       <div class="vp-toggle" role="group" aria-label="Viewport orientation">
@@ -258,19 +265,19 @@
       </div>
 
       <select id="theme-sel" class="top-select" title="1-Click Dialogue UI Theme">
-        <option value="sakura_otome">🌸 Theme: Sakura Pastel Otome</option>
-        <option value="cozy_cream">🍵 Theme: Cozy Cream &amp; Mint</option>
-        <option value="midnight_glass">🌙 Theme: Midnight Dark Glass</option>
+        <option value="sakura_otome" id="opt-th-sakura">🌸 Sakura</option>
+        <option value="cozy_cream" id="opt-th-cozy">🍵 Cozy Cream</option>
+        <option value="midnight_glass" id="opt-th-mid">🌙 Midnight</option>
       </select>
 
       <span id="valid-pill" class="valid-pill ok">✓ Valid</span>
 
       <button id="btn-save-json" class="top-btn">💾 Save .json</button>
       <label class="top-btn" style="display:inline-flex;align-items:center;">
-        📂 Load
+        <span id="lbl-load-json">📂 Load</span>
         <input id="input-load-json" type="file" accept=".json,application/json" style="display:none" />
       </label>
-      <button id="btn-open-export" class="export-cta">🚀 Export Web / App / Ren'Py</button>
+      <button id="btn-open-export" class="export-cta">🚀 Export</button>
     </div>
   </header>
 
@@ -278,11 +285,12 @@
     <!-- Left Navigation & Scene List -->
     <aside class="left-col">
       <nav class="nav-tabs" id="left-tabs">
-        <button class="active" data-tab="scenes">🎬 Scenes</button>
-        <button data-tab="flow">🗺️ Map</button>
-        <button data-tab="stats">💖 Stats</button>
-        <button data-tab="endings">🏆 Endings</button>
-        <button data-tab="assets">🎨 Assets</button>
+        <button class="active" data-tab="scenes" id="tab-btn-scenes">🎬 Scenes</button>
+        <button data-tab="flow" id="tab-btn-flow">🗺️ Map</button>
+        <button data-tab="stats" id="tab-btn-stats">💖 Stats</button>
+        <button data-tab="endings" id="tab-btn-endings">🏆 Endings</button>
+        <button data-tab="ui" id="tab-btn-ui">🎛️ UI</button>
+        <button data-tab="assets" id="tab-btn-assets">🖼️ CG</button>
       </nav>
       <div class="left-body" id="left-body"></div>
     </aside>
@@ -293,7 +301,7 @@
     <!-- Right Live Interactive PC / Smartphone Preview & Variable Debugger -->
     <aside class="right-col">
       <div class="preview-toolbar">
-        <strong style="font-size:12.5px;">▶ Live Playtest Stage</strong>
+        <strong style="font-size:12.5px;" id="lbl-live-stage">▶ Live Playtest Stage</strong>
         <div style="display:flex;gap:5px;">
           <button id="btn-play-start">🏠 From Title</button>
           <button id="btn-play-scene">▶ Test Current Scene</button>
@@ -304,7 +312,7 @@
 
       <div class="debug-box">
         <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-          <strong>🧪 Live Variable &amp; Route Debugger</strong>
+          <strong id="lbl-debugger-title">🧪 Live Variable &amp; Route Debugger</strong>
           <span style="font-size:11px;color:#d6b8a5;" id="dbg-node-label">—</span>
         </div>
         <div id="debug-vars"></div>
@@ -316,10 +324,10 @@
   <div class="modal-backdrop" id="export-modal">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="font-size:18px;">🚀 Export &amp; Publish Your Visual Novel</h2>
+        <h2 style="font-size:18px;" id="lbl-exp-title">🚀 Export &amp; Publish Your Visual Novel</h2>
         <button class="btn" id="btn-close-export">✕ Close</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:4px;">
+      <p style="font-size:13px;color:var(--muted);margin-top:4px;" id="lbl-exp-sub">
         Single-source project exported cleanly to Web/itch.io, Smartphone App (PWA &amp; Android/iOS Capacitor), or Ren'Py 8.x!
       </p>
 
@@ -328,26 +336,26 @@
       <div class="export-grid">
         <div class="exp-box">
           <div>
-            <h3>🌐 HTML5 + Mobile PWA ZIP</h3>
-            <p style="margin-top:6px;">Instant browser play on <strong>itch.io</strong> + offline smartphone <strong>"Add to Home Screen"</strong> app with zero external CDNs.</p>
+            <h3 id="lbl-exp-html-t">🌐 HTML5 + Mobile PWA ZIP</h3>
+            <p style="margin-top:6px;" id="lbl-exp-html-d">Instant browser play on itch.io + offline smartphone app.</p>
           </div>
-          <button class="btn btn-primary" id="btn-exp-html5">⬇ Download HTML5 + PWA (.zip)</button>
+          <button class="btn btn-primary" id="btn-exp-html5">⬇ HTML5 + PWA (.zip)</button>
         </div>
 
         <div class="exp-box">
           <div>
-            <h3>📱 Android &amp; iOS App ZIP</h3>
-            <p style="margin-top:6px;">Complete <strong>Capacitor v8</strong> mobile project + <strong>0-setup GitHub Actions Cloud APK Builder</strong> (builds installable Android <code>.apk</code> in the cloud!).</p>
+            <h3 id="lbl-exp-mob-t">📱 Android &amp; iOS App ZIP</h3>
+            <p style="margin-top:6px;" id="lbl-exp-mob-d">Capacitor v8 mobile project + GitHub Cloud APK Builder!</p>
           </div>
-          <button class="btn btn-primary" id="btn-exp-mobile">⬇ Download Mobile App Project (.zip)</button>
+          <button class="btn btn-primary" id="btn-exp-mobile">⬇ Mobile App (.zip)</button>
         </div>
 
         <div class="exp-box">
           <div>
-            <h3>🐍 Ren'Py (.rpy) Source ZIP</h3>
-            <p style="margin-top:6px;">Clean, human-readable <code>game/script.rpy</code> + asset folder with 100% matching affection, calendar &amp; multi-ending logic.</p>
+            <h3 id="lbl-exp-rpy-t">🐍 Ren'Py (.rpy) Source ZIP</h3>
+            <p style="margin-top:6px;" id="lbl-exp-rpy-d">Clean game/script.rpy + asset folder.</p>
           </div>
-          <button class="btn btn-primary" id="btn-exp-renpy">⬇ Download Ren'Py Project (.zip)</button>
+          <button class="btn btn-primary" id="btn-exp-renpy">⬇ Ren'Py (.zip)</button>
         </div>
       </div>
 
