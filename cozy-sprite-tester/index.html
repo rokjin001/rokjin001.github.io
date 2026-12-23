@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Ren'Py & RPG Maker MZ/MV Sprite Alignment & Face Sheet Tester — Mochi & Ink Studio</title>
+  <meta name="description" content="Free browser tool for indie game devs: test visual novel character expression alignment, onion-skin jitter, dark/light dialogue box contrast, and RPG Maker MZ/MV 576x288 face sheet slicing." />
+  <style>
+    :root {
+      --bg: #fdf7f0; --panel: #ffffff; --border: #e6d5c3; --text: #3e2b22; --muted: #7c6254;
+      --mint: #b6ded0; --pink: #f4b6c2; --accent: #c95d75;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      background: #4e3629; color: #fffaf4; padding: 18px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { font-size: 19px; font-weight: 800; }
+    header p { font-size: 13px; color: #f3dcc4; }
+    .bundle-cta {
+      background: #f6bd60; color: #3e2b22; text-decoration: none; font-weight: 800;
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; white-space: nowrap;
+    }
+    .wrap {
+      max-width: 1120px; margin: 22px auto; padding: 0 18px 48px;
+      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px;
+    }
+    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 6px 20px rgba(62,43,34,0.05);
+    }
+    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px;
+      overflow: hidden; border: 2px solid var(--border); display: flex;
+      align-items: flex-end; justify-content: center; transition: background .2s;
+    }
+    .stage.theme-cozy { background: linear-gradient(180deg, #fff6ec 0%, #f5e2cf 100%); }
+    .stage.theme-dark { background: linear-gradient(180deg, #161f2c 0%, #0f172a 100%); }
+    .stage.theme-forest { background: linear-gradient(180deg, #1d352a 0%, #12211a 100%); }
+    .sprite-layer {
+      position: absolute; bottom: 88px; left: 50%; transform: translateX(-50%);
+      height: 76%; pointer-events: none; transition: opacity .15s;
+    }
+    .ghost-layer { opacity: 0.28; filter: hue-rotate(150deg); display: none; }
+    .prop-layer {
+      position: absolute; right: 24px; bottom: 112px; height: 32%; pointer-events: none;
+    }
+    .guide-line {
+      position: absolute; left: 0; right: 0; bottom: 138px; border-top: 1.5px dashed #38bdf8;
+      pointer-events: none; display: block;
+    }
+    .vn-box {
+      position: relative; z-index: 5; width: 92%; margin-bottom: 14px; padding: 16px 20px;
+      border-radius: 14px; border: 3px solid #6e4e3d; background: rgba(255,251,246,0.96);
+      color: #3e2b22;
+    }
+    .theme-dark .vn-box, .theme-forest .vn-box {
+      background: rgba(15, 23, 42, 0.92); color: #f8fafc; border-color: #94a3b8;
+    }
+    .vn-name {
+      display: inline-block; background: var(--mint); color: #3e2b22; font-weight: 800;
+      font-size: 13px; padding: 3px 12px; border-radius: 999px; border: 2px solid #6e4e3d;
+      margin-bottom: 6px;
+    }
+    .vn-text { font-size: 15px; font-weight: 600; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      background: #fff7ee; color: var(--text); border: 1.5px solid var(--border);
+      padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn.active { background: #6e4e3d; color: #fff; border-color: #6e4e3d; }
+    .drop-zone {
+      margin-top: 14px; border: 2px dashed #c8b29d; border-radius: 12px; padding: 14px;
+      text-align: center; font-size: 13px; color: var(--muted); background: #fffaf4; cursor: pointer;
+    }
+    .pack-box {
+      margin-top: 16px; background: #fff5f7; border: 1.5px solid #f4b6c2; border-radius: 14px; padding: 14px;
+    }
+    .pack-box h3 { font-size: 14px; font-weight: 800; color: #9d314b; margin-bottom: 6px; }
+    .pack-links { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .pack-links a {
+      display: block; text-decoration: none; font-weight: 700; font-size: 13px;
+      padding: 9px 12px; border-radius: 9px; text-align: center;
+    }
+    .lnk-primary { background: #c95d75; color: #fff; }
+    .lnk-secondary { background: #ffffff; color: #3e2b22; border: 1.5px solid #e6d5c3; }
+    .slicer-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .slicer-grid canvas { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #161f2c; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🍡 Cozy VN &amp; RPG Sprite Alignment Tester (100% Free Browser Tool)</h1>
+      <p>Test Ren'Py / Godot / Unity expression jitter, dark-UI alpha edges &amp; RPG Maker MZ/MV 576×288 face sheets — pre-loaded with Mochi the Cozy Cat!</p>
+    </div>
+    <a class="bundle-cta" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off" target="_blank" rel="noopener">Save 30% · Cozy Cat Game Dev Bundle ($6.99) ↗</a>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>Live Visual Novel Dialogue Box Preview (Zero-Jitter Alignment Check)</h2>
+      <div class="stage theme-cozy" id="stage">
+        <div class="guide-line" id="guide"></div>
+        <img id="ghost-img" class="sprite-layer ghost-layer" src="./demo/mochi_01_neutral.png" alt="Onion skin alignment reference" />
+        <img id="sprite-img" class="sprite-layer" src="./demo/mochi_01_neutral.png" alt="Active character sprite" />
+        <img id="prop-img" class="prop-layer" src="./demo/prop_02_latte_and_shortcake.png" alt="Cozy cafe prop" />
+        <div class="vn-box">
+          <div class="vn-name" id="vn-name">Mochi</div>
+          <div class="vn-text" id="vn-text">"Welcome in! Switch my expressions below to check apron-locked zero-jitter alignment!"</div>
+        </div>
+      </div>
+
+      <div class="btn-row" aria-label="Expression switcher">
+        <button class="btn active" onclick="setExpr(0, this)">#01 Neutral</button>
+        <button class="btn" onclick="setExpr(1, this)">#02 Happy Wave</button>
+        <button class="btn" onclick="setExpr(2, this)">#09 Surprised</button>
+        <button class="btn" id="btn-ghost" onclick="toggleGhost()">Onion-Skin Ghost: OFF</button>
+        <button class="btn" id="btn-guide" onclick="toggleGuide()">Alignment Guide: ON</button>
+      </div>
+
+      <div class="btn-row" aria-label="Background contrast test">
+        <button class="btn active" onclick="setTheme('theme-cozy', this)">Cozy Cream BG</button>
+        <button class="btn" onclick="setTheme('theme-dark', this)">Dark Slate Alpha Check</button>
+        <button class="btn" onclick="setTheme('theme-forest', this)">Night Forest BG</button>
+      </div>
+
+      <label class="drop-zone" for="file-input">
+        📂 <strong>Drop or select your own transparent PNG sprites</strong> to test alignment &amp; dark-UI alpha edges locally (100% private in browser)
+        <input id="file-input" type="file" accept="image/png,image/webp" multiple style="display:none" />
+      </label>
+    </section>
+
+    <aside class="card">
+      <h2>RPG Maker MZ/MV 576×288 Face Sheet Slicer</h2>
+      <p style="font-size:13px;color:var(--muted);">Drop any standard <code>576×288</code> (4×2 of <code>144×144</code>) face sheet to verify every tile crop instantly:</p>
+      <label class="drop-zone" for="face-input" style="margin-top:8px;">
+        🧩 Upload a 576×288 RPG Maker Face Sheet PNG
+        <input id="face-input" type="file" accept="image/png" style="display:none" />
+      </label>
+      <div class="slicer-grid" id="slicer-grid"></div>
+
+      <div class="pack-box">
+        <h3>🍡 Like the Pre-Loaded Cozy Cat Sprites?</h3>
+        <p style="font-size:12.5px;color:#5c3d46;">Built by <strong>Mochi &amp; Ink Studio</strong> for Ren'Py, RPG Maker MZ/MV, Godot &amp; Unity. Commercial license included!</p>
+        <div class="pack-links">
+          <a class="lnk-primary" href="https://siamnya001gmailcom.itch.io/cozy-cat-vn-shopkeeper-portraits" target="_blank" rel="noopener">🐱 Mochi Cozy Cat Pack (16 Sprites + 4 Props · Free Demo)</a>
+          <a class="lnk-secondary" href="https://siamnya001gmailcom.itch.io/cozy-rpg-vn-icons-pack" target="_blank" rel="noopener">🍓 FREE 64 Watercolor RPG &amp; VN Icons (256 PNGs · CC0)</a>
+          <a class="lnk-secondary" href="https://siamnya001gmailcom.itch.io/cozy-vn-rpg-ui-kit" target="_blank" rel="noopener">🪟 Cozy VN &amp; RPG 9-Slice UI Kit (3 Themes · 66 PNGs)</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const defaultExprs = [
+      { src: "./demo/mochi_01_neutral.png", line: "\"Welcome in! Switch my expressions below to check apron-locked zero-jitter alignment!\"" },
+      { src: "./demo/mochi_02_happy_wave.png", line: "\"Yay! Notice how my mint apron stays locked on the cyan line while I wave hello!\"" },
+      { src: "./demo/mochi_09_surprised.png", line: "\"Whoa! Switch to Dark Slate BG to verify 100% clean alpha edges with zero white halos!\"" },
+    ];
+    let exprs = [...defaultExprs];
+
+    function setExpr(idx, btn) {
+      const item = exprs[idx];
+      if (!item) return;
+      document.getElementById("sprite-img").src = item.src;
+      document.getElementById("vn-text").textContent = item.line;
+      if (btn) {
+        btn.parentElement.querySelectorAll(".btn").forEach(b => { if (!b.id) b.classList.remove("active"); });
+        btn.classList.add("active");
+      }
+    }
+    function setTheme(cls, btn) {
+      document.getElementById("stage").className = "stage " + cls;
+      btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+    function toggleGhost() {
+      const g = document.getElementById("ghost-img");
+      const on = g.style.display !== "block";
+      g.style.display = on ? "block" : "none";
+      document.getElementById("btn-ghost").textContent = "Onion-Skin Ghost: " + (on ? "ON" : "OFF");
+    }
+    function toggleGuide() {
+      const g = document.getElementById("guide");
+      const on = g.style.display === "none";
+      g.style.display = on ? "block" : "none";
+      document.getElementById("btn-guide").textContent = "Alignment Guide: " + (on ? "ON" : "OFF");
+    }
+    document.getElementById("file-input").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const url = URL.createObjectURL(files[0]);
+      document.getElementById("sprite-img").src = url;
+      document.getElementById("vn-text").textContent = `Testing custom sprite: ${files[0].name}`;
+    });
+    document.getElementById("face-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const grid = document.getElementById("slicer-grid");
+        grid.innerHTML = "";
+        const cw = img.width / 4, ch = img.height / 2;
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) {
+            const cv = document.createElement("canvas");
+            cv.width = 144; cv.height = 144;
+            cv.getContext("2d").drawImage(img, c * cw, r * ch, cw, ch, 0, 0, 144, 144);
+            grid.appendChild(cv);
+          }
+        }
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  </script>
+</body>
+</html>
