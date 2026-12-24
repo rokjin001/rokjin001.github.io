@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Ren'Py & RPG Maker MZ/MV Sprite Alignment & Face Sheet Tester — Mochi & Ink Studio</title>
-  <meta name="description" content="Free browser tool for indie game devs: test visual novel character expression alignment, onion-skin jitter, dark/light dialogue box contrast, and RPG Maker MZ/MV 576x288 face sheet slicing." />
+  <title>Free Ren'Py &amp; RPG Maker MZ/MV Sprite Alignment &amp; 576×288 Face Sheet Builder — Mochi &amp; Ink Studio</title>
+  <meta name="description" content="Free browser tool for indie game devs: test visual novel character expression alignment, onion-skin jitter, dark/light dialogue box contrast, and build/download RPG Maker MZ/MV 576x288 face sheets instantly." />
   <style>
     :root {
       --bg: #fdf7f0; --panel: #ffffff; --border: #e6d5c3; --text: #3e2b22; --muted: #7c6254;
@@ -15,19 +15,30 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.5;
     }
+    .sticky-funnel {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(90deg, #35231a 0%, #4e3629 100%);
+      color: #fffaf4; padding: 8px 20px; font-size: 12.5px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 2px solid #2a1b14;
+    }
+    .sticky-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .sticky-links a {
+      text-decoration: none; font-weight: 800; padding: 5px 11px; border-radius: 8px; font-size: 12px;
+    }
+    .pill-studio { background: #b6ded0; color: #243b31; }
+    .pill-hub { background: rgba(255,255,255,0.14); color: #fffaf4; border: 1px solid rgba(255,255,255,0.25); }
+    .pill-bundle { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; }
+
     header {
-      background: #4e3629; color: #fffaf4; padding: 18px 24px;
+      background: #5a3e30; color: #fffaf4; padding: 16px 24px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    header h1 { font-size: 19px; font-weight: 800; }
+    header h1 { font-size: 18.5px; font-weight: 800; }
     header p { font-size: 13px; color: #f3dcc4; }
-    .bundle-cta {
-      background: #f6bd60; color: #3e2b22; text-decoration: none; font-weight: 800;
-      padding: 9px 16px; border-radius: 10px; font-size: 13px; white-space: nowrap;
-    }
     .wrap {
-      max-width: 1120px; margin: 22px auto; padding: 0 18px 48px;
-      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px;
+      max-width: 1140px; margin: 20px auto; padding: 0 18px 48px;
+      display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 20px;
     }
     @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
     .card {
@@ -72,12 +83,13 @@
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .btn {
       background: #fff7ee; color: var(--text); border: 1.5px solid var(--border);
-      padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .btn.active { background: #6e4e3d; color: #fff; border-color: #6e4e3d; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
     .drop-zone {
-      margin-top: 14px; border: 2px dashed #c8b29d; border-radius: 12px; padding: 14px;
-      text-align: center; font-size: 13px; color: var(--muted); background: #fffaf4; cursor: pointer;
+      margin-top: 14px; border: 2px dashed #c8b29d; border-radius: 12px; padding: 13px;
+      text-align: center; font-size: 13px; color: var(--muted); background: #fffaf4; cursor: pointer; display: block;
     }
     .pack-box {
       margin-top: 16px; background: #fff5f7; border: 1.5px solid #f4b6c2; border-radius: 14px; padding: 14px;
@@ -89,20 +101,36 @@
       padding: 9px 12px; border-radius: 9px; text-align: center;
     }
     .lnk-primary { background: #c95d75; color: #fff; }
+    .lnk-gold { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; font-weight: 900 !important; }
     .lnk-secondary { background: #ffffff; color: #3e2b22; border: 1.5px solid #e6d5c3; }
     .slicer-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
     }
     .slicer-grid canvas { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #161f2c; }
+    .mov-banner {
+      display: none; margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #fef3c7, #fdebf0); border: 2px solid #f59e0b;
+      font-size: 12.5px; animation: popIn .22s ease;
+    }
+    .mov-banner.show { display: block; }
+    @keyframes popIn { from { transform: translateY(4px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   </style>
 </head>
 <body>
+  <nav class="sticky-funnel" aria-label="Mochi & Ink Indie Dev Ecosystem">
+    <span>🍡 <strong>Mochi &amp; Ink Indie VN/RPG Suite:</strong> Pre-loaded sprites are from our commercial Cozy Cat Bundle!</span>
+    <div class="sticky-links">
+      <a class="pill-studio" href="/cozyvn-studio/?utm_source=sprite_tester">🎬 Open CozyVN Studio v2.0 (Free Maker)</a>
+      <a class="pill-hub" href="/mochi-and-ink/?utm_source=sprite_tester">🏡 All Tools &amp; Freebies</a>
+      <a class="pill-bundle" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off?utm_source=sprite_tester" target="_blank" rel="noopener">🎁 Get Cozy Cat Bundle — $6.99 (30% OFF) ↗</a>
+    </div>
+  </nav>
+
   <header>
     <div>
-      <h1>🍡 Cozy VN &amp; RPG Sprite Alignment Tester (100% Free Browser Tool)</h1>
-      <p>Test Ren'Py / Godot / Unity expression jitter, dark-UI alpha edges &amp; RPG Maker MZ/MV 576×288 face sheets — pre-loaded with Mochi the Cozy Cat!</p>
+      <h1>🍡 Cozy VN &amp; RPG Sprite Alignment Tester &amp; 576×288 Face Sheet Builder</h1>
+      <p>Test Ren'Py / Godot / Unity expression jitter, dark-UI alpha edges &amp; auto-pack RPG Maker MZ/MV 576×288 face sheets in 1 click!</p>
     </div>
-    <a class="bundle-cta" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off" target="_blank" rel="noopener">Save 30% · Cozy Cat Game Dev Bundle ($6.99) ↗</a>
   </header>
 
   <main class="wrap">
@@ -134,27 +162,40 @@
       </div>
 
       <label class="drop-zone" for="file-input">
-        📂 <strong>Drop or select your own transparent PNG sprites</strong> to test alignment &amp; dark-UI alpha edges locally (100% private in browser)
+        📂 <strong>Drop or select up to 8 transparent PNG sprites</strong> to test alignment &amp; auto-build a 576×288 RPG Maker Face Sheet (100% private in browser)
         <input id="file-input" type="file" accept="image/png,image/webp" multiple style="display:none" />
       </label>
     </section>
 
     <aside class="card">
-      <h2>RPG Maker MZ/MV 576×288 Face Sheet Slicer</h2>
-      <p style="font-size:13px;color:var(--muted);">Drop any standard <code>576×288</code> (4×2 of <code>144×144</code>) face sheet to verify every tile crop instantly:</p>
-      <label class="drop-zone" for="face-input" style="margin-top:8px;">
-        🧩 Upload a 576×288 RPG Maker Face Sheet PNG
-        <input id="face-input" type="file" accept="image/png" style="display:none" />
-      </label>
+      <h2>RPG Maker MZ/MV 576×288 Face Sheet Builder &amp; Slicer</h2>
+      <p style="font-size:12.5px;color:var(--muted);">Generate a standard <code>576×288</code> (4×2 of <code>144×144</code>) face sheet from loaded sprites or inspect an existing sheet:</p>
+
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-accent" onclick="buildAndDownloadFaceSheet()">⬇ Export 576×288 Face Sheet PNG</button>
+        <label class="btn" for="face-input" style="cursor:pointer;">
+          🧩 Slice Existing 576×288 PNG
+          <input id="face-input" type="file" accept="image/png" style="display:none" />
+        </label>
+      </div>
+
       <div class="slicer-grid" id="slicer-grid"></div>
 
+      <!-- Moment-of-Value Conversion Card -->
+      <div class="mov-banner" id="mov-banner">
+        <strong>✨ 576×288 Face Sheet Ready! Use These Exact Assets in Your Commercial Game:</strong>
+        <p style="margin:4px 0 8px;">Unlock all <strong>16 Mochi expressions + 2 pre-aligned RPG Maker Face Sheets + 66 nine-slice VN/RPG UI frames</strong> in one bundle (30% OFF):</p>
+        <a href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off?utm_source=sprite_tester_export" target="_blank" rel="noopener" style="display:inline-block;background:#c95d75;color:#fff;text-decoration:none;font-weight:800;padding:7px 13px;border-radius:8px;">🎁 Get Cozy Cat Bundle ($6.99 · Save 30%) ↗</a>
+      </div>
+
       <div class="pack-box">
-        <h3>🍡 Like the Pre-Loaded Cozy Cat Sprites?</h3>
-        <p style="font-size:12.5px;color:#5c3d46;">Built by <strong>Mochi &amp; Ink Studio</strong> for Ren'Py, RPG Maker MZ/MV, Godot &amp; Unity. Commercial license included!</p>
+        <h3>🍡 Build &amp; Ship Your Visual Novel Faster</h3>
+        <p style="font-size:12.5px;color:#5c3d46;">Handcrafted watercolor packs &amp; no-code VN engine by <strong>Mochi &amp; Ink Studio</strong> (Commercial license included!):</p>
         <div class="pack-links">
-          <a class="lnk-primary" href="https://siamnya001gmailcom.itch.io/cozy-cat-vn-shopkeeper-portraits" target="_blank" rel="noopener">🐱 Mochi Cozy Cat Pack (16 Sprites + 4 Props · Free Demo)</a>
-          <a class="lnk-secondary" href="https://siamnya001gmailcom.itch.io/cozy-rpg-vn-icons-pack" target="_blank" rel="noopener">🍓 FREE 64 Watercolor RPG &amp; VN Icons (256 PNGs · CC0)</a>
-          <a class="lnk-secondary" href="https://siamnya001gmailcom.itch.io/cozy-vn-rpg-ui-kit" target="_blank" rel="noopener">🪟 Cozy VN &amp; RPG 9-Slice UI Kit (3 Themes · 66 PNGs)</a>
+          <a class="lnk-gold" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off?utm_source=sprite_tester_card" target="_blank" rel="noopener">🎁 Cozy Cat VN + RPG Complete Bundle ($6.99 · 30% OFF)</a>
+          <a class="lnk-primary" href="/cozyvn-studio/?utm_source=sprite_tester_card">🎬 Launch CozyVN Studio v2.0 (Free Web/App/Ren'Py Maker)</a>
+          <a class="lnk-secondary" href="https://siamnya001gmailcom.itch.io/cozy-cat-vn-shopkeeper-portraits?utm_source=sprite_tester_card" target="_blank" rel="noopener">🐱 Mochi Cozy Cat Character Pack ($4.99+ · Free Demo)</a>
+          <a class="lnk-secondary" href="https://siamnya001gmailcom.itch.io/cozy-rpg-vn-icons-pack?utm_source=sprite_tester_card" target="_blank" rel="noopener">🍓 FREE 64 Watercolor RPG &amp; VN Icons (256 PNGs · CC0)</a>
         </div>
       </div>
     </aside>
@@ -195,13 +236,63 @@
       g.style.display = on ? "block" : "none";
       document.getElementById("btn-guide").textContent = "Alignment Guide: " + (on ? "ON" : "OFF");
     }
-    document.getElementById("file-input").addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
+
+    async function renderPreviewTilesFromExprs() {
+      const grid = document.getElementById("slicer-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const cv = document.createElement("canvas");
+        cv.width = 144; cv.height = 144;
+        const ctx = cv.getContext("2d");
+        const item = exprs[i % exprs.length];
+        if (item) {
+          const im = new Image();
+          im.src = item.src;
+          await new Promise(r => { im.onload = r; im.onerror = r; });
+          if (im.naturalWidth) {
+            const cropSize = Math.min(im.naturalWidth, Math.floor(im.naturalHeight * 0.72));
+            const sx = Math.floor((im.naturalWidth - cropSize) / 2);
+            const sy = Math.floor(im.naturalHeight * 0.04);
+            ctx.drawImage(im, sx, sy, cropSize, cropSize, 0, 0, 144, 144);
+          }
+        }
+        grid.appendChild(cv);
+      }
+    }
+
+    async function buildAndDownloadFaceSheet() {
+      await renderPreviewTilesFromExprs();
+      const tiles = document.querySelectorAll("#slicer-grid canvas");
+      const sheet = document.createElement("canvas");
+      sheet.width = 576; sheet.height = 288;
+      const sctx = sheet.getContext("2d");
+      tiles.forEach((tile, i) => {
+        const col = i % 4, row = Math.floor(i / 4);
+        sctx.drawImage(tile, col * 144, row * 144);
+      });
+      sheet.toBlob((blob) => {
+        if (!blob) return;
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = u;
+        a.download = "RPGMaker_MZ_MV_FaceSheet_576x288.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 1500);
+        document.getElementById("mov-banner").classList.add("show");
+      }, "image/png");
+    }
+
+    document.getElementById("file-input").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 8);
       if (!files.length) return;
-      const url = URL.createObjectURL(files[0]);
-      document.getElementById("sprite-img").src = url;
-      document.getElementById("vn-text").textContent = `Testing custom sprite: ${files[0].name}`;
+      exprs = files.map((f) => ({ src: URL.createObjectURL(f), line: `Testing custom sprite: ${f.name}` }));
+      document.getElementById("sprite-img").src = exprs[0].src;
+      document.getElementById("ghost-img").src = exprs[0].src;
+      document.getElementById("vn-text").textContent = exprs[0].line;
+      await renderPreviewTilesFromExprs();
+      document.getElementById("mov-banner").classList.add("show");
     });
+
     document.getElementById("face-input").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -218,9 +309,12 @@
             grid.appendChild(cv);
           }
         }
+        document.getElementById("mov-banner").classList.add("show");
       };
       img.src = URL.createObjectURL(file);
     });
+
+    renderPreviewTilesFromExprs();
   </script>
 </body>
 </html>

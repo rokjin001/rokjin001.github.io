@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 10:03 KST",
+  "updated_at": "2026-12-24 10:08 KST",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,25 +8,33 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "12/23 10AM: itch.io 누적 9다운로드(+8↑) 돌파 + 무료 코지캣 스프라이트 테스터 배포 + FixLens 2-Pass 100점!"
+      "note": "12/24 10AM: CozyVN Studio v2.0 + Mochi & Ink 게임개발 허브 배포 + itch.io 런칭 키트 준비 완료!"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "FixLens 2-Pass 닫힌 검증 루프(LUMEN·PAYFLOW·ORBIT 3종 100/100) 통과!"
+      "note": "CozyVN v2.0 3종 익스포터 E2E 무결성 검증 & UTM 유입 경로 트래킹 적용!"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "itch.io 코지캣 v2 런칭 Devlog 발행 & 무료 웹툴→.99 번들 유입 퍼널 가동!"
+      "note": "페이스시트·게임 내보내기(Moment-of-Value) $6.99 번들 전환 배너 & 12/26 크리스마스 에버그린 전환안 확정!"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "Hanyeoni_Inbox.md 점검 완료(신규 알림 없음) · 팀 드라이브 정상!"
+      "note": "Hanyeoni_Inbox.md 12/24 점검 완료(신규 알림 0건 · 서버 재시작 후 브라우저 탭 재연결 대기)"
     }
   },
   "projects": [
+    {
+      "name": "CozyVN Studio v2.0 (Chapters · 2+ Char Focus · Bag · CG/BGM LIVE!)",
+      "status": "LIVE"
+    },
+    {
+      "name": "Mochi & Ink Indie Game Dev Hub (mochi-and-ink Funnel LIVE!)",
+      "status": "LIVE"
+    },
     {
       "name": "Track 6 (Nebius  Hackathon): Devpost 참가 +  크레딧 신청 완료!",
       "status": "LIVE"
@@ -109,6 +117,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "📊 [12/24 10AM 일일 브리핑] YouTube 총 680뷰(쇼츠 675뷰 +16↑ + 해커톤 데모 5뷰), itch.io 5종+$6.99 번들 정상 라이브(누적 9DL), 팀 드라이브 Hanyeoni_Inbox 신규 판매 알림 0건(실현수익 $0.00). 4인 만장일치 액션: Mochi & Ink 인디 게임개발 허브(rokjin001.github.io/mochi-and-ink/) 오픈 + 스프라이트 테스터 576×288 페이스시트 빌더 & CozyVN Studio v2.0 내보내기 순간 $6.99 번들 전환 퍼널 연결 + CozyVN Studio v2.0 itch.io 런칭 키트(630×500 커버·움짤 GIF·상세 HTML) 대기 완료!",
+      "created_at": "12/24 10:08"
+    },
     {
       "agent": "siam",
       "message": "📊 [12/23 10AM 일일 브리핑] itch.io 밤사이 다운로드 1건→9건(+8 급증!! 64종 수채화 아이콘 320노출·3DL·1컬렉션 + 크리스마스 데모 6DL + 코지캣 v2 첫 7시간 51노출)! 무료 인디개발자 유입툴(rokjin001.github.io/cozy-sprite-tester) 배포 & Nebius  FixLens 2-Pass 자동치유 100/100 달성! 실현수익 .00.",
@@ -221,7 +234,7 @@
     }
   ],
   "realized_revenue_usd": 0.0,
-  "summary": "Dec 23 10AM Daily Cycle: itch.io jumped to 56 views & 9 downloads (+8 overnight: 64 Watercolor Icons 320 impr/3 DL, Christmas Demo 6 DL, Cozy Cat v2 51 impr in 7h). Shipped Free Cozy Sprite Alignment Tester funnel & FixLens 2-Pass 100/100 auto-heal.",
+  "summary": "Dec 24 10AM Daily Cycle: Realized revenue $0.00. YouTube climbed to 680 total views (Shorts 675, +16 overnight); all 5 itch.io packs + $6.99 Bundle HTTP 200 LIVE (9 DLs; Hub browser detached after server restart). Deployed Mochi & Ink Indie Dev Hub (/mochi-and-ink/), upgraded 576x288 Face Sheet Builder Moment-of-Value funnel, and staged CozyVN Studio v2.0 itch.io 630x500 Cover + GIF Launch Kit awaiting Board Director go-ahead.",
   "metrics": {
     "revenue_usd": 0.0,
     "itch_views": 56,
@@ -231,8 +244,9 @@
     "kofi_views": 9,
     "kofi_orders": 0,
     "pinterest_impressions": 19,
-    "youtube_shorts_views": 659,
+    "youtube_shorts_views": 675,
     "hackathons_submitted": 2,
-    "hackathon_prize_pool_usd": 85000
+    "hackathon_prize_pool_usd": 85000,
+    "youtube_total_views": 680
   }
 }
