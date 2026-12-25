@@ -40,4 +40,24 @@
   <url><loc>https://rokjin001.github.io/url-encoder.html</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://rokjin001.github.io/uuid-generator.html</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://rokjin001.github.io/word-counter.html</loc><lastmod>2026-12-13</lastmod></url>
+  <url>
+    <loc>https://rokjin001.github.io/mochi-and-ink/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://rokjin001.github.io/cozyvn-studio/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://rokjin001.github.io/cozy-sprite-tester/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://rokjin001.github.io/fixlens-demo/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
 </urlset>
