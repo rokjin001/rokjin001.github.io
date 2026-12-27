@@ -146,6 +146,13 @@ footer a { color:var(--cyan); text-decoration:none; margin:0 10px; font-weight:6
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2258730597118874" crossorigin="anonymous"></script>
 </head>
 <body>
+<div id="mi-bridge-bar" style="background:linear-gradient(90deg,#2c1d27,#1e1b38);color:#fdf2f8;padding:5px 14px;min-height:36px;font-size:12px;border-bottom:1px solid rgba(244,114,182,0.3);display:flex;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;">
+  <span style="font-weight:700;">🎮 Building an indie game or app?</span>
+  <a data-bridge-link="1" href="./mochi-and-ink/?utm_source=mockupstudio&amp;utm_medium=banner&amp;utm_campaign=cozybundle" style="background:#fde68a;color:#422006;text-decoration:none;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;">🍡 Free CozyVN Maker &amp; Assets → $6.99 Bundle (-30%)</a>
+  <a data-bridge-link="2" href="./adhd-daily-reset/?utm_source=mockupstudio&amp;utm_medium=banner&amp;utm_campaign=planner2027" style="color:#fbcfe8;text-decoration:underline;font-weight:700;white-space:nowrap;">🐱 2027 5-Min ADHD Reset ($7+ Planner)</a>
+  <button type="button" id="mi-bridge-close" aria-label="Dismiss banner" onclick="this.parentElement.style.display='none';try{sessionStorage.setItem('mi_bar_off','1')}catch(e){}" style="background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:13px;font-weight:800;padding:0 4px;">✕</button>
+</div>
+<script>try{if(sessionStorage.getItem('mi_bar_off')==='1')document.getElementById('mi-bridge-bar').style.display='none';}catch(e){}</script>
 <nav>
   <div class="nav-in">
     <a class="brand" href="./"><img src="./assets/brand-icon.png" alt="Logo" /><span id="brandText">UtilBox</span></a>
