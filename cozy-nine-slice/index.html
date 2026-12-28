@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free 9-Slice VN &amp; RPG UI Margin Slicer (Ren'Py Frame, Godot 4 NinePatchRect &amp; CSS) — Mochi &amp; Ink Studio</title>
+  <meta name="description" content="Free browser 9-slice margin inspector & live resizable dialogue box tester for visual novel and RPG devs. Export exact Ren'Py Frame(L,T,R,B), Godot 4 NinePatchRect, and CSS border-image (T R B L) snippets in 1 click." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Cozy 9-Slice VN & RPG UI Margin Slicer & Code Generator",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, Windows, macOS, Linux",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Interactive 9-slice border margin visualizer and live resizable dialogue box tester exporting Ren'Py Frame(), Godot 4 NinePatchRect, and CSS border-image code."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --panel: #ffffff;
+      --panel-alt: #faf1e8;
+      --border: #e6d3c1;
+      --text: #3b281e;
+      --muted: #7e6354;
+      --rose: #c95d75;
+      --rose-soft: #fdebf0;
+      --mint: #b6ded0;
+      --gold: #f6bd60;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .sticky-funnel {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(90deg, #35231a 0%, #4e3629 100%);
+      color: #fffaf4; padding: 8px 18px; font-size: 12.5px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px;
+      border-bottom: 2px solid #2a1b14;
+    }
+    .sticky-links { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .sticky-links a {
+      text-decoration: none; font-weight: 800; padding: 5px 10px; border-radius: 8px; font-size: 12px;
+    }
+    .pill-studio { background: var(--mint); color: #1f3b30; }
+    .pill-hub { background: rgba(255,255,255,0.14); color: #fffaf4; border: 1px solid rgba(255,255,255,0.25); }
+    .pill-bundle { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; }
+
+    header {
+      background: #5a3e30; color: #fffaf4; padding: 15px 22px;
+    }
+    header h1 { font-size: 18.5px; font-weight: 900; }
+    header p { font-size: 13px; color: #f3dcc4; margin-top: 2px; }
+
+    .wrap {
+      max-width: 1180px; margin: 18px auto 48px; padding: 0 16px;
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 920px) { .wrap { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 6px 20px rgba(59, 40, 30, 0.05); min-width: 0;
+    }
+    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .btn {
+      background: var(--panel-alt); color: var(--text); border: 1.5px solid var(--border);
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn.active { background: #5a3e30; color: #fff; border-color: #5a3e30; }
+
+    /* Source 9-Slice Guide Canvas */
+    .source-stage {
+      position: relative; width: 100%; background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 18px 18px;
+      border-radius: 12px; border: 2px solid var(--border); padding: 14px;
+      display: flex; align-items: center; justify-content: center; min-height: 170px; overflow: hidden;
+    }
+    .img-guide-box { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+    .img-guide-box img { display: block; max-width: 100%; max-height: 210px; width: auto; height: auto; }
+    .g-line { position: absolute; pointer-events: none; }
+    .g-v { top: 0; bottom: 0; border-left: 2px dashed #38bdf8; }
+    .g-h { left: 0; right: 0; border-top: 2px dashed #fb7185; }
+
+    .margin-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+    }
+    @media (max-width: 520px) { .margin-grid { grid-template-columns: repeat(2, 1fr); } }
+    .m-field {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    }
+    .m-field label { font-size: 11px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
+    .m-field input[type="number"] {
+      width: 100%; margin-top: 4px; padding: 5px 7px; border-radius: 7px; border: 1.5px solid var(--border);
+      font-size: 13px; font-weight: 800; color: var(--text); background: #fff;
+    }
+
+    /* Live Resizable 9-Slice VN Preview */
+    .live-arena {
+      margin-top: 14px; background: linear-gradient(180deg, #271c24 0%, #161826 100%);
+      border-radius: 14px; padding: 16px; min-height: 250px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      position: relative; overflow: hidden;
+    }
+    .mochi-preview {
+      height: 128px; object-fit: contain; pointer-events: none; margin-bottom: -10px; z-index: 1;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.35));
+    }
+    .nine-box {
+      position: relative; z-index: 2;
+      border-style: solid;
+      border-image-repeat: stretch;
+      display: flex; align-items: center; justify-content: center;
+      color: #3b281e; font-size: 13.5px; font-weight: 700; text-align: left;
+      transition: width .08s, height .08s;
+      max-width: 100%;
+    }
+    .nine-box.dark-text { color: #fdf2f8; }
+
+    .size-sliders {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+    }
+    @media (max-width: 520px) { .size-sliders { grid-template-columns: 1fr; } }
+    .size-sliders label { font-size: 12px; font-weight: 800; color: var(--muted); display: block; }
+    .size-sliders input[type="range"] { width: 100%; accent-color: var(--rose); margin-top: 4px; }
+
+    .drop-zone {
+      margin-top: 12px; border: 2px dashed #cbb39e; border-radius: 11px; padding: 11px;
+      text-align: center; font-size: 12.5px; color: var(--muted); background: #fffbf6; cursor: pointer; display: block;
+    }
+
+    /* Engine Code Output Blocks */
+    .code-section { display: flex; flex-direction: column; gap: 11px; }
+    .code-card {
+      background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 12px 13px; border: 1px solid #334155;
+    }
+    .code-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px;
+    }
+    .code-head strong { font-size: 12px; color: #7dd3fc; }
+    .copy-btn {
+      background: #c95d75; color: #fff; border: none; border-radius: 7px;
+      padding: 5px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .copy-btn.copied { background: #059669; }
+    pre.snippet {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11.5px; line-height: 1.48; overflow-x: auto; white-space: pre; color: #f1f5f9;
+    }
+
+    /* Moment-of-Value Offer Card */
+    .mov-offer {
+      display: none; margin-top: 14px; padding: 14px 15px; border-radius: 14px;
+      background: linear-gradient(135deg, #fef3c7, #fdebf0); border: 2px solid #f59e0b;
+      font-size: 12.5px;
+    }
+    .mov-offer.show { display: block; }
+    .offer-btns { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .offer-btns a {
+      text-decoration: none; text-align: center; font-weight: 800; font-size: 12.5px;
+      padding: 9px 12px; border-radius: 9px; display: block;
+    }
+    .cta-gold { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; font-weight: 900 !important; }
+    .cta-rose { background: var(--rose); color: #fff; }
+    .cta-white { background: #ffffff; color: var(--text); border: 1.5px solid var(--border); }
+  </style>
+</head>
+<body>
+  <nav class="sticky-funnel" aria-label="Mochi & Ink Indie Dev Suite">
+    <span>🪟 <strong>Cozy 9-Slice UI Slicer:</strong> Pre-loaded with authentic frames from our 66-PNG Cozy VN &amp; RPG UI Kit!</span>
+    <div class="sticky-links">
+      <a class="pill-studio" href="/cozyvn-studio/?utm_source=cozy9slice">🎬 CozyVN Studio v2.0</a>
+      <a class="pill-hub" href="/cozy-sprite-tester/?utm_source=cozy9slice">🧩 Sprite &amp; Face Sheet Tool</a>
+      <a class="pill-hub" href="/mochi-and-ink/?utm_source=cozy9slice">🏡 Dev Hub</a>
+      <a class="pill-bundle" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off?utm_source=cozy9slice" target="_blank" rel="noopener">🎁 $6.99 Bundle (30% OFF) ↗</a>
+    </div>
+  </nav>
+
+  <header>
+    <h1>🪟 Free 9-Slice VN &amp; RPG UI Slicer — Ren'Py <code>Frame()</code>, Godot 4 &amp; CSS Generator</h1>
+    <p>Inspect Left/Top/Right/Bottom margins visually, stretch-test corners without distortion, and copy bug-free <code>L,T,R,B</code> (Ren'Py/Godot) &amp; <code>T R B L</code> (CSS) snippets!</p>
+  </header>
+
+  <main class="wrap">
+    <!-- Left: Interactive 9-Slice Margin Visualizer & Stretch Tester -->
+    <section class="card">
+      <h2>
+        <span>1. Select Theme Preset &amp; UI Component</span>
+        <span style="font-size:11.5px;color:var(--muted);" id="img-dim-label">1600×260 px</span>
+      </h2>
+
+      <div class="btn-row" id="theme-btns">
+        <button type="button" class="btn active" data-theme="Latte_Cream">☕ Latte Cream</button>
+        <button type="button" class="btn" data-theme="Matcha_Cottage">🍵 Matcha Cottage</button>
+        <button type="button" class="btn" data-theme="Midnight_Sakura">🌙 Midnight Sakura</button>
+      </div>
+
+      <div class="btn-row" id="comp-btns">
+        <button type="button" class="btn active" data-comp="dialogue_box.png">💬 Dialogue Box (40px)</button>
+        <button type="button" class="btn" data-comp="choice_normal.png">🔀 Choice Button (24px)</button>
+        <button type="button" class="btn" data-comp="panel_window.png">🪟 Modal Panel (40px)</button>
+        <button type="button" class="btn" data-comp="nameplate.png">🏷️ Nameplate (24px)</button>
+      </div>
+
+      <div class="source-stage">
+        <div class="img-guide-box" id="guide-wrap">
+          <img id="src-img" src="./assets/Latte_Cream/dialogue_box.png" alt="9-slice source UI texture" />
+          <div class="g-line g-v" id="gl-left"></div>
+          <div class="g-line g-v" id="gl-right"></div>
+          <div class="g-line g-h" id="gl-top"></div>
+          <div class="g-line g-h" id="gl-bottom"></div>
+        </div>
+      </div>
+
+      <div class="margin-grid">
+        <div class="m-field">
+          <label for="m-left">LEFT (L) <span style="color:#0284c7;">px</span></label>
+          <input type="number" id="m-left" min="0" max="300" value="40" />
+        </div>
+        <div class="m-field">
+          <label for="m-top">TOP (T) <span style="color:#e11d48;">px</span></label>
+          <input type="number" id="m-top" min="0" max="300" value="40" />
+        </div>
+        <div class="m-field">
+          <label for="m-right">RIGHT (R) <span style="color:#0284c7;">px</span></label>
+          <input type="number" id="m-right" min="0" max="300" value="40" />
+        </div>
+        <div class="m-field">
+          <label for="m-bottom">BOTTOM (B) <span style="color:#e11d48;">px</span></label>
+          <input type="number" id="m-bottom" min="0" max="300" value="40" />
+        </div>
+      </div>
+
+      <div class="live-arena">
+        <img class="mochi-preview" src="./assets/mochi_sample.png" alt="Mochi Cozy Cat Preview" />
+        <div class="nine-box" id="nine-box">
+          "Resize width &amp; height below — notice how all 4 rounded corners stay razor-sharp with zero stretching!"
+        </div>
+      </div>
+
+      <div class="size-sliders">
+        <label>Live Test Width: <span id="lbl-w">460</span>px
+          <input type="range" id="sl-w" min="180" max="540" value="460" />
+        </label>
+        <label>Live Test Height: <span id="lbl-h">116</span>px
+          <input type="range" id="sl-h" min="54" max="220" value="116" />
+        </label>
+      </div>
+
+      <label class="drop-zone" for="custom-png">
+        📂 <strong>Or drop your own PNG UI frame</strong> to find its exact 9-slice margins locally (100% private in browser)
+        <input type="file" id="custom-png" accept="image/png,image/webp" style="display:none" />
+      </label>
+    </section>
+
+    <!-- Right: Bug-Free Copyable Engine Code & Moment-of-Value Bundle Offer -->
+    <aside class="card">
+      <h2>
+        <span>2. Copy Ready-to-Paste Engine Code</span>
+        <span style="font-size:11px;color:var(--rose);font-weight:800;">Auto-converts L,T,R,B ↔ CSS T,R,B,L!</span>
+      </h2>
+
+      <div class="code-section">
+        <div class="code-card">
+          <div class="code-head">
+            <strong>🐍 Ren'Py 8.x — <code>Frame(image, left, top, right, bottom)</code></strong>
+            <button type="button" class="copy-btn" data-copy="renpy" id="btn-copy-renpy">📋 Copy Ren'Py</button>
+          </div>
+          <pre class="snippet" id="code-renpy"></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <strong>🤖 Godot 4.x — <code>NinePatchRect</code> Inspector / Scene Properties</strong>
+            <button type="button" class="copy-btn" data-copy="godot" id="btn-copy-godot">📋 Copy Godot 4</button>
+          </div>
+          <pre class="snippet" id="code-godot"></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <strong>🌐 Web / HTML5 VN — CSS <code>border-image</code> (Clockwise T R B L!)</strong>
+            <button type="button" class="copy-btn" data-copy="css" id="btn-copy-css">📋 Copy CSS</button>
+          </div>
+          <pre class="snippet" id="code-css"></pre>
+        </div>
+      </div>
+
+      <!-- Moment-of-Value Offer (Revealed immediately on first Copy!) -->
+      <div class="mov-offer" id="mov-offer">
+        <strong>✨ Snippet Copied! Need All 66 Nine-Slice UI Frames + 16 Mochi Sprites?</strong>
+        <p style="margin-top:4px;color:#4a2b33;">
+          Use these exact commercial-ready UI frames (3 complete themes: <em>Latte Cream, Matcha Cottage &amp; Midnight Sakura</em> — dialogue boxes, choice states, save slots, sliders &amp; `9slice_margins.json`) in your game:
+        </p>
+        <div class="offer-btns">
+          <a class="cta-gold" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off?utm_source=cozy9slice" target="_blank" rel="noopener">🎁 Get Cozy Cat Complete Bundle (UI Kit + 16 Sprites) — $6.99 (-30%) ↗</a>
+          <a class="cta-rose" href="https://siamnya001gmailcom.itch.io/cozy-vn-rpg-ui-kit?utm_source=cozy9slice" target="_blank" rel="noopener">🪟 Get Cozy VN &amp; RPG 66-PNG UI Kit Standalone ($5+ · Free Demo) ↗</a>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding:13px 14px;border-radius:13px;background:#fff7f9;border:1.5px solid #f4b6c2;">
+        <strong style="font-size:13px;color:#9d174d;display:block;margin-bottom:5px;">🍡 More Free &amp; Commercial Tools by Mochi &amp; Ink Studio</strong>
+        <div class="offer-btns">
+          <a class="cta-gold" href="https://itch.io/s/246117/cozy-cat-vn-rpg-complete-game-dev-bundle-30-off?utm_source=cozy9slice_card" target="_blank" rel="noopener">🎁 Save 30% · Cozy Cat VN + RPG Complete Bundle ($6.99) ↗</a>
+          <a class="cta-white" href="https://siamnya001gmailcom.itch.io/cozy-vn-rpg-ui-kit?utm_source=cozy9slice_card" target="_blank" rel="noopener">🪟 Cozy VN &amp; RPG UI Kit — 3 Themes, 66 PNGs ($5+ &amp; Free Demo) ↗</a>
+          <a class="cta-white" href="/cozyvn-studio/?utm_source=cozy9slice_card">🎬 Build a Complete VN in Browser — CozyVN Studio v2.0 (Free)</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // Exact margins from Itch_Product_01_Cozy_VN_RPG_UI_Kit/9slice_margins.json
+    const OFFICIAL_MARGINS = {
+      "dialogue_box.png": { size: [1600, 260], ltrb: [40, 40, 40, 40], testW: 460, testH: 116 },
+      "choice_normal.png": { size: [800, 96], ltrb: [24, 24, 24, 24], testW: 410, testH: 64 },
+      "panel_window.png": { size: [800, 600], ltrb: [40, 40, 40, 40], testW: 380, testH: 180 },
+      "nameplate.png": { size: [360, 80], ltrb: [24, 24, 24, 24], testW: 220, testH: 58 },
+    };
+
+    let curTheme = "Latte_Cream";
+    let curComp = "dialogue_box.png";
+    let curSrcUrl = `./assets/${curTheme}/${curComp}`;
+    let curFilename = `gui/${curTheme}/${curComp}`;
+    let natW = 1600, natH = 260;
+
+    const srcImg = document.getElementById("src-img");
+
+    function getMargins() {
+      return {
+        L: Math.max(0, Number(document.getElementById("m-left").value) || 0),
+        T: Math.max(0, Number(document.getElementById("m-top").value) || 0),
+        R: Math.max(0, Number(document.getElementById("m-right").value) || 0),
+        B: Math.max(0, Number(document.getElementById("m-bottom").value) || 0),
+      };
+    }
+
+    function updateAll() {
+      const { L, T, R, B } = getMargins();
+      const w = Number(document.getElementById("sl-w").value);
+      const h = Number(document.getElementById("sl-h").value);
+      document.getElementById("lbl-w").textContent = w;
+      document.getElementById("lbl-h").textContent = h;
+      document.getElementById("img-dim-label").textContent = `${natW}×${natH} px`;
+
+      // Position guide lines as % of natural image dimensions
+      document.getElementById("gl-left").style.left = `${Math.min(100, (L / Math.max(1, natW)) * 100)}%`;
+      document.getElementById("gl-right").style.left = `${Math.max(0, 100 - (R / Math.max(1, natW)) * 100)}%`;
+      document.getElementById("gl-top").style.top = `${Math.min(100, (T / Math.max(1, natH)) * 100)}%`;
+      document.getElementById("gl-bottom").style.top = `${Math.max(0, 100 - (B / Math.max(1, natH)) * 100)}%`;
+
+      // Apply live CSS 9-slice (NOTE: CSS border-width & border-image-slice take T R B L clockwise!)
+      const box = document.getElementById("nine-box");
+      box.style.width = `${w}px`;
+      box.style.height = `${h}px`;
+      box.style.borderWidth = `${T}px ${R}px ${B}px ${L}px`;
+      box.style.borderImageSource = `url("${curSrcUrl}")`;
+      box.style.borderImageSlice = `${T} ${R} ${B} ${L} fill`;
+      box.style.padding = "4px 10px";
+      box.classList.toggle("dark-text", curTheme === "Midnight_Sakura");
+
+      // 1. Ren'Py Frame(image, left, top, right, bottom) -> L, T, R, B
+      document.getElementById("code-renpy").textContent =
+        `# Ren'Py 8.x (gui.rpy / screens.rpy) — Order: Left, Top, Right, Bottom\n` +
+        `style window:\n` +
+        `    background Frame("${curFilename}", ${L}, ${T}, ${R}, ${B}, tile=False)\n` +
+        `    padding (${L + 8}, ${T + 6}, ${R + 8}, ${B + 6})`;
+
+      // 2. Godot 4 NinePatchRect -> patch_margin_*
+      document.getElementById("code-godot").textContent =
+        `# Godot 4.x NinePatchRect (.tscn / GDScript)\n` +
+        `texture = preload("res://${curFilename}")\n` +
+        `patch_margin_left = ${L}\n` +
+        `patch_margin_top = ${T}\n` +
+        `patch_margin_right = ${R}\n` +
+        `patch_margin_bottom = ${B}`;
+
+      // 3. CSS border-image -> Clockwise T R B L!
+      document.getElementById("code-css").textContent =
+        `/* CSS 9-Slice — Clockwise Order: Top Right Bottom Left (T R B L) */\n` +
+        `.vn-dialogue-box {\n` +
+        `  border-style: solid;\n` +
+        `  border-width: ${T}px ${R}px ${B}px ${L}px;\n` +
+        `  border-image: url("${curFilename}") ${T} ${R} ${B} ${L} fill stretch;\n` +
+        `}`;
+    }
+
+    function loadPreset(theme, comp) {
+      curTheme = theme;
+      curComp = comp;
+      curSrcUrl = `./assets/${theme}/${comp}`;
+      curFilename = `gui/${theme}/${comp}`;
+      const spec = OFFICIAL_MARGINS[comp] || OFFICIAL_MARGINS["dialogue_box.png"];
+      natW = spec.size[0];
+      natH = spec.size[1];
+      document.getElementById("m-left").value = spec.ltrb[0];
+      document.getElementById("m-top").value = spec.ltrb[1];
+      document.getElementById("m-right").value = spec.ltrb[2];
+      document.getElementById("m-bottom").value = spec.ltrb[3];
+      document.getElementById("sl-w").value = spec.testW;
+      document.getElementById("sl-h").value = spec.testH;
+      srcImg.src = curSrcUrl;
+
+      document.querySelectorAll("#theme-btns .btn").forEach((b) => b.classList.toggle("active", b.dataset.theme === theme));
+      document.querySelectorAll("#comp-btns .btn").forEach((b) => b.classList.toggle("active", b.dataset.comp === comp));
+      updateAll();
+    }
+
+    srcImg.addEventListener("load", () => {
+      if (srcImg.naturalWidth) {
+        natW = srcImg.naturalWidth;
+        natH = srcImg.naturalHeight;
+        updateAll();
+      }
+    });
+
+    document.querySelectorAll("#theme-btns .btn").forEach((b) => {
+      b.onclick = () => loadPreset(b.dataset.theme, curComp);
+    });
+    document.querySelectorAll("#comp-btns .btn").forEach((b) => {
+      b.onclick = () => loadPreset(curTheme, b.dataset.comp);
+    });
+
+    ["m-left", "m-top", "m-right", "m-bottom", "sl-w", "sl-h"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateAll);
+    });
+
+    document.getElementById("custom-png").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      curSrcUrl = URL.createObjectURL(f);
+      curFilename = `gui/custom/${f.name}`;
+      srcImg.src = curSrcUrl;
+    });
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.onclick = async () => {
+        const kind = btn.dataset.copy;
+        const txt = document.getElementById(`code-${kind}`).textContent;
+        window.__lastCopied9Slice = txt;
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        window.__lastCopied9Slice = txt;
+        const orig = btn.textContent;
+        btn.classList.add("copied");
+        btn.textContent = "✓ Copied!";
+        document.getElementById("mov-offer").classList.add("show");
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = orig;
+        }, 1500);
+      };
+    });
+
+    loadPreset("Latte_Cream", "dialogue_box.png");
+  </script>
+</body>
+</html>
