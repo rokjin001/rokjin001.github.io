@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free 5-Minute ADHD Daily Reset &amp; 2027 Gentle New Year Card Builder — Mochi &amp; Ink Studio</title>
-  <meta name="description" content="Overwhelmed by 500-page 2027 planners? Reset your ADHD brain in 5 minutes: pick your Spoon Battery, 1 Main Tiny Win, 3 Gentle Tasks & Dopamine Reward, and export a cute Cozy Cat PNG card for free." />
+  <title>Free 2027 Gentle New Year Word &amp; 5-Minute ADHD Daily Reset Card Builder (12 Cozy Cats) — Mochi &amp; Ink Studio</title>
+  <meta name="description" content="Overwhelmed by 500-page 2027 planners? Pick your 2027 Gentle Word, 3 low-pressure wishes & any of 12 seasonal Mochi Cozy Cats — or build a 5-Minute ADHD Daily Reset card — and export a 1080x1350 GoodNotes/Wallpaper PNG free!" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "5-Minute ADHD Daily Reset & Dopamine Menu Card Builder",
+    "name": "2027 Gentle New Year & 5-Minute ADHD Daily Reset Card Builder",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Web, iOS, iPadOS, Android, Windows, macOS",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Free zero-guilt 5-minute daily reset builder for ADHD & low-spoon days with 1-click printable/GoodNotes PNG export."
+    "description": "Free zero-guilt 2027 Gentle New Year Intention & 5-Minute ADHD Daily Reset builder featuring 12 seasonal Mochi Cozy Cat stickers and 1-click 1080x1350 PNG export."
   }
   </script>
   <style>
@@ -35,39 +35,42 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.48;
       overflow-x: hidden;
     }
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       background: #4a3327;
       color: #fffaf4;
-      padding: 10px 18px;
+      padding: 9px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px 12px;
+      gap: 8px 10px;
       border-bottom: 2px solid #322118;
     }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 14.5px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; }
     .brand-pill {
       background: linear-gradient(135deg, #f497b6, #c95d75);
-      color: #fff; font-size: 11.5px; padding: 4px 10px; border-radius: 99px;
+      color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 99px; white-space: nowrap;
     }
-    .top-links { display: flex; gap: 7px; flex-wrap: wrap; }
+    .top-links { display: flex; gap: 6px; flex-wrap: wrap; }
     .top-links a {
-      text-decoration: none; font-weight: 800; font-size: 12px; padding: 6px 11px; border-radius: 8px;
+      text-decoration: none; font-weight: 800; font-size: 11.5px; padding: 6px 10px; border-radius: 8px;
     }
-    .btn-planner-top { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; }
+    .btn-planner-top { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; font-weight: 900 !important; }
     .btn-pdf-top { background: rgba(255,255,255,0.14); color: #fffaf4; border: 1px solid rgba(255,255,255,0.25); }
 
     .container {
-      max-width: 1080px;
-      margin: 20px auto 44px;
-      padding: 0 16px;
+      max-width: 1120px;
+      margin: 18px auto 44px;
+      padding: 0 14px;
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 22px;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
       align-items: start;
     }
     @media (max-width: 880px) {
@@ -78,23 +81,86 @@
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px;
       box-shadow: 0 8px 24px rgba(61, 43, 34, 0.05);
       min-width: 0;
     }
+
+    /* Mode Switcher Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--cream);
+      padding: 5px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .mode-btn.active {
+      background: var(--rose);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(201, 93, 117, 0.25);
+    }
+
     .eyebrow {
       display: inline-block; background: var(--rose-soft); color: var(--rose);
-      font-weight: 800; font-size: 11.5px; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px;
+      font-weight: 800; font-size: 11px; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px;
     }
-    h1 { font-size: 22px; font-weight: 900; line-height: 1.26; margin-bottom: 6px; }
-    .lead { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+    h1 { font-size: 20.5px; font-weight: 900; line-height: 1.25; margin-bottom: 6px; }
+    .lead { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 
-    .field-block { margin-bottom: 15px; }
+    .field-block { margin-bottom: 14px; }
     .field-label {
       font-size: 12.5px; font-weight: 800; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
     }
     .field-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* 12-Month Seasonal Mochi Cat Sticker Picker */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .cat-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .cat-tile {
+      background: #fffcf8;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 5px 3px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform .12s, border-color .12s, background .12s;
+    }
+    .cat-tile:hover { transform: translateY(-1px); border-color: #dfa2b5; }
+    .cat-tile.active {
+      border: 2px solid var(--rose);
+      background: var(--rose-soft);
+      box-shadow: 0 3px 10px rgba(201, 93, 117, 0.16);
+    }
+    .cat-tile img {
+      width: 44px; height: 44px; object-fit: contain; display: block;
+    }
+    .cat-tile span {
+      font-size: 10px; font-weight: 800; color: var(--text); white-space: nowrap;
+    }
 
     /* 5-Segment Spoon / Energy Battery */
     .spoon-row {
@@ -106,22 +172,15 @@
       background: #fdf9f4;
       border: 1.5px solid var(--border);
       border-radius: 11px;
-      padding: 8px 4px;
+      padding: 7px 3px;
       text-align: center;
       cursor: pointer;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--muted);
-      transition: all .14s ease;
     }
-    .spoon-btn.filled {
-      background: #e3f5ee;
-      border-color: #6ab69c;
-      color: var(--mint-dark);
-    }
-    .spoon-btn.active-level {
-      box-shadow: 0 0 0 2px #6ab69c;
-    }
+    .spoon-btn.filled { background: #e3f5ee; border-color: #6ab69c; color: var(--mint-dark); }
+    .spoon-btn.active-level { box-shadow: 0 0 0 2px #6ab69c; }
     .spoon-msg {
       margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--mint-dark);
       background: #eef8f4; padding: 7px 10px; border-radius: 9px;
@@ -129,49 +188,43 @@
 
     .text-inp {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1.5px solid var(--border);
-      border-radius: 11px;
-      font-size: 13.5px;
+      border-radius: 10px;
+      font-size: 13px;
       color: var(--text);
       background: #fffdfb;
       font-family: inherit;
     }
     .text-inp:focus { outline: none; border-color: var(--rose); background: #fff; }
 
-    .task-row {
-      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-    }
-    .task-chk {
-      width: 22px; height: 22px; accent-color: var(--rose); cursor: pointer; flex-shrink: 0;
-    }
+    .task-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+    .task-chk { width: 21px; height: 21px; accent-color: var(--rose); cursor: pointer; flex-shrink: 0; }
 
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
     .chip {
       background: var(--cream); border: 1.5px solid var(--border); color: var(--text);
-      padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .chip:hover, .chip.active { background: var(--rose-soft); border-color: var(--rose); color: #8c2742; }
 
-    .action-bar {
-      display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px;
-    }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .btn-export {
-      flex: 1; min-width: 200px;
+      flex: 1; min-width: 190px;
       background: linear-gradient(135deg, #d8647e, #b94662);
       color: #fff; border: none; border-radius: 12px;
-      padding: 12px 16px; font-size: 14px; font-weight: 900; cursor: pointer;
+      padding: 11px 15px; font-size: 13.5px; font-weight: 900; cursor: pointer;
       box-shadow: 0 6px 16px rgba(201, 93, 117, 0.25);
     }
     .btn-clear {
       background: var(--cream); color: var(--text); border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      border-radius: 12px; padding: 11px 13px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* Live Card Preview & Moment-of-Value Offer */
-    .preview-wrap {
-      display: flex; flex-direction: column; gap: 14px;
-    }
+    .hidden { display: none !important; }
+
+    /* Right Live Card Preview & Above/Post-Export Planner Funnel */
+    .preview-wrap { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .canvas-frame {
       background: #f5ebe0; border: 1.5px solid var(--border); border-radius: 16px;
       padding: 10px; display: flex; justify-content: center;
@@ -190,18 +243,18 @@
     }
     .offer-card.highlight {
       border-color: #f59e0b;
-      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 12px 28px rgba(61, 43, 34, 0.12);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2), 0 12px 28px rgba(61, 43, 34, 0.12);
     }
     .offer-badge {
       display: inline-block; background: #fef3c7; color: #b45309;
       font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px; margin-bottom: 6px;
     }
-    .offer-card h2 { font-size: 15.5px; font-weight: 900; margin-bottom: 5px; }
-    .offer-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 11px; }
-    .cta-stack { display: flex; flex-direction: column; gap: 8px; }
+    .offer-card h2 { font-size: 15px; font-weight: 900; margin-bottom: 5px; }
+    .offer-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .cta-stack { display: flex; flex-direction: column; gap: 7px; }
     .cta-stack a {
-      text-decoration: none; text-align: center; font-weight: 800; font-size: 13px;
-      padding: 10px 14px; border-radius: 10px; display: block;
+      text-decoration: none; text-align: center; font-weight: 800; font-size: 12.5px;
+      padding: 10px 13px; border-radius: 10px; display: block;
     }
     .cta-itch { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; font-weight: 900 !important; }
     .cta-kofi { background: var(--rose); color: #fff; }
@@ -211,98 +264,149 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-pill">MOCHI &amp; INK · 2027 RESET</span>
-      <span>5-Minute ADHD-Friendly Daily Reset Builder</span>
+      <span class="brand-pill">MOCHI &amp; INK · 2027</span>
+      <span>Gentle New Year &amp; 5-Min ADHD Reset</span>
     </div>
     <div class="top-links">
-      <a class="btn-pdf-top" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Free 1-Page Printable PDF</a>
-      <a class="btn-planner-top" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd_reset_top" target="_blank" rel="noopener">🐱 Full 2027 Planner ($7+) ↗</a>
+      <a class="btn-planner-top" id="cta-top-itch" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd-reset&amp;utm_campaign=ny2027" target="_blank" rel="noopener">🐱 Get 2027 Planner ($7+) ↗</a>
+      <a class="btn-pdf-top" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Free 1p PDF</a>
     </div>
   </header>
 
   <main class="container">
-    <!-- Left Interactive Zero-Guilt Builder -->
+    <!-- Left Interactive Dual-Mode Builder -->
     <section class="panel">
-      <span class="eyebrow">✨ Zero Guilt · No Login · Auto-Saved in Browser</span>
-      <h1>500-Page Planners Made Your Brain Say "Nope"? Start With Just Today.</h1>
-      <p class="lead">Pick your energy battery, <strong>1 main tiny win</strong>, up to <strong>3 gentle tasks</strong>, and your dopamine reward — then save your printable/GoodNotes Mochi Cat card in 1 click.</p>
-
-      <div class="field-block">
-        <div class="field-label">
-          <span>1. Today's Date / Label</span>
-          <span class="field-hint">Works any day — skipped weeks never break!</span>
-        </div>
-        <input type="text" id="inp-date" class="text-inp" maxlength="40" placeholder="e.g. Fresh Start · Gentle Morning" />
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-btn active" id="tab-ny2027" data-mode="ny2027">✨ 2027 Gentle Year Card</button>
+        <button type="button" class="mode-btn" id="tab-daily" data-mode="daily">🔋 Today's 5-Min Reset</button>
       </div>
 
+      <span class="eyebrow" id="lbl-eyebrow">✨ 2027 Gentle Start · Pick Any of 12 Monthly Mochi Cats!</span>
+      <h1 id="lbl-h1">No Strict Streaks. Pick One Gentle Word &amp; 3 Cozy Wishes for 2027.</h1>
+      <p class="lead" id="lbl-lead">500-page planners cause burnout by January 10. Choose your seasonal Mochi Cat companion and export a guilt-free 2027 GoodNotes cover or phone wallpaper in 1 click!</p>
+
+      <!-- Shared 12-Month Seasonal Mochi Cat Picker -->
       <div class="field-block">
         <div class="field-label">
-          <span>2. Energy / Spoon Battery</span>
-          <span class="field-hint" id="lbl-spoon-count">3 / 5 Spoons</span>
+          <span>🐱 Choose Your Mochi Cozy Cat Companion (All 12 Months of 2027)</span>
+          <span class="field-hint" id="lbl-cat-name">Jan · Warm Cocoa</span>
         </div>
-        <div class="spoon-row" id="spoon-row" role="radiogroup" aria-label="Energy battery level">
-          <button type="button" class="spoon-btn" data-sp="1">🔋 1<br/> Surviving</button>
-          <button type="button" class="spoon-btn" data-sp="2">🔋 2<br/> Low</button>
-          <button type="button" class="spoon-btn" data-sp="3">🔋 3<br/> Steady</button>
-          <button type="button" class="spoon-btn" data-sp="4">🔋 4<br/> Cozy</button>
-          <button type="button" class="spoon-btn" data-sp="5">⚡ 5<br/> Sparkle</button>
-        </div>
-        <div class="spoon-msg" id="spoon-msg">Steady 3-spoon day: 1 main win + 2 or 3 tiny steps is plenty!</div>
+        <div class="cat-grid" id="cat-grid"></div>
       </div>
 
-      <div class="field-block">
-        <div class="field-label">
-          <span>3. My 1 Main Tiny Win (If nothing else happens, this counts!)</span>
+      <!-- MODE 1: 2027 GENTLE NEW YEAR INTENTION CARD -->
+      <div id="pane-ny2027">
+        <div class="field-block">
+          <div class="field-label">
+            <span>1. My 2027 Gentle Word / Theme</span>
+            <span class="field-hint">Tap a preset or write your own</span>
+          </div>
+          <div class="chip-row" id="word-chips">
+            <button type="button" class="chip" data-word="Soft Consistency">🌿 Soft Consistency</button>
+            <button type="button" class="chip" data-word="Tiny Wins Only">🐾 Tiny Wins Only</button>
+            <button type="button" class="chip" data-word="Rest Without Guilt">🍵 Rest Without Guilt</button>
+            <button type="button" class="chip" data-word="Gentle Momentum">✨ Gentle Momentum</button>
+          </div>
+          <input type="text" id="inp-ny-word" class="text-inp" maxlength="34" placeholder="e.g. Soft Consistency" />
         </div>
-        <div class="task-row">
-          <input type="checkbox" id="chk-main" class="task-chk" aria-label="Main win completed" />
-          <input type="text" id="inp-main" class="text-inp" maxlength="68" placeholder="e.g. Clear 1 corner of my desk for 5 minutes" />
+
+        <div class="field-block">
+          <div class="field-label">
+            <span>2. Three Low-Pressure 2027 Wishes (Zero Streak Guilt!)</span>
+          </div>
+          <div class="task-row">
+            <span style="font-weight:900;color:var(--rose);">♥</span>
+            <input type="text" id="inp-wish1" class="text-inp" maxlength="58" placeholder="1. Start mornings with water &amp; 5 quiet minutes" />
+          </div>
+          <div class="task-row">
+            <span style="font-weight:900;color:var(--rose);">♥</span>
+            <input type="text" id="inp-wish2" class="text-inp" maxlength="58" placeholder="2. Finish creative projects one tiny paw-step at a time" />
+          </div>
+          <div class="task-row">
+            <span style="font-weight:900;color:var(--rose);">♥</span>
+            <input type="text" id="inp-wish3" class="text-inp" maxlength="58" placeholder="3. Protect my low-spoon rest days without apologizing" />
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="field-label">
+            <span>3. What I'm Leaving Behind in 2026</span>
+          </div>
+          <input type="text" id="inp-leave" class="text-inp" maxlength="58" placeholder="e.g. All-or-nothing 500-page planner guilt" />
         </div>
       </div>
 
-      <div class="field-block">
-        <div class="field-label">
-          <span>4. Max-3 Gentle Side Tasks</span>
-          <span class="field-hint">Keep them under 10 minutes each</span>
+      <!-- MODE 2: TODAY'S 5-MINUTE ADHD DAILY RESET -->
+      <div id="pane-daily" class="hidden">
+        <div class="field-block">
+          <div class="field-label">
+            <span>1. Today's Date / Label</span>
+            <span class="field-hint">Skipped weeks never break!</span>
+          </div>
+          <input type="text" id="inp-date" class="text-inp" maxlength="40" placeholder="e.g. Fresh Start · Gentle Morning" />
         </div>
-        <div class="task-row">
-          <input type="checkbox" id="chk-t1" class="task-chk" aria-label="Gentle task 1 completed" />
-          <input type="text" id="inp-t1" class="text-inp" maxlength="64" placeholder="1. Drink a full glass of water" />
-        </div>
-        <div class="task-row">
-          <input type="checkbox" id="chk-t2" class="task-chk" aria-label="Gentle task 2 completed" />
-          <input type="text" id="inp-t2" class="text-inp" maxlength="64" placeholder="2. Reply to that 1 message I've been putting off" />
-        </div>
-        <div class="task-row">
-          <input type="checkbox" id="chk-t3" class="task-chk" aria-label="Gentle task 3 completed" />
-          <input type="text" id="inp-t3" class="text-inp" maxlength="64" placeholder="3. Stretch shoulders &amp; take 3 slow breaths" />
-        </div>
-      </div>
 
-      <div class="field-block">
-        <div class="field-label">
-          <span>5. Dopamine Menu Reward (Guilt-Free Treat!)</span>
+        <div class="field-block">
+          <div class="field-label">
+            <span>2. Energy / Spoon Battery</span>
+            <span class="field-hint" id="lbl-spoon-count">3 / 5 Spoons</span>
+          </div>
+          <div class="spoon-row" id="spoon-row" role="radiogroup" aria-label="Energy battery level">
+            <button type="button" class="spoon-btn" data-sp="1">🔋 1<br/>Surviving</button>
+            <button type="button" class="spoon-btn" data-sp="2">🔋 2<br/>Low</button>
+            <button type="button" class="spoon-btn" data-sp="3">🔋 3<br/>Steady</button>
+            <button type="button" class="spoon-btn" data-sp="4">🔋 4<br/>Cozy</button>
+            <button type="button" class="spoon-btn" data-sp="5">⚡ 5<br/>Sparkle</button>
+          </div>
+          <div class="spoon-msg" id="spoon-msg">3-Spoon Steady Mode: 1 main win + 2 or 3 tiny steps is plenty!</div>
         </div>
-        <div class="chip-row" id="dopamine-chips">
-          <button type="button" class="chip" data-dop="☕ Warm cocoa or iced matcha">☕ Warm cocoa</button>
-          <button type="button" class="chip" data-dop="🎧 15 mins of cozy music, zero multitasking">🎧 Cozy playlist</button>
-          <button type="button" class="chip" data-dop="🐱 Blanket burrito + guilt-free rest">🐱 Blanket burrito</button>
-          <button type="button" class="chip" data-dop="🍰 Favorite sweet snack &amp; tea">🍰 Sweet snack</button>
+
+        <div class="field-block">
+          <div class="field-label"><span>3. My 1 Main Tiny Win</span></div>
+          <div class="task-row">
+            <input type="checkbox" id="chk-main" class="task-chk" aria-label="Main win completed" />
+            <input type="text" id="inp-main" class="text-inp" maxlength="58" placeholder="e.g. Clear 1 small corner of my desk for 5 minutes" />
+          </div>
         </div>
-        <input type="text" id="inp-dopamine" class="text-inp" maxlength="68" placeholder="Or type your own cozy reward..." />
+
+        <div class="field-block">
+          <div class="field-label"><span>4. Max-3 Gentle Side Tasks (&lt;10 mins each)</span></div>
+          <div class="task-row">
+            <input type="checkbox" id="chk-t1" class="task-chk" aria-label="Task 1" />
+            <input type="text" id="inp-t1" class="text-inp" maxlength="56" />
+          </div>
+          <div class="task-row">
+            <input type="checkbox" id="chk-t2" class="task-chk" aria-label="Task 2" />
+            <input type="text" id="inp-t2" class="text-inp" maxlength="56" />
+          </div>
+          <div class="task-row">
+            <input type="checkbox" id="chk-t3" class="task-chk" aria-label="Task 3" />
+            <input type="text" id="inp-t3" class="text-inp" maxlength="56" />
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="field-label"><span>5. Dopamine Menu Reward</span></div>
+          <div class="chip-row" id="dopamine-chips">
+            <button type="button" class="chip" data-dop="☕ Warm cocoa or iced matcha">☕ Warm cocoa</button>
+            <button type="button" class="chip" data-dop="🎧 15 mins cozy music, zero multitasking">🎧 Cozy playlist</button>
+            <button type="button" class="chip" data-dop="🐱 Blanket burrito + guilt-free rest">🐱 Blanket burrito</button>
+          </div>
+          <input type="text" id="inp-dopamine" class="text-inp" maxlength="58" />
+        </div>
       </div>
 
       <div class="action-bar">
-        <button type="button" class="btn-export" id="btn-export-png">⬇ Export Cozy Cat Reset Card (.PNG)</button>
-        <button type="button" class="btn-clear" id="btn-reset-sample">↺ Load Gentle Sample</button>
+        <button type="button" class="btn-export" id="btn-export-png">⬇ Export 1080×1350 Cozy Cat Card (.PNG)</button>
+        <button type="button" class="btn-clear" id="btn-reset-sample">↺ Reset Sample</button>
       </div>
     </section>
 
-    <!-- Right Live Watercolor Card Preview & Moment-of-Value 2027 Planner Funnel -->
+    <!-- Right Live Watercolor Card Preview & 2027 Planner Conversion Card -->
     <aside class="preview-wrap">
       <div class="panel" style="padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;">🐱 Live GoodNotes / Phone Wallpaper Card Preview</strong>
+          <strong style="font-size:13px;">🐱 Live GoodNotes Cover / Phone Wallpaper Preview</strong>
           <span style="font-size:11px;color:var(--muted);">1080×1350 Hi-DPI PNG</span>
         </div>
         <div class="canvas-frame">
@@ -311,22 +415,38 @@
       </div>
 
       <div class="offer-card" id="offer-card">
-        <span class="offer-badge" id="offer-badge">🧣 2027 GENTLE NEW YEAR EDITION</span>
-        <h2 id="offer-title">Want All 19 Hyperlinked Pages + 21 Mochi Cat Stickers?</h2>
+        <span class="offer-badge" id="offer-badge">🧣 2027 GENTLE NEW YEAR EDITION · ALL 12 CATS</span>
+        <h2 id="offer-title">Get All 19 Hyperlinked 2027 Pages + All 21 High-Res Stickers ($7+)</h2>
         <p>
-          Love this 5-minute flow? Get the complete <strong>2027 Cozy Cat ADHD-Friendly Digital Planner</strong> (A4 + US Letter hyperlinked PDFs for GoodNotes, Notability &amp; iPad/Tablet, Monthly Tabs, Dopamine Menu, Brain Dump &amp; 12 Seasonal Mochi Cats):
+          Love these seasonal Mochi Cozy Cats? Unlock the complete <strong>2027 Cozy Cat ADHD-Friendly Digital Planner</strong> (A4 + US Letter hyperlinked PDFs for GoodNotes, Notability &amp; iPad, Monthly Tabs, 5-Min Daily Reset, Dopamine Menu, Brain Dump &amp; 21 transparent PNG stickers):
         </p>
         <div class="cta-stack">
-          <a class="cta-free" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Grab Free 1-Page Printable PDF Sample ($0)</a>
-          <a class="cta-itch" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd_reset_offer" target="_blank" rel="noopener">🐱 Get Full 2027 Cozy Cat Planner on itch.io ($7+ PWYW) ↗</a>
-          <a class="cta-kofi" href="https://ko-fi.com/s/abc6caec27?utm_source=adhd_reset_offer" target="_blank" rel="noopener">☕ Or Get Instant Download on Ko-fi Shop ($7+) ↗</a>
+          <a class="cta-itch" id="cta-offer-itch" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd-reset&amp;utm_campaign=ny2027" target="_blank" rel="noopener">🐱 Get Full 2027 Cozy Cat Planner on itch.io ($7+ PWYW) ↗</a>
+          <a class="cta-kofi" id="cta-offer-kofi" href="https://ko-fi.com/s/abc6caec27?utm_source=adhd-reset&amp;utm_campaign=ny2027" target="_blank" rel="noopener">☕ Or Instant Download on Ko-fi Shop ($7+) ↗</a>
+          <a class="cta-free" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Try Free 1-Page Printable PDF Sample First ($0)</a>
         </div>
       </div>
     </aside>
   </main>
 
   <script>
-    const LS_KEY = "mochi_adhd_daily_reset_v1";
+    const LS_KEY = "mochi_adhd_ny2027_v2";
+
+    const MONTHLY_CATS = [
+      { id: "jan", short: "Jan", label: "Jan · Warm Cocoa", src: "./assets/months/cozy_cat_01_Jan_Cocoa.png" },
+      { id: "feb", short: "Feb", label: "Feb · Love Letter", src: "./assets/months/cozy_cat_02_Feb_Valentine.png" },
+      { id: "mar", short: "Mar", label: "Mar · Lucky Clover", src: "./assets/months/cozy_cat_03_Mar_Clover.png" },
+      { id: "apr", short: "Apr", label: "Apr · Sakura Egg", src: "./assets/months/cozy_cat_04_Apr_Easter.png" },
+      { id: "may", short: "May", label: "May · Spring Bouquet", src: "./assets/months/cozy_cat_05_May_Flowers.png" },
+      { id: "jun", short: "Jun", label: "Jun · Cool Lemonade", src: "./assets/months/cozy_cat_06_Jun_Lemonade.png" },
+      { id: "jul", short: "Jul", label: "Jul · Star Sparkler", src: "./assets/months/cozy_cat_07_Jul_July4th.png" },
+      { id: "aug", short: "Aug", label: "Aug · Cozy Study", src: "./assets/months/cozy_cat_08_Aug_School.png" },
+      { id: "sep", short: "Sep", label: "Sep · Autumn Leaf", src: "./assets/months/cozy_cat_09_Sep_Autumn.png" },
+      { id: "oct", short: "Oct", label: "Oct · Pumpkin Hat", src: "./assets/months/cozy_cat_10_Oct_Halloween.png" },
+      { id: "nov", short: "Nov", label: "Nov · Warm Pie", src: "./assets/months/cozy_cat_11_Nov_Thanksgiving.png" },
+      { id: "dec", short: "Dec", label: "Dec · Cozy Winter", src: "./assets/months/cozy_cat_12_Dec_Christmas.png" },
+    ];
+
     const SPOON_COPY = {
       1: "1-Spoon Survival Mode: Breathing, water, and 1 tiny 2-minute win IS a 100% successful day.",
       2: "2-Spoon Gentle Mode: Go slow. Pick 1 small anchor task and skip anything non-essential.",
@@ -336,6 +456,13 @@
     };
 
     const defaultState = () => ({
+      mode: "ny2027", // "ny2027" | "daily"
+      catId: "jan",
+      nyWord: "Soft Consistency",
+      wish1: "Start mornings with water & 5 quiet minutes before screens",
+      wish2: "Build creative projects one tiny paw-step at a time",
+      wish3: "Protect my low-spoon rest days with zero guilt",
+      leaveBehind: "All-or-nothing 500-page planner shame",
       date: new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }),
       spoons: 3,
       mainWin: "Clear 1 small corner of my desk for 5 minutes",
@@ -350,7 +477,8 @@
     });
 
     let state = loadState();
-    const imgs = {};
+    const catImgs = {};
+    const decoImgs = {};
 
     function loadState() {
       try {
@@ -364,25 +492,74 @@
       try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function preloadImages() {
-      const map = {
-        cat: "./assets/jan_cocoa_cat.png",
-        latte: "./assets/obj_latte.png",
+    // Build 12-Month Cat Grid DOM
+    const catGrid = document.getElementById("cat-grid");
+    catGrid.innerHTML = MONTHLY_CATS.map((c) => `
+      <button type="button" class="cat-tile" data-cat="${c.id}" title="${c.label}">
+        <img src="${c.src}" alt="${c.label}" />
+        <span>${c.short}</span>
+      </button>
+    `).join("");
+
+    function preloadAllAssets() {
+      const jobs = [];
+      MONTHLY_CATS.forEach((c) => {
+        jobs.push(new Promise((res) => {
+          const im = new Image();
+          im.onload = () => { catImgs[c.id] = im; res(); };
+          im.onerror = () => res();
+          im.src = c.src;
+        }));
+      });
+      const decos = {
         star: "./assets/obj_star.png",
         cake: "./assets/obj_cake.png",
         diary: "./assets/obj_diary.png",
+        latte: "./assets/obj_latte.png",
       };
-      return Promise.all(
-        Object.entries(map).map(([k, src]) => new Promise((res) => {
+      Object.entries(decos).forEach(([k, src]) => {
+        jobs.push(new Promise((res) => {
           const im = new Image();
-          im.onload = () => { imgs[k] = im; res(); };
+          im.onload = () => { decoImgs[k] = im; res(); };
           im.onerror = () => res();
           im.src = src;
-        }))
-      );
+        }));
+      });
+      return Promise.all(jobs);
     }
 
-    function syncInputsFromState() {
+    function syncUiFromState() {
+      const isNy = state.mode === "ny2027";
+      document.getElementById("tab-ny2027").classList.toggle("active", isNy);
+      document.getElementById("tab-daily").classList.toggle("active", !isNy);
+      document.getElementById("pane-ny2027").classList.toggle("hidden", !isNy);
+      document.getElementById("pane-daily").classList.toggle("hidden", isNy);
+
+      if (isNy) {
+        document.getElementById("lbl-eyebrow").textContent = "✨ 2027 Gentle Start · Pick Any of 12 Monthly Mochi Cats!";
+        document.getElementById("lbl-h1").textContent = "No Strict Streaks. Pick One Gentle Word & 3 Cozy Wishes for 2027.";
+      } else {
+        document.getElementById("lbl-eyebrow").textContent = "🔋 Low-Spoon Friendly · Zero Guilt · Auto-Saved";
+        document.getElementById("lbl-h1").textContent = "500-Page Planners Made Your Brain Say \"Nope\"? Start With Just Today.";
+      }
+
+      const curCat = MONTHLY_CATS.find((c) => c.id === state.catId) || MONTHLY_CATS[0];
+      document.getElementById("lbl-cat-name").textContent = curCat.label;
+      document.querySelectorAll("#cat-grid .cat-tile").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cat === state.catId);
+      });
+
+      // NY2027 inputs
+      document.getElementById("inp-ny-word").value = state.nyWord;
+      document.getElementById("inp-wish1").value = state.wish1;
+      document.getElementById("inp-wish2").value = state.wish2;
+      document.getElementById("inp-wish3").value = state.wish3;
+      document.getElementById("inp-leave").value = state.leaveBehind;
+      document.querySelectorAll("#word-chips .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.word === state.nyWord);
+      });
+
+      // Daily inputs
       document.getElementById("inp-date").value = state.date;
       document.getElementById("inp-main").value = state.mainWin;
       document.getElementById("chk-main").checked = Boolean(state.mainDone);
@@ -418,24 +595,33 @@
       if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
     }
 
-    function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines = 2) {
-      const words = String(text || "").split(/\s+/);
+    function drawWrapped(ctx, text, x, y, maxW, lineH, maxLines = 2) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return;
       let line = "";
       let row = 0;
-      for (let n = 0; n < words.length; n++) {
-        const test = line ? line + " " + words[n] : words[n];
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + " " + words[i] : words[i];
         if (ctx.measureText(test).width > maxW && line) {
+          if (row === maxLines - 1) {
+            let trimmed = line;
+            while (trimmed.length > 3 && ctx.measureText(trimmed + "…").width > maxW) {
+              trimmed = trimmed.slice(0, -1);
+            }
+            ctx.fillText(trimmed + "…", x, y + row * lineH);
+            return;
+          }
           ctx.fillText(line, x, y + row * lineH);
-          line = words[n];
+          line = words[i];
           row++;
-          if (row >= maxLines - 1) break;
         } else {
           line = test;
         }
       }
       if (line) {
-        const rem = words.slice(words.indexOf(line) >= 0 ? words.length : words.length).join(" ");
-        ctx.fillText(line, x, y + row * lineH);
+        let out = line;
+        while (out.length > 3 && ctx.measureText(out).width > maxW) out = out.slice(0, -1);
+        ctx.fillText(out, x, y + row * lineH);
       }
     }
 
@@ -443,110 +629,159 @@
       const cv = document.getElementById("reset-canvas");
       const ctx = cv.getContext("2d");
       const W = 1080, H = 1350;
+      const activeCat = catImgs[state.catId] || catImgs.jan;
 
-      // Warm cream paper background
       ctx.fillStyle = "#fdf7f0";
       ctx.fillRect(0, 0, W, H);
-
-      // Subtle dotted paper border frame
       roundRect(ctx, 36, 36, W - 72, H - 72, 36, "#fffcf8", "#e5d1be", 4);
 
-      // Header Banner
-      roundRect(ctx, 74, 72, W - 148, 188, 28, "#fae9ee", "#e4b2c2", 3);
-      ctx.fillStyle = "#c95d75";
-      ctx.font = "800 24px 'Segoe UI', sans-serif";
-      ctx.fillText("5-MINUTE ZERO-GUILT DAILY RESET", 108, 126);
+      if (state.mode === "ny2027") {
+        // --- 2027 GENTLE NEW YEAR INTENTION CARD (1080x1350) ---
+        roundRect(ctx, 74, 72, W - 148, 250, 30, "#fae9ee", "#e4b2c2", 3.5);
 
-      ctx.fillStyle = "#3d2b22";
-      ctx.font = "900 44px 'Segoe UI', sans-serif";
-      ctx.fillText("One Tiny Win At A Time", 108, 182);
+        ctx.fillStyle = "#c95d75";
+        ctx.font = "900 24px 'Segoe UI', sans-serif";
+        ctx.fillText("✨ MY 2027 GENTLE NEW YEAR RESET", 108, 128);
 
-      ctx.fillStyle = "#7d6050";
-      ctx.font = "700 26px 'Segoe UI', sans-serif";
-      ctx.fillText("📅 " + (state.date || "Today"), 108, 228);
+        ctx.fillStyle = "#7d6050";
+        ctx.font = "800 23px 'Segoe UI', sans-serif";
+        ctx.fillText("MY 2027 GUIDING WORD:", 108, 174);
 
-      // Authentic January Scarf & Cocoa Mochi Cat Sticker top-right
-      if (imgs.cat) {
-        ctx.drawImage(imgs.cat, W - 305, 48, 225, 225);
-      }
+        ctx.fillStyle = "#3d2b22";
+        ctx.font = "900 48px 'Segoe UI', sans-serif";
+        drawWrapped(ctx, state.nyWord || "Soft Consistency", 108, 236, 590, 52, 2);
 
-      // Section 1: Energy / Spoon Battery
-      roundRect(ctx, 74, 288, W - 148, 152, 24, "#f2faf6", "#a8d8c6", 3);
-      ctx.fillStyle = "#235342";
-      ctx.font = "800 26px 'Segoe UI', sans-serif";
-      ctx.fillText(`ENERGY / SPOON BATTERY (${state.spoons}/5)`, 106, 336);
-
-      const barW = 162, gap = 16;
-      for (let i = 1; i <= 5; i++) {
-        const bx = 106 + (i - 1) * (barW + gap);
-        roundRect(ctx, bx, 358, barW, 54, 14, i <= state.spoons ? "#7bc4ab" : "#ffffff", "#8bc5b0", 3);
-        ctx.fillStyle = i <= state.spoons ? "#173b2e" : "#9ca3af";
-        ctx.font = "800 22px 'Segoe UI', sans-serif";
-        ctx.fillText(`Spoon ${i}`, bx + 38, 393);
-      }
-
-      // Section 2: 1 Main Tiny Win
-      roundRect(ctx, 74, 468, W - 148, 196, 26, "#fff5f8", "#dfa2b5", 3.5);
-      ctx.fillStyle = "#b84763";
-      ctx.font = "900 25px 'Segoe UI', sans-serif";
-      ctx.fillText("★ MY 1 MAIN TINY WIN TODAY", 108, 516);
-      if (imgs.star) ctx.drawImage(imgs.star, W - 178, 482, 74, 74);
-
-      roundRect(ctx, 108, 548, 46, 46, 11, state.mainDone ? "#c95d75" : "#ffffff", "#c95d75", 3.5);
-      if (state.mainDone) {
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "900 32px 'Segoe UI', sans-serif";
-        ctx.fillText("✓", 118, 583);
-      }
-      ctx.fillStyle = "#3d2b22";
-      ctx.font = "700 31px 'Segoe UI', sans-serif";
-      drawWrappedText(ctx, state.mainWin || "1 gentle focus thing...", 174, 580, 760, 40, 2);
-
-      // Section 3: Max-3 Gentle Side Tasks
-      roundRect(ctx, 74, 692, W - 148, 344, 26, "#fffcf7", "#e3cfb9", 3);
-      ctx.fillStyle = "#6e5140";
-      ctx.font = "900 25px 'Segoe UI', sans-serif";
-      ctx.fillText("🌿 MAX-3 GENTLE TASKS (UNDER 10 MINS EACH)", 108, 740);
-      if (imgs.diary) ctx.drawImage(imgs.diary, W - 182, 704, 76, 76);
-
-      const tasks = [
-        { txt: state.t1, done: state.t1Done },
-        { txt: state.t2, done: state.t2Done },
-        { txt: state.t3, done: state.t3Done },
-      ];
-      tasks.forEach((t, idx) => {
-        const ty = 780 + idx * 82;
-        roundRect(ctx, 108, ty, 42, 42, 10, t.done ? "#7bc4ab" : "#ffffff", "#88bfa9", 3);
-        if (t.done) {
-          ctx.fillStyle = "#163b2d";
-          ctx.font = "900 28px 'Segoe UI', sans-serif";
-          ctx.fillText("✓", 117, ty + 31);
+        if (activeCat) {
+          ctx.drawImage(activeCat, W - 340, 62, 252, 252);
         }
-        ctx.fillStyle = t.done ? "#7d685c" : "#3d2b22";
-        ctx.font = "700 28px 'Segoe UI', sans-serif";
-        const clean = (t.txt || `Gentle step #${idx + 1}`).slice(0, 56);
-        ctx.fillText(clean, 168, ty + 31);
-      });
 
-      // Section 4: Dopamine Menu Reward
-      roundRect(ctx, 74, 1064, W - 148, 174, 26, "#fef7e6", "#e6c27a", 3);
-      ctx.fillStyle = "#9a5b13";
-      ctx.font = "900 25px 'Segoe UI', sans-serif";
-      ctx.fillText("🍰 GUILT-FREE DOPAMINE MENU REWARD", 108, 1112);
-      if (imgs.cake) ctx.drawImage(imgs.cake, W - 186, 1094, 86, 86);
-      else if (imgs.latte) ctx.drawImage(imgs.latte, W - 186, 1094, 86, 86);
+        // 3 Low-Pressure 2027 Wishes
+        roundRect(ctx, 74, 354, W - 148, 608, 28, "#fffcf7", "#e3cfb9", 3.5);
+        ctx.fillStyle = "#6e5140";
+        ctx.font = "900 26px 'Segoe UI', sans-serif";
+        ctx.fillText("🐾 3 LOW-PRESSURE WISHES FOR 2027 (ZERO STREAK GUILT)", 108, 408);
+        if (decoImgs.star) ctx.drawImage(decoImgs.star, W - 178, 368, 72, 72);
 
-      ctx.fillStyle = "#3d2b22";
-      ctx.font = "700 30px 'Segoe UI', sans-serif";
-      drawWrappedText(ctx, state.dopamine || "Warm drink & cozy rest", 108, 1166, 760, 38, 2);
+        const wishes = [state.wish1, state.wish2, state.wish3];
+        wishes.forEach((wTxt, idx) => {
+          const cy = 446 + idx * 168;
+          roundRect(ctx, 106, cy, W - 212, 144, 22, idx === 0 ? "#fff5f8" : idx === 1 ? "#f2faf6" : "#fef8ea", idx === 0 ? "#e7b2c3" : idx === 1 ? "#a8d8c6" : "#e8c987", 2.5);
+          ctx.fillStyle = idx === 0 ? "#c95d75" : idx === 1 ? "#235342" : "#9a5b13";
+          ctx.font = "900 23px 'Segoe UI', sans-serif";
+          ctx.fillText(`WISH 0${idx + 1}`, 136, cy + 42);
 
-      // Subtle Studio Footer
+          ctx.fillStyle = "#3d2b22";
+          ctx.font = "700 29px 'Segoe UI', sans-serif";
+          drawWrapped(ctx, wTxt || `Gentle wish #${idx + 1}`, 136, cy + 86, 800, 36, 2);
+        });
+
+        // What I'm Leaving Behind in 2026
+        roundRect(ctx, 74, 992, W - 148, 232, 28, "#f3faf7", "#9fd2bf", 3.5);
+        ctx.fillStyle = "#235342";
+        ctx.font = "900 25px 'Segoe UI', sans-serif";
+        ctx.fillText("🍃 LEAVING BEHIND IN 2026:", 108, 1046);
+        if (decoImgs.cake) ctx.drawImage(decoImgs.cake, W - 188, 1062, 86, 86);
+
+        ctx.fillStyle = "#3d2b22";
+        ctx.font = "700 31px 'Segoe UI', sans-serif";
+        drawWrapped(ctx, "“" + (state.leaveBehind || "All-or-nothing 500-page planner guilt") + "”", 108, 1106, 740, 40, 2);
+
+        ctx.fillStyle = "#6c8c7e";
+        ctx.font = "700 22px 'Segoe UI', sans-serif";
+        ctx.fillText("One tiny paw-step at a time is enough.", 108, 1192);
+      } else {
+        // --- TODAY'S 5-MIN DAILY RESET CARD (1080x1350) ---
+        roundRect(ctx, 74, 72, W - 148, 188, 28, "#fae9ee", "#e4b2c2", 3);
+        ctx.fillStyle = "#c95d75";
+        ctx.font = "800 24px 'Segoe UI', sans-serif";
+        ctx.fillText("5-MINUTE ZERO-GUILT DAILY RESET", 108, 126);
+
+        ctx.fillStyle = "#3d2b22";
+        ctx.font = "900 44px 'Segoe UI', sans-serif";
+        ctx.fillText("One Tiny Win At A Time", 108, 182);
+
+        ctx.fillStyle = "#7d6050";
+        ctx.font = "700 26px 'Segoe UI', sans-serif";
+        ctx.fillText("📅 " + (state.date || "Today"), 108, 228);
+
+        if (activeCat) ctx.drawImage(activeCat, W - 305, 48, 225, 225);
+
+        roundRect(ctx, 74, 288, W - 148, 152, 24, "#f2faf6", "#a8d8c6", 3);
+        ctx.fillStyle = "#235342";
+        ctx.font = "800 26px 'Segoe UI', sans-serif";
+        ctx.fillText(`ENERGY / SPOON BATTERY (${state.spoons}/5)`, 106, 336);
+
+        const barW = 162, gap = 16;
+        for (let i = 1; i <= 5; i++) {
+          const bx = 106 + (i - 1) * (barW + gap);
+          roundRect(ctx, bx, 358, barW, 54, 14, i <= state.spoons ? "#7bc4ab" : "#ffffff", "#8bc5b0", 3);
+          ctx.fillStyle = i <= state.spoons ? "#173b2e" : "#9ca3af";
+          ctx.font = "800 22px 'Segoe UI', sans-serif";
+          ctx.fillText(`Spoon ${i}`, bx + 38, 393);
+        }
+
+        roundRect(ctx, 74, 468, W - 148, 196, 26, "#fff5f8", "#dfa2b5", 3.5);
+        ctx.fillStyle = "#b84763";
+        ctx.font = "900 25px 'Segoe UI', sans-serif";
+        ctx.fillText("★ MY 1 MAIN TINY WIN TODAY", 108, 516);
+        if (decoImgs.star) ctx.drawImage(decoImgs.star, W - 178, 482, 74, 74);
+
+        roundRect(ctx, 108, 548, 46, 46, 11, state.mainDone ? "#c95d75" : "#ffffff", "#c95d75", 3.5);
+        if (state.mainDone) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 32px 'Segoe UI', sans-serif";
+          ctx.fillText("✓", 118, 583);
+        }
+        ctx.fillStyle = "#3d2b22";
+        ctx.font = "700 30px 'Segoe UI', sans-serif";
+        drawWrapped(ctx, state.mainWin || "1 gentle focus thing...", 174, 580, 760, 38, 2);
+
+        roundRect(ctx, 74, 692, W - 148, 344, 26, "#fffcf7", "#e3cfb9", 3);
+        ctx.fillStyle = "#6e5140";
+        ctx.font = "900 25px 'Segoe UI', sans-serif";
+        ctx.fillText("🌿 MAX-3 GENTLE TASKS (UNDER 10 MINS EACH)", 108, 740);
+        if (decoImgs.diary) ctx.drawImage(decoImgs.diary, W - 182, 704, 76, 76);
+
+        [
+          { txt: state.t1, done: state.t1Done },
+          { txt: state.t2, done: state.t2Done },
+          { txt: state.t3, done: state.t3Done },
+        ].forEach((t, idx) => {
+          const ty = 780 + idx * 82;
+          roundRect(ctx, 108, ty, 42, 42, 10, t.done ? "#7bc4ab" : "#ffffff", "#88bfa9", 3);
+          if (t.done) {
+            ctx.fillStyle = "#163b2d";
+            ctx.font = "900 28px 'Segoe UI', sans-serif";
+            ctx.fillText("✓", 117, ty + 31);
+          }
+          ctx.fillStyle = t.done ? "#7d685c" : "#3d2b22";
+          ctx.font = "700 27px 'Segoe UI', sans-serif";
+          drawWrapped(ctx, t.txt || `Gentle step #${idx + 1}`, 168, ty + 31, 760, 34, 1);
+        });
+
+        roundRect(ctx, 74, 1064, W - 148, 174, 26, "#fef7e6", "#e6c27a", 3);
+        ctx.fillStyle = "#9a5b13";
+        ctx.font = "900 25px 'Segoe UI', sans-serif";
+        ctx.fillText("🍰 GUILT-FREE DOPAMINE MENU REWARD", 108, 1112);
+        if (decoImgs.cake) ctx.drawImage(decoImgs.cake, W - 186, 1094, 86, 86);
+
+        ctx.fillStyle = "#3d2b22";
+        ctx.font = "700 29px 'Segoe UI', sans-serif";
+        drawWrapped(ctx, state.dopamine || "Warm drink & cozy rest", 108, 1166, 750, 36, 2);
+      }
+
       ctx.fillStyle = "#9a7f6f";
       ctx.font = "700 21px 'Segoe UI', sans-serif";
-      ctx.fillText("2027 Cozy Cat ADHD-Friendly Digital Planner · Mochi & Ink Studio", 220, 1282);
+      ctx.fillText("2027 Cozy Cat ADHD-Friendly Digital Planner · Mochi & Ink Studio", 220, 1284);
     }
 
-    function onFieldChange() {
+    function readFormIntoState() {
+      state.nyWord = document.getElementById("inp-ny-word").value;
+      state.wish1 = document.getElementById("inp-wish1").value;
+      state.wish2 = document.getElementById("inp-wish2").value;
+      state.wish3 = document.getElementById("inp-wish3").value;
+      state.leaveBehind = document.getElementById("inp-leave").value;
+
       state.date = document.getElementById("inp-date").value;
       state.mainWin = document.getElementById("inp-main").value;
       state.mainDone = document.getElementById("chk-main").checked;
@@ -561,16 +796,38 @@
       renderCanvas();
     }
 
-    ["inp-date", "inp-main", "chk-main", "inp-t1", "chk-t1", "inp-t2", "chk-t2", "inp-t3", "chk-t3", "inp-dopamine"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", onFieldChange);
-      document.getElementById(id).addEventListener("change", onFieldChange);
+    document.querySelectorAll(".mode-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.mode = b.dataset.mode;
+        saveState();
+        syncUiFromState();
+        renderCanvas();
+      });
+    });
+
+    document.querySelectorAll("#cat-grid .cat-tile").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.catId = b.dataset.cat;
+        saveState();
+        syncUiFromState();
+        renderCanvas();
+      });
+    });
+
+    document.querySelectorAll("#word-chips .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        state.nyWord = c.dataset.word;
+        saveState();
+        syncUiFromState();
+        renderCanvas();
+      });
     });
 
     document.querySelectorAll("#spoon-row .spoon-btn").forEach((b) => {
       b.addEventListener("click", () => {
         state.spoons = Number(b.dataset.sp);
         saveState();
-        syncInputsFromState();
+        syncUiFromState();
         renderCanvas();
       });
     });
@@ -579,15 +836,24 @@
       c.addEventListener("click", () => {
         state.dopamine = c.dataset.dop;
         saveState();
-        syncInputsFromState();
+        syncUiFromState();
         renderCanvas();
       });
     });
 
+    [
+      "inp-ny-word", "inp-wish1", "inp-wish2", "inp-wish3", "inp-leave",
+      "inp-date", "inp-main", "chk-main", "inp-t1", "chk-t1", "inp-t2", "chk-t2", "inp-t3", "chk-t3", "inp-dopamine",
+    ].forEach((id) => {
+      document.getElementById(id).addEventListener("input", readFormIntoState);
+      document.getElementById(id).addEventListener("change", readFormIntoState);
+    });
+
     document.getElementById("btn-reset-sample").addEventListener("click", () => {
-      state = defaultState();
+      const curMode = state.mode;
+      state = { ...defaultState(), mode: curMode };
       saveState();
-      syncInputsFromState();
+      syncUiFromState();
       renderCanvas();
     });
 
@@ -599,22 +865,23 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "2027_Cozy_Cat_5Min_ADHD_Reset.png";
+        a.download = state.mode === "ny2027"
+          ? `2027_Gentle_New_Year_${state.catId}_Mochi_Card.png`
+          : `2027_Cozy_Cat_5Min_ADHD_Reset.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
 
-        // Moment-of-Value Highlight on 2027 Planner Offer Card
         const offer = document.getElementById("offer-card");
         offer.classList.add("highlight");
-        document.getElementById("offer-badge").textContent = "✨ RESET CARD SAVED! READY FOR YOUR GENTLE 2027?";
+        document.getElementById("offer-badge").textContent = "✨ 2027 CARD SAVED! UNLOCK ALL 19 HYPERLINKED PAGES & 21 STICKERS:";
         offer.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, "image/png");
     });
 
-    syncInputsFromState();
-    preloadImages().then(renderCanvas);
+    syncUiFromState();
+    preloadAllAssets().then(renderCanvas);
   </script>
 </body>
 </html>

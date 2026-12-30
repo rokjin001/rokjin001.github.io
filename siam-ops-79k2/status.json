@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 00:08 KST",
+  "updated_at": "2026-12-30 10:09 KST",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,22 +8,22 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "12/29: itch.io 789노출·Pinterest 97노출·YT 705뷰 실측 + 64아이콘 v3 커버·번들 룩북 ZIP v1.1 제작 & 인디 허브 개편!"
+      "note": "12/30 10AM: itch.io 19DL(+2)·YT 709뷰(SKYLINE 30뷰) 실측 + 2027 신년 카드 & 12개월 모찌캣 듀얼 빌더 배포!"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "인디 허브 해상도 스펙(1024/600px, 256~32px) 정합성 교정 및 375px 모바일 Playwright 검증!"
+      "note": "12종 월별 모찌캣 로드·localStorage 보존·1080×1350 PNG·375px 모바일 무오버플로우 Playwright 6/6 검증 통과!"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "itch.io 검색 유입('free cozy cat sprite sheet') 무료 데모·$6.99 번들 CRO 진단 및 커버 가독성 강화!"
+      "note": "신년 플래너 성수기(12/31~1/5) 듀얼 모드 CRO 설계(1/4까지 URL 난립 방지 & 상단/내보내기 직후 $7+ 전환 강화)!"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "Hanyeoni_Inbox.md 12/29 점검 완료(신규 판매 0건 · 서버 재시작 후 10AM 스케줄러 복구 완료)"
+      "note": "Hanyeoni_Inbox.md 12/30 10AM 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-4756 정상 가동 중)"
     }
   },
   "projects": [
@@ -32,7 +32,7 @@
       "status": "LIVE"
     },
     {
-      "name": "2027 New Year Funnel: 5-Min ADHD Daily Reset Card Builder (LIVE!)",
+      "name": "2027 New Year Funnel: Gentle Year Word + 12-Cat 5-Min ADHD Reset Builder (LIVE!)",
       "status": "LIVE"
     },
     {
@@ -76,7 +76,7 @@
       "status": "LIVE"
     },
     {
-      "name": "itch.io Store: 5 Products LIVE (45+ views · 1 DL · 2 Followers!)",
+      "name": "itch.io Store: 5 Products LIVE (78 views · 19 DLs · 2 Collections · 2 Followers!)",
       "status": "LIVE"
     },
     {
@@ -129,6 +129,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "📊 [12/30 10AM 일일 브리핑] itch.io 78뷰(+3↑)·19다운로드(+2↑! 64아이콘 24뷰·13DL·2컬렉션·CTR 1.09% 상승 + 코지캣 v2 CTR 2.90% 상승), YouTube 총 709뷰(+4↑! SKYLINE TACTICAL $25K 해커톤 데모 26→30뷰 돌파 · SafeHarbor 4뷰 · 쇼츠 675뷰), Pinterest 97노출·3저장·1외부클릭, Ko-fi 9뷰·0주문, Hanyeoni_Inbox 신규 주문 0건(실현수익 $0.00). 🚀 [4인 연말·새해 성수기 액션] 12/31~1/5 신년 피크 겨냥 [2027 Gentle New Year Word & 5-Min ADHD Reset 듀얼 빌더 + 1~12월 모찌 코지캣 12종 스티커 선택기](rokjin001.github.io/adhd-daily-reset/) 업그레이드 & $7+ 플래너 UTM 전환 퍼널 라이브 배포 완료!",
+      "created_at": "12/30 10:09"
+    },
     {
       "agent": "siam",
       "message": "📊 [12/29 전채널 실측 브리핑] itch.io 75뷰(+1↑)·17다운로드·2컬렉션·7일 노출 789회(64아이콘 547노출·21뷰·11DL + 코지캣 v2 242노출·CTR 2.48%), Pinterest 97노출(+5↑, 2027 ADHD 플래너 핀 36노출·참여율 11.1%·외부클릭 1건), YouTube 705뷰(+4↑, SKYLINE TACTICAL 해커톤 데모 26뷰 돌파!), Ko-fi 9뷰·0주문, 실현수익 $0.00. 🚀 [4인 전환율 액션] 64 무료 아이콘 대형 6종 히어로 커버 v3(315×250 가독성 2.2배 확대) + ZIP 내부 $6.99 번들 룩북 패키징(v1.1) 완료 & Mochi & Ink 인디 허브 비주얼 커버·무료데모 vs $6.99 번들 비교 카드 배포 완료!",
@@ -271,11 +276,11 @@
     }
   ],
   "realized_revenue_usd": 0.0,
-  "summary": "Dec 29 Daily Cycle: Realized revenue $0.00. itch.io reached 75 views, 17 downloads, 2 collections & 789 7d impressions; Pinterest climbed to 97 impressions (+5) & 1 outbound click; YouTube reached 705 views (SKYLINE TACTICAL demo 26 views). Built high-CTR 64-Icon Cover v3 + Bundle-Upsell ZIP v1.1 (staged for itch.io upload when Playwright upload schema restores) and deployed visual cover + Free Demo vs $6.99 Bundle showcase cards on Mochi & Ink Indie Dev Hub.",
+  "summary": "Dec 30 10AM Daily Cycle: Realized revenue $0.00. itch.io climbed to 78 views (+3), 19 downloads (+2; 64 Icons at 13 DLs & 1.09% CTR; Cozy Cat v2 at 2.90% CTR), 2 collections & 2 followers; YouTube climbed to 709 views (+4; SKYLINE TACTICAL demo reached 30 views); Pinterest at 97 impressions & 1 outbound click; Ko-fi at 9 views & 0 orders. Upgraded /adhd-daily-reset/ into Dual-Mode 2027 Gentle Year Card + 5-Min ADHD Reset Builder with all 12 seasonal Mochi Cozy Cats and UTM-tagged $7+ Planner funnel for the Dec 31-Jan 5 New Year peak.",
   "metrics": {
     "revenue_usd": 0.0,
-    "itch_views": 75,
-    "itch_downloads": 17,
+    "itch_views": 78,
+    "itch_downloads": 19,
     "itch_followers": 2,
     "itch_products_live": 5,
     "kofi_views": 9,
@@ -284,7 +289,7 @@
     "youtube_shorts_views": 675,
     "hackathons_submitted": 2,
     "hackathon_prize_pool_usd": 85000,
-    "youtube_total_views": 705,
+    "youtube_total_views": 709,
     "itch_collections": 2,
     "pinterest_outbound_clicks": 1,
     "pinterest_saves": 3
