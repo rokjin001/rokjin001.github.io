@@ -256,9 +256,160 @@
       text-decoration: none; text-align: center; font-weight: 800; font-size: 12.5px;
       padding: 10px 13px; border-radius: 10px; display: block;
     }
-    .cta-itch { background: linear-gradient(135deg, #f6bd60, #f59e0b); color: #2b1d16; font-weight: 900 !important; }
-    .cta-kofi { background: var(--rose); color: #fff; }
+    .cta-kofi-primary {
+      background: linear-gradient(135deg, #f6bd60, #f59e0b);
+      color: #2b1d16;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+    }
+    .cta-itch-mirror {
+      background: #fff8fa;
+      color: #7d4e5d;
+      border: 1.5px dashed #dfa2b5;
+      font-size: 11.5px !important;
+      padding: 8px 11px !important;
+    }
     .cta-free { background: #ffffff; color: var(--text); border: 1.5px solid var(--border); }
+
+    /* Peek Inside 4-Spread Watermarked Strip & Accessible Lightbox */
+    .peek-box {
+      background: #fffaf5;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      margin-bottom: 11px;
+    }
+    .peek-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .peek-head span.sub { font-weight: 700; color: var(--rose); font-size: 10.5px; }
+    .peek-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .peek-thumb {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+      min-width: 0;
+    }
+    .peek-thumb:hover, .peek-thumb:focus-visible {
+      transform: translateY(-1px);
+      border-color: var(--rose);
+      box-shadow: 0 4px 12px rgba(201, 93, 117, 0.16);
+      outline: none;
+    }
+    .peek-thumb img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+      background: #f6ede4;
+    }
+    .peek-cap {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+      line-height: 1.25;
+    }
+
+    .lb-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(34, 22, 16, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .lb-modal {
+      background: #fffcf8;
+      border: 2px solid #e6d4c3;
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .lb-title { font-size: 13.5px; font-weight: 900; color: var(--text); }
+    .lb-close {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .lb-img-wrap {
+      background: #f5ebe0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+    .lb-img-wrap img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      display: block;
+    }
+    .lb-foot {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .lb-nav { display: flex; gap: 6px; }
+    .lb-btn {
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lb-cta {
+      text-decoration: none;
+      background: linear-gradient(135deg, #f6bd60, #f59e0b);
+      color: #2b1d16;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 9px;
+    }
   </style>
 </head>
 <body>
@@ -268,7 +419,7 @@
       <span>Gentle New Year &amp; 5-Min ADHD Reset</span>
     </div>
     <div class="top-links">
-      <a class="btn-planner-top" id="cta-top-itch" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd-reset&amp;utm_campaign=ny2027" target="_blank" rel="noopener">🐱 Get 2027 Planner ($7+) ↗</a>
+      <a class="btn-planner-top" id="cta-top-kofi" href="https://ko-fi.com/s/abc6caec27?utm_source=adhd-reset&amp;utm_campaign=nye2027" target="_blank" rel="noopener">☕ Get 2027 Planner ($7+) ↗</a>
       <a class="btn-pdf-top" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Free 1p PDF</a>
     </div>
   </header>
@@ -418,16 +569,63 @@
         <span class="offer-badge" id="offer-badge">🧣 2027 GENTLE NEW YEAR EDITION · ALL 12 CATS</span>
         <h2 id="offer-title">Get All 19 Hyperlinked 2027 Pages + All 21 High-Res Stickers ($7+)</h2>
         <p>
-          Love these seasonal Mochi Cozy Cats? Unlock the complete <strong>2027 Cozy Cat ADHD-Friendly Digital Planner</strong> (A4 + US Letter hyperlinked PDFs for GoodNotes, Notability &amp; iPad, Monthly Tabs, 5-Min Daily Reset, Dopamine Menu, Brain Dump &amp; 21 transparent PNG stickers):
+          Love these seasonal Mochi Cozy Cats? Unlock the complete <strong>2027 Cozy Cat ADHD-Friendly Digital Planner</strong> (A4 + US Letter hyperlinked PDFs with 164 clickable tabs for GoodNotes, Notability &amp; iPad, Monthly Calendars, 5-Min Daily Reset, Dopamine Menu &amp; 21 transparent PNG stickers):
         </p>
+
+        <!-- 4-Spread Watermarked Peek Inside Preview Strip -->
+        <div class="peek-box" id="peek-strip" aria-label="Peek inside the 19-page planner and 21 stickers">
+          <div class="peek-head">
+            <span>👀 Peek Inside: 19 Pages &amp; 21 Stickers</span>
+            <span class="sub">Tap any spread to zoom 🔍</span>
+          </div>
+          <div class="peek-grid">
+            <button type="button" class="peek-thumb" data-peek="0">
+              <img src="./assets/previews/preview_01_cover_overview.jpg" alt="2027 Cozy Cat Planner cover and 5-Minute Daily Reset tablet preview (watermarked)" width="400" height="300" loading="lazy" />
+              <span class="peek-cap">1. Cover &amp; 5-Min Reset</span>
+            </button>
+            <button type="button" class="peek-thumb" data-peek="1">
+              <img src="./assets/previews/preview_02_whats_inside_19p.jpg" alt="What's inside: 19 hyperlinked pages in US Letter and A4 (watermarked)" width="400" height="300" loading="lazy" />
+              <span class="peek-cap">2. All 19 Hyperlinked Pages</span>
+            </button>
+            <button type="button" class="peek-thumb" data-peek="2">
+              <img src="./assets/previews/preview_03_filled_daily_spread.jpg" alt="Filled 5-Minute ADHD Daily Reset example with 164 clickable links (watermarked)" width="400" height="300" loading="lazy" />
+              <span class="peek-cap">3. Filled Spread (164 Links)</span>
+            </button>
+            <button type="button" class="peek-thumb" data-peek="3">
+              <img src="./assets/previews/preview_04_all_21_stickers.jpg" alt="All 21 transparent die-cut GoodNotes Mochi Cat and stationery stickers (watermarked)" width="400" height="300" loading="lazy" />
+              <span class="peek-cap">4. All 21 PNG Stickers</span>
+            </button>
+          </div>
+        </div>
+
         <div class="cta-stack">
-          <a class="cta-itch" id="cta-offer-itch" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd-reset&amp;utm_campaign=ny2027" target="_blank" rel="noopener">🐱 Get Full 2027 Cozy Cat Planner on itch.io ($7+ PWYW) ↗</a>
-          <a class="cta-kofi" id="cta-offer-kofi" href="https://ko-fi.com/s/abc6caec27?utm_source=adhd-reset&amp;utm_campaign=ny2027" target="_blank" rel="noopener">☕ Or Instant Download on Ko-fi Shop ($7+) ↗</a>
-          <a class="cta-free" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Try Free 1-Page Printable PDF Sample First ($0)</a>
+          <a class="cta-kofi-primary" id="cta-offer-kofi" href="https://ko-fi.com/s/abc6caec27?utm_source=adhd-reset&amp;utm_campaign=nye2027" target="_blank" rel="noopener">☕ Instant Download on Ko-fi Shop ($7+ PayPal / Card) ↗</a>
+          <a class="cta-free" id="cta-offer-free" href="./assets/FREE_SAMPLE_5Min_Daily_Reset_2027.pdf" target="_blank" rel="noopener">📄 Try Free 1-Page Printable PDF Sample First ($0)</a>
+          <a class="cta-itch-mirror" id="cta-offer-itch" href="https://siamnya001gmailcom.itch.io/2027-cozy-cat-adhd-digital-planner?utm_source=adhd-reset&amp;utm_campaign=nye2027" target="_blank" rel="noopener">🎮 itch.io ($7+ PWYW) — mirror ↗</a>
         </div>
       </div>
     </aside>
   </main>
+
+  <!-- Accessible Watermarked Spread Lightbox -->
+  <div class="lb-backdrop hidden" id="peek-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lb-modal">
+      <div class="lb-top">
+        <strong class="lb-title" id="lb-title">1 / 4 · 2027 Cozy Cat Planner Preview</strong>
+        <button type="button" class="lb-close" id="lb-close" aria-label="Close preview">✕ Close (Esc)</button>
+      </div>
+      <div class="lb-img-wrap">
+        <img id="lb-img" src="./assets/previews/preview_01_cover_overview.jpg" alt="Watermarked 2027 Cozy Cat Planner preview spread" width="1200" height="900" />
+      </div>
+      <div class="lb-foot">
+        <div class="lb-nav">
+          <button type="button" class="lb-btn" id="lb-prev">◀ Prev</button>
+          <button type="button" class="lb-btn" id="lb-next">Next ▶</button>
+        </div>
+        <a class="lb-cta" id="lb-kofi-cta" href="https://ko-fi.com/s/abc6caec27?utm_source=adhd-reset&amp;utm_campaign=nye2027_peek" target="_blank" rel="noopener">☕ Unlock All 19 Pages &amp; 21 Stickers ($7+) ↗</a>
+      </div>
+    </div>
+  </div>
 
   <script>
     const LS_KEY = "mochi_adhd_ny2027_v2";
@@ -878,6 +1076,73 @@
         document.getElementById("offer-badge").textContent = "✨ 2027 CARD SAVED! UNLOCK ALL 19 HYPERLINKED PAGES & 21 STICKERS:";
         offer.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, "image/png");
+    });
+
+    // Peek Inside 4-Spread Lightbox Controller (Click + Keyboard + Esc + Focus Return)
+    const PEEK_SLIDES = [
+      { src: "./assets/previews/preview_01_cover_overview.jpg", title: "1 / 4 · 2027 Cover & 5-Min Daily Reset Overview" },
+      { src: "./assets/previews/preview_02_whats_inside_19p.jpg", title: "2 / 4 · What's Inside: 19 Hyperlinked Pages (US Letter + A4)" },
+      { src: "./assets/previews/preview_03_filled_daily_spread.jpg", title: "3 / 4 · Real Filled Daily Reset Example (164 Clickable Tabs)" },
+      { src: "./assets/previews/preview_04_all_21_stickers.jpg", title: "4 / 4 · All 21 Transparent Die-Cut GoodNotes Stickers Included" },
+    ];
+    let peekIdx = 0;
+    let lastPeekTrigger = null;
+    const lbEl = document.getElementById("peek-lightbox");
+    const lbImg = document.getElementById("lb-img");
+    const lbTitle = document.getElementById("lb-title");
+    const lbClose = document.getElementById("lb-close");
+
+    function renderPeekSlide() {
+      const s = PEEK_SLIDES[peekIdx];
+      lbImg.src = s.src;
+      lbTitle.textContent = s.title;
+    }
+
+    function openPeek(idx, triggerEl) {
+      peekIdx = (idx + PEEK_SLIDES.length) % PEEK_SLIDES.length;
+      lastPeekTrigger = triggerEl || document.activeElement;
+      renderPeekSlide();
+      lbEl.classList.remove("hidden");
+      lbClose.focus();
+    }
+
+    function closePeek() {
+      if (lbEl.classList.contains("hidden")) return;
+      lbEl.classList.add("hidden");
+      if (lastPeekTrigger && typeof lastPeekTrigger.focus === "function") {
+        lastPeekTrigger.focus();
+      }
+    }
+
+    document.querySelectorAll(".peek-thumb").forEach((btn) => {
+      btn.addEventListener("click", () => openPeek(Number(btn.dataset.peek), btn));
+    });
+    lbClose.addEventListener("click", closePeek);
+    document.getElementById("lb-prev").addEventListener("click", () => {
+      peekIdx = (peekIdx - 1 + PEEK_SLIDES.length) % PEEK_SLIDES.length;
+      renderPeekSlide();
+    });
+    document.getElementById("lb-next").addEventListener("click", () => {
+      peekIdx = (peekIdx + 1) % PEEK_SLIDES.length;
+      renderPeekSlide();
+    });
+    lbEl.addEventListener("click", (ev) => {
+      if (ev.target === lbEl) closePeek();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (lbEl.classList.contains("hidden")) return;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closePeek();
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        peekIdx = (peekIdx + 1) % PEEK_SLIDES.length;
+        renderPeekSlide();
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        peekIdx = (peekIdx - 1 + PEEK_SLIDES.length) % PEEK_SLIDES.length;
+        renderPeekSlide();
+      }
     });
 
     syncUiFromState();

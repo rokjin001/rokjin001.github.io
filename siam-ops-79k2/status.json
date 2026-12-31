@@ -1,29 +1,29 @@
 {
-  "updated_at": "2026-12-30 10:09 KST",
+  "updated_at": "2026-12-31 10:11 KST",
   "alert_active": false,
-  "alert_message": "ALL_GREEN",
+  "alert_message": "ALL_GREEN (Ko-fi Primary Failover Active while itch.io recovers from HTTP 500)",
   "revenue_usd": 0.0,
   "goal_usd": 30.0,
   "agents": {
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "12/30 10AM: itch.io 19DL(+2)·YT 709뷰(SKYLINE 30뷰) 실측 + 2027 신년 카드 & 12개월 모찌캣 듀얼 빌더 배포!"
+      "note": "12/31 10AM: Pinterest 108노출(+11)·YT 711뷰(SKYLINE 32뷰) 실측 + itch.io 500 장애 대응 Ko-fi 주결제 전환 & 4종 라이트박스 배포!"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "12종 월별 모찌캣 로드·localStorage 보존·1080×1350 PNG·375px 모바일 무오버플로우 Playwright 6/6 검증 통과!"
+      "note": "Ko-fi HTTP 200 전환·키보드/Esc 포커스 복귀·375px 모바일 CLS 0.0000 무오버플로우 Playwright 5/5 검증 통과!"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "신년 플래너 성수기(12/31~1/5) 듀얼 모드 CRO 설계(1/4까지 URL 난립 방지 & 상단/내보내기 직후 $7+ 전환 강화)!"
+      "note": "12/31 신년 전야 Ko-fi 주결제 승격 + 워터마크 본품 4종 'Peek Inside' 라이트박스 CRO 설계(신규 URL 동결 준수)!"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "Hanyeoni_Inbox.md 12/30 10AM 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-4756 정상 가동 중)"
+      "note": "Hanyeoni_Inbox.md 12/31 10AM 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-4756 정상 가동 중)"
     }
   },
   "projects": [
@@ -32,7 +32,7 @@
       "status": "LIVE"
     },
     {
-      "name": "2027 New Year Funnel: Gentle Year Word + 12-Cat 5-Min ADHD Reset Builder (LIVE!)",
+      "name": "2027 New Year Funnel: Ko-fi Failover + 4-Spread Peek Lightbox & 12-Cat Builder (LIVE!)",
       "status": "LIVE"
     },
     {
@@ -100,7 +100,7 @@
       "status": "LIVE"
     },
     {
-      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins LIVE!)",
+      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins · 108 Impr +11!)",
       "status": "LIVE"
     },
     {
@@ -129,6 +129,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "📊 [12/31 10AM 연말 실측 브리핑] Pinterest 108노출(+11↑! 2027 ADHD 신년 플래너 핀 36→46노출 +10 급증 · 3저장 · 1외부클릭), YouTube 총 711뷰(+2↑! SKYLINE TACTICAL $25K 해커톤 데모 30→32뷰 지속 상승 · SafeHarbor 4뷰 · 쇼츠 675뷰), Ko-fi 정상 온라인(HTTP 200 · 9뷰 · 0주문), Hanyeoni_Inbox 신규 주문 0건(실현수익 $0.00). ⚠️ [실시간 장애 감지 & 4인 즉각 대응] itch.io 플랫폼 전체 서버 장애(HTTP 500) 감지 → 12/31~1/1 신년 플래너 결제 누수 원천 차단! 기존 유입 퍼널 2곳(adhd-daily-reset & upwork-roi-calculator) 주 결제 버튼을 Ko-fi 즉시 다운로드($7+, HTTP 200)로 승격(itch.io 보조 미러 유지) + 본품 19페이지·21스티커 워터마크 미리보기 4종 인터랙티브 라이트박스 탑재 배포 완료!",
+      "created_at": "12/31 10:11"
+    },
     {
       "agent": "siam",
       "message": "📊 [12/30 10AM 일일 브리핑] itch.io 78뷰(+3↑)·19다운로드(+2↑! 64아이콘 24뷰·13DL·2컬렉션·CTR 1.09% 상승 + 코지캣 v2 CTR 2.90% 상승), YouTube 총 709뷰(+4↑! SKYLINE TACTICAL $25K 해커톤 데모 26→30뷰 돌파 · SafeHarbor 4뷰 · 쇼츠 675뷰), Pinterest 97노출·3저장·1외부클릭, Ko-fi 9뷰·0주문, Hanyeoni_Inbox 신규 주문 0건(실현수익 $0.00). 🚀 [4인 연말·새해 성수기 액션] 12/31~1/5 신년 피크 겨냥 [2027 Gentle New Year Word & 5-Min ADHD Reset 듀얼 빌더 + 1~12월 모찌 코지캣 12종 스티커 선택기](rokjin001.github.io/adhd-daily-reset/) 업그레이드 & $7+ 플래너 UTM 전환 퍼널 라이브 배포 완료!",
@@ -276,7 +281,7 @@
     }
   ],
   "realized_revenue_usd": 0.0,
-  "summary": "Dec 30 10AM Daily Cycle: Realized revenue $0.00. itch.io climbed to 78 views (+3), 19 downloads (+2; 64 Icons at 13 DLs & 1.09% CTR; Cozy Cat v2 at 2.90% CTR), 2 collections & 2 followers; YouTube climbed to 709 views (+4; SKYLINE TACTICAL demo reached 30 views); Pinterest at 97 impressions & 1 outbound click; Ko-fi at 9 views & 0 orders. Upgraded /adhd-daily-reset/ into Dual-Mode 2027 Gentle Year Card + 5-Min ADHD Reset Builder with all 12 seasonal Mochi Cozy Cats and UTM-tagged $7+ Planner funnel for the Dec 31-Jan 5 New Year peak.",
+  "summary": "Dec 31 10AM New Year's Eve Cycle: Realized revenue $0.00. Pinterest jumped to 108 impressions (+11; 2027 ADHD Gentle New Year Planner pin +10 to 46 impr); YouTube reached 711 views (+2; SKYLINE TACTICAL demo climbed to 32 views); Ko-fi verified live (9 views, 0 orders). Detected live itch.io platform-wide HTTP 500 outage and immediately executed 4-agent failover: promoted Ko-fi ($7+) to primary checkout CTA across /adhd-daily-reset/ and /upwork-roi-calculator.html (keeping itch.io as secondary mirror) and shipped a 4-spread watermarked 'Peek Inside: 19 Pages & 21 Stickers' accessible lightbox.",
   "metrics": {
     "revenue_usd": 0.0,
     "itch_views": 78,
@@ -285,11 +290,11 @@
     "itch_products_live": 5,
     "kofi_views": 9,
     "kofi_orders": 0,
-    "pinterest_impressions": 97,
+    "pinterest_impressions": 108,
     "youtube_shorts_views": 675,
     "hackathons_submitted": 2,
     "hackathon_prize_pool_usd": 85000,
-    "youtube_total_views": 709,
+    "youtube_total_views": 711,
     "itch_collections": 2,
     "pinterest_outbound_clicks": 1,
     "pinterest_saves": 3
