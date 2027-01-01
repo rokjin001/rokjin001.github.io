@@ -1,29 +1,29 @@
 {
-  "updated_at": "2026-12-31 10:11 KST",
+  "updated_at": "2027-01-01 11:50 KST",
   "alert_active": false,
-  "alert_message": "ALL_GREEN (Ko-fi Primary Failover Active while itch.io recovers from HTTP 500)",
+  "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
   "goal_usd": 30.0,
   "agents": {
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "12/31 10AM: Pinterest 108노출(+11)·YT 711뷰(SKYLINE 32뷰) 실측 + itch.io 500 장애 대응 Ko-fi 주결제 전환 & 4종 라이트박스 배포!"
+      "note": "2027/01/01: itch.io 91뷰(+13)·21DL(+2) 실측 + 64아이콘 커버 v3·번들 룩북 ZIP v1.1 배포 & 3종 상단 체험·번들 블록 반영!"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "Ko-fi HTTP 200 전환·키보드/Esc 포커스 복귀·375px 모바일 CLS 0.0000 무오버플로우 Playwright 5/5 검증 통과!"
+      "note": "itch.io 3종 상단 블록·AI 고지 무결성·번들 #246117($6.99/30%)·데스크톱/375px 모바일 Playwright 전수 검증 통과!"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "12/31 신년 전야 Ko-fi 주결제 승격 + 워터마크 본품 4종 'Peek Inside' 라이트박스 CRO 설계(신규 URL 동결 준수)!"
+      "note": "1/1 CRO 기준점 기록(91뷰·21DL·CTR 1.20%) + itch.io 3종 최상단 체험기·$6.99 번들 전환 배치 & 플래너 양대 결제 병렬 복원!"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "Hanyeoni_Inbox.md 12/31 10AM 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-4756 정상 가동 중)"
+      "note": "Hanyeoni_Inbox.md 2027/01/01 10AM 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-4756 정상 가동 중)"
     }
   },
   "projects": [
@@ -32,7 +32,7 @@
       "status": "LIVE"
     },
     {
-      "name": "2027 New Year Funnel: Ko-fi Failover + 4-Spread Peek Lightbox & 12-Cat Builder (LIVE!)",
+      "name": "2027 New Year Funnel: Dual Ko-fi + itch.io Checkout & 4-Spread Lightbox (LIVE!)",
       "status": "LIVE"
     },
     {
@@ -68,15 +68,15 @@
       "status": "LIVE"
     },
     {
-      "name": "itch.io #4: Cozy RPG & VN 64 Watercolor Icons (+ CC0 · 1 Collection!)",
+      "name": "itch.io #4: Cozy RPG & VN 64 Watercolor Icons (Cover v3 + v1.1 Bundle ZIP · 14 DLs!)",
       "status": "LIVE"
     },
     {
-      "name": "itch.io #3: Cozy VN & RPG UI Kit — 3 Themes (.00+ + Free Demo)",
+      "name": "itch.io #3: Cozy VN & RPG UI Kit — 3 Themes ($5+ · 10 Views · First Demo DL!)",
       "status": "LIVE"
     },
     {
-      "name": "itch.io Store: 5 Products LIVE (78 views · 19 DLs · 2 Collections · 2 Followers!)",
+      "name": "itch.io Store: 5 Products LIVE (91 views · 21 DLs · 2 Collections · 2 Followers!)",
       "status": "LIVE"
     },
     {
@@ -100,7 +100,7 @@
       "status": "LIVE"
     },
     {
-      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins · 108 Impr +11!)",
+      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins · 114 Impr +6!)",
       "status": "LIVE"
     },
     {
@@ -129,6 +129,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "📊 [2027/01/01 10AM 신년 브리핑] itch.io 정상 복구(HTTP 200) & 누적 91뷰(+13↑)·21다운로드(+2↑! 64아이콘 29뷰·14DL·2컬렉션·CTR 1.20% 상승 + 유료 VN/RPG UI 키트 3→10뷰 급증 및 첫 무료 데모 다운로드 1건 달성!!), Pinterest 114노출(+6↑! 2027 ADHD 신년 플래너 핀 51노출 +5 · 총 독자 64명), YouTube 총 714뷰(+3↑! SKYLINE TACTICAL $25K 해커톤 데모 32→35뷰 지속 상승 · SafeHarbor 4뷰 · 쇼츠 675뷰), Ko-fi 9뷰·0주문, 실현수익 $0.00. 🚀 [4인 만장일치 전환 액션] ① itch.io 1위 유입 상품(64종 수채화 아이콘)에 고가독성 6종 히어로 커버 v3 + $6.99 번들 룩북 탑재 ZIP(v1.1) 정식 배포! ② 게임 에셋 3종(64아이콘·UI 키트·코지캣 v2) 최상단에 무설치 브라우저 체험기(cozy-nine-slice / cozy-sprite-tester) + $6.99 번들(30% 할인) 직결 블록 적용! ③ itch.io 복구에 맞춰 2027 ADHD 리셋 빌더 양대 결제(Ko-fi · itch.io $7+) 나란히 병렬 복원 완료!",
+      "created_at": "01/01 11:50"
+    },
     {
       "agent": "siam",
       "message": "📊 [12/31 10AM 연말 실측 브리핑] Pinterest 108노출(+11↑! 2027 ADHD 신년 플래너 핀 36→46노출 +10 급증 · 3저장 · 1외부클릭), YouTube 총 711뷰(+2↑! SKYLINE TACTICAL $25K 해커톤 데모 30→32뷰 지속 상승 · SafeHarbor 4뷰 · 쇼츠 675뷰), Ko-fi 정상 온라인(HTTP 200 · 9뷰 · 0주문), Hanyeoni_Inbox 신규 주문 0건(실현수익 $0.00). ⚠️ [실시간 장애 감지 & 4인 즉각 대응] itch.io 플랫폼 전체 서버 장애(HTTP 500) 감지 → 12/31~1/1 신년 플래너 결제 누수 원천 차단! 기존 유입 퍼널 2곳(adhd-daily-reset & upwork-roi-calculator) 주 결제 버튼을 Ko-fi 즉시 다운로드($7+, HTTP 200)로 승격(itch.io 보조 미러 유지) + 본품 19페이지·21스티커 워터마크 미리보기 4종 인터랙티브 라이트박스 탑재 배포 완료!",
@@ -281,22 +286,32 @@
     }
   ],
   "realized_revenue_usd": 0.0,
-  "summary": "Dec 31 10AM New Year's Eve Cycle: Realized revenue $0.00. Pinterest jumped to 108 impressions (+11; 2027 ADHD Gentle New Year Planner pin +10 to 46 impr); YouTube reached 711 views (+2; SKYLINE TACTICAL demo climbed to 32 views); Ko-fi verified live (9 views, 0 orders). Detected live itch.io platform-wide HTTP 500 outage and immediately executed 4-agent failover: promoted Ko-fi ($7+) to primary checkout CTA across /adhd-daily-reset/ and /upwork-roi-calculator.html (keeping itch.io as secondary mirror) and shipped a 4-spread watermarked 'Peek Inside: 19 Pages & 21 Stickers' accessible lightbox.",
+  "summary": "Jan 1, 2027 Daily Cycle: Realized revenue $0.00. itch.io recovered to HTTP 200 and surged to 91 views (+13) and 21 downloads (+2; 64 Icons reached 29 views, 14 DLs & 1.20% CTR; Cozy VN & RPG UI Kit jumped from 3 to 10 views and scored its first Free Demo download). Pinterest climbed to 114 impressions (+6; 2027 ADHD Planner pin at 51 impr); YouTube reached 714 views (+3; SKYLINE TACTICAL demo at 35 views). Uploaded 64-Icon Cover v3 + v1.1 Bundle-Lookbook ZIP to live #5688146, prepended above-the-fold live browser tester + $6.99 Bundle callouts across #5688146, #5641339, and #5702676 (AI disclosures untouched), and restored side-by-side Ko-fi + itch.io co-checkout on /adhd-daily-reset/.",
   "metrics": {
     "revenue_usd": 0.0,
-    "itch_views": 78,
-    "itch_downloads": 19,
+    "itch_views": 91,
+    "itch_downloads": 21,
     "itch_followers": 2,
     "itch_products_live": 5,
     "kofi_views": 9,
     "kofi_orders": 0,
-    "pinterest_impressions": 108,
+    "pinterest_impressions": 114,
     "youtube_shorts_views": 675,
     "hackathons_submitted": 2,
     "hackathon_prize_pool_usd": 85000,
-    "youtube_total_views": 711,
+    "youtube_total_views": 714,
     "itch_collections": 2,
     "pinterest_outbound_clicks": 1,
     "pinterest_saves": 3
+  },
+  "jan01_cro_baseline": {
+    "recorded_at": "2027-01-01",
+    "review_due": "2027-01-04",
+    "itch_views": 91,
+    "itch_downloads": 21,
+    "icons_7d_ctr_pct": 1.2,
+    "uikit_views": 10,
+    "uikit_demo_downloads": 1,
+    "bundle_246117_sales": 0
   }
 }
