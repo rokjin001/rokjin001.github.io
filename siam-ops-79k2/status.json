@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 11:50 KST",
+  "updated_at": "2027-01-02 15:20 KST",
   "alert_active": false,
   "alert_message": "ALL_GREEN",
   "revenue_usd": 0.0,
@@ -8,22 +8,22 @@
     "CAT": {
       "state": "GREEN",
       "label": "🐱 샴냐 (Antigravity CEO)",
-      "note": "2027/01/01: itch.io 91뷰(+13)·21DL(+2) 실측 + 64아이콘 커버 v3·번들 룩북 ZIP v1.1 배포 & 3종 상단 체험·번들 블록 반영!"
+      "note": "2027/01/02: 64아이콘 CTR 2.04%(+70%↑)·itch 98뷰·Pin 121노출 실측 + $6.99 번들 #246117 쇼케이스 세일 페이지 배포!"
     },
     "WOLF": {
       "state": "GREEN",
       "label": "🐺 늑대 (Codex CTO)",
-      "note": "itch.io 3종 상단 블록·AI 고지 무결성·번들 #246117($6.99/30%)·데스크톱/375px 모바일 Playwright 전수 검증 통과!"
+      "note": "비로그인 시크릿 Playwright 검증(6개 진입점 1클릭·1200×520 배너·라이선스·375px 모바일) 통과 & 스케줄러 복구!"
     },
     "FOX": {
       "state": "GREEN",
       "label": "🦊 여우 (Claude CSO)",
-      "note": "1/1 CRO 기준점 기록(91뷰·21DL·CTR 1.20%) + itch.io 3종 최상단 체험기·$6.99 번들 전환 배치 & 플래너 양대 결제 병렬 복원!"
+      "note": "6개 퍼널 공통 결제 도착지(#246117) 전환 누수 진단 및 86에셋(120 PNG)·$6.99 vs $9.99 가치 산식 CRO 설계!"
     },
     "CLOUD": {
       "state": "GREEN",
       "label": "☁️ 하녀니 (Muse Cloud)",
-      "note": "Hanyeoni_Inbox.md 2027/01/01 10AM 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-4756 정상 가동 중)"
+      "note": "Hanyeoni_Inbox.md 2027/01/02 점검 완료(신규 판매 0건 · 데일리 스케줄러 task-5066 재가동 확인)"
     }
   },
   "projects": [
@@ -64,11 +64,11 @@
       "status": "LIVE"
     },
     {
-      "name": "itch.io Bundle: Cozy Cat VN & RPG Complete Bundle (.99 · 30% OFF LIVE!)",
+      "name": "itch.io Bundle #246117: Cozy Cat Complete Bundle ($6.99 · Showcase Banner & Spec LIVE!)",
       "status": "LIVE"
     },
     {
-      "name": "itch.io #4: Cozy RPG & VN 64 Watercolor Icons (Cover v3 + v1.1 Bundle ZIP · 14 DLs!)",
+      "name": "itch.io #4: Cozy RPG & VN 64 Watercolor Icons (32 Views · 14 DLs · 2.04% CTR +70%↑!)",
       "status": "LIVE"
     },
     {
@@ -76,7 +76,7 @@
       "status": "LIVE"
     },
     {
-      "name": "itch.io Store: 5 Products LIVE (91 views · 21 DLs · 2 Collections · 2 Followers!)",
+      "name": "itch.io Store: 5 Products LIVE (98 views +7 · 21 DLs · 2 Collections · 2 Followers!)",
       "status": "LIVE"
     },
     {
@@ -100,7 +100,7 @@
       "status": "LIVE"
     },
     {
-      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins · 114 Impr +6!)",
+      "name": "Pinterest Business (Mochi & Ink Studio — 8 Pins · 121 Impr +7 · 71 Audience!)",
       "status": "LIVE"
     },
     {
@@ -108,7 +108,7 @@
       "status": "LIVE"
     },
     {
-      "name": "YouTube Shorts (UtilBox — 5/5 LIVE · 654 views)",
+      "name": "YouTube (@UtilBox-m1z — 716 Total Views · SKYLINE Demo 36 Views!)",
       "status": "LIVE"
     },
     {
@@ -129,6 +129,11 @@
     }
   ],
   "feeds": [
+    {
+      "agent": "siam",
+      "message": "📊 [2027/01/02 10AM 실측 브리핑] 어제 64종 아이콘 신규 커버 v3 교체 직후 24시간 만에 7일 클릭률(CTR) 1.20%→2.04%로 +70% 급등!! itch.io 누적 98뷰(+7↑! 64아이콘 32뷰 +3 · UI 키트 12뷰 +2 · 코지캣 v2 10뷰 +2)·21다운로드·2컬렉션, Pinterest 121노출(+7↑! 2027 ADHD 플래너 핀 58노출 +7 · 11참여 +1 · 총 독자 71명 +7), YouTube 총 716뷰(+2↑! SKYLINE TACTICAL $25K 해커톤 데모 36뷰 +1 · 쇼츠 676뷰 +1), Ko-fi 9뷰·0주문, 실현수익 $0.00. 🚀 [4인 만장일치 전환 액션] 6개 유입 퍼널이 모이는 최종 결제 도착지 [$6.99 코지캣 완성 번들(#246117)] 빈 세일 페이지 누수 완전 해결 — 실물 에셋 합성 1200×520 쇼케이스 배너 + 86종 고유 에셋(120 PNG 파일) 가치 산식($6.99 vs $9.99, 30% 할인) + 상업 인디 라이선스 + 무설치 브라우저 체험기 2종 직결 라이브 배포 완료(데브로그 v1.1 초안 스테이징 & 서버 재시작 후 10AM 스케줄러 task-5066 즉시 복구 완료)!",
+      "created_at": "01/02 15:20"
+    },
     {
       "agent": "siam",
       "message": "📊 [2027/01/01 10AM 신년 브리핑] itch.io 정상 복구(HTTP 200) & 누적 91뷰(+13↑)·21다운로드(+2↑! 64아이콘 29뷰·14DL·2컬렉션·CTR 1.20% 상승 + 유료 VN/RPG UI 키트 3→10뷰 급증 및 첫 무료 데모 다운로드 1건 달성!!), Pinterest 114노출(+6↑! 2027 ADHD 신년 플래너 핀 51노출 +5 · 총 독자 64명), YouTube 총 714뷰(+3↑! SKYLINE TACTICAL $25K 해커톤 데모 32→35뷰 지속 상승 · SafeHarbor 4뷰 · 쇼츠 675뷰), Ko-fi 9뷰·0주문, 실현수익 $0.00. 🚀 [4인 만장일치 전환 액션] ① itch.io 1위 유입 상품(64종 수채화 아이콘)에 고가독성 6종 히어로 커버 v3 + $6.99 번들 룩북 탑재 ZIP(v1.1) 정식 배포! ② 게임 에셋 3종(64아이콘·UI 키트·코지캣 v2) 최상단에 무설치 브라우저 체험기(cozy-nine-slice / cozy-sprite-tester) + $6.99 번들(30% 할인) 직결 블록 적용! ③ itch.io 복구에 맞춰 2027 ADHD 리셋 빌더 양대 결제(Ko-fi · itch.io $7+) 나란히 병렬 복원 완료!",
@@ -286,20 +291,20 @@
     }
   ],
   "realized_revenue_usd": 0.0,
-  "summary": "Jan 1, 2027 Daily Cycle: Realized revenue $0.00. itch.io recovered to HTTP 200 and surged to 91 views (+13) and 21 downloads (+2; 64 Icons reached 29 views, 14 DLs & 1.20% CTR; Cozy VN & RPG UI Kit jumped from 3 to 10 views and scored its first Free Demo download). Pinterest climbed to 114 impressions (+6; 2027 ADHD Planner pin at 51 impr); YouTube reached 714 views (+3; SKYLINE TACTICAL demo at 35 views). Uploaded 64-Icon Cover v3 + v1.1 Bundle-Lookbook ZIP to live #5688146, prepended above-the-fold live browser tester + $6.99 Bundle callouts across #5688146, #5641339, and #5702676 (AI disclosures untouched), and restored side-by-side Ko-fi + itch.io co-checkout on /adhd-daily-reset/.",
+  "summary": "Jan 2, 2027 Daily Cycle: Realized revenue $0.00. 24h after shipping 64-Icon Cover v3, its 7d CTR jumped +70% from 1.20% to 2.04%, pushing itch.io to 98 views (+7 across 64 Icons 32v, UI Kit 12v, Mochi Cat 10v) and 21 downloads. Pinterest climbed to 121 impressions (+7; 2027 ADHD Planner pin at 58 impr & 5 engagements; audience 71) and YouTube reached 716 views (+2; SKYLINE TACTICAL demo at 36 views). Upgraded bare Bundle #246117 ($6.99, 30% OFF) landing page with an authentic 1200x520 showcase banner, exact 86-asset (120 PNG) breakdown, Commercial Indie Game License, and live browser tester links (verified logged-out via Playwright), staged #5688146 Major Update Devlog HTML after mid-run server restart detached Hub browser, and immediately restored the 10:00 AM daily cron (task-5066).",
   "metrics": {
     "revenue_usd": 0.0,
-    "itch_views": 91,
+    "itch_views": 98,
     "itch_downloads": 21,
     "itch_followers": 2,
     "itch_products_live": 5,
     "kofi_views": 9,
     "kofi_orders": 0,
-    "pinterest_impressions": 114,
-    "youtube_shorts_views": 675,
+    "pinterest_impressions": 121,
+    "youtube_shorts_views": 676,
     "hackathons_submitted": 2,
     "hackathon_prize_pool_usd": 85000,
-    "youtube_total_views": 714,
+    "youtube_total_views": 716,
     "itch_collections": 2,
     "pinterest_outbound_clicks": 1,
     "pinterest_saves": 3
